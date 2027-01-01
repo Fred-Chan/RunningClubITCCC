@@ -997,6 +997,141 @@
             color: var(--brand-coral);
         }
 
+        /* 分享海报 */
+        .share-poster {
+            max-width: 680px;
+            margin: 0 auto var(--space-xl);
+            background: linear-gradient(160deg, #fdfcf8 0%, #f5f4ed 100%);
+            border: 1px solid var(--border-cream);
+            border-radius: var(--radius-xl);
+            padding: 40px 44px 32px;
+            color: var(--text-primary);
+            box-shadow: 0 12px 40px rgba(20, 20, 19, 0.08);
+        }
+        .poster-top {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85em;
+            letter-spacing: 0.35em;
+            color: var(--text-tertiary);
+            margin-bottom: var(--space-lg);
+        }
+        .poster-name-row {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            flex-wrap: wrap;
+        }
+        .poster-name {
+            font-family: var(--font-serif);
+            font-size: 2.6em;
+            font-weight: 600;
+            line-height: 1.1;
+        }
+        .poster-title {
+            background: var(--brand-terracotta);
+            color: #fff;
+            font-size: 1em;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            padding: 6px 16px;
+            border-radius: 999px;
+        }
+        .poster-hero {
+            font-family: var(--font-serif);
+            font-size: 5.2em;
+            font-weight: 600;
+            color: var(--brand-terracotta);
+            line-height: 1.05;
+            margin: var(--space-md) 0 var(--space-xs);
+        }
+        .poster-hero-unit {
+            font-size: 0.32em;
+            color: var(--text-secondary);
+            margin-left: 10px;
+            letter-spacing: 0.2em;
+        }
+        .poster-hook {
+            font-size: 1.28em;
+            line-height: 1.75;
+            border-left: 4px solid var(--brand-terracotta);
+            padding-left: var(--space-md);
+            margin: var(--space-lg) 0;
+        }
+        .poster-hook .highlight, .poster-messages .highlight {
+            color: var(--brand-terracotta);
+            font-weight: 600;
+        }
+        .poster-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            border-top: 1px solid var(--border-cream);
+            border-bottom: 1px solid var(--border-cream);
+            padding: var(--space-md) 0;
+            margin-bottom: var(--space-lg);
+            text-align: center;
+        }
+        .poster-stat-value {
+            font-family: var(--font-serif);
+            font-size: 1.7em;
+            font-weight: 600;
+        }
+        .poster-stat-label {
+            font-size: 0.8em;
+            color: var(--text-tertiary);
+            letter-spacing: 0.15em;
+            margin-top: 2px;
+        }
+        .poster-bars {
+            display: flex;
+            align-items: flex-end;
+            gap: 6px;
+            height: 96px;
+            margin-bottom: var(--space-lg);
+        }
+        .poster-bar-col {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            height: 100%;
+        }
+        .poster-bar {
+            width: 100%;
+            max-width: 34px;
+            background: var(--btn-warm-sand);
+            border-radius: 4px 4px 0 0;
+            min-height: 3px;
+        }
+        .poster-bar.best { background: var(--brand-terracotta); }
+        .poster-bar-label {
+            font-size: 0.72em;
+            color: var(--text-tertiary);
+            margin-top: 6px;
+        }
+        .poster-messages {
+            font-size: 1.08em;
+            line-height: 1.85;
+        }
+        .poster-messages div { margin-bottom: var(--space-sm); }
+        .poster-footer {
+            text-align: center;
+            color: var(--text-tertiary);
+            letter-spacing: 0.3em;
+            font-size: 0.85em;
+            margin-top: var(--space-lg);
+            padding-top: var(--space-md);
+            border-top: 1px solid var(--border-cream);
+        }
+        @media (max-width: 600px) {
+            .share-poster { padding: 28px 22px 24px; }
+            .poster-name { font-size: 2em; }
+            .poster-hero { font-size: 3.6em; }
+            .poster-hook { font-size: 1.12em; }
+            .poster-stat-value { font-size: 1.3em; }
+        }
+
         .encouragement-section {
             background: var(--btn-warm-sand);
             border-radius: var(--radius-lg);
@@ -1177,40 +1312,25 @@
             </div>
 
             <div id="yearSummaryContent" class="year-summary-content">
-                <!-- 基础成就卡片 -->
-                <div class="summary-cards-grid">
-                    <div class="year-summary-card">
-                        <div class="icon">🏆</div>
-                        <div class="label">年度总里程</div>
-                        <div class="value" id="totalDistanceValue">0</div>
-                        <div class="unit">公里</div>
+                <!-- 分享海报 -->
+                <div id="sharePoster" class="share-poster">
+                    <div class="poster-top"><span>15号跑团</span><span>2026 年度报告</span></div>
+                    <div class="poster-name-row">
+                        <div class="poster-name" id="posterName">-</div>
+                        <div class="poster-title" id="posterTitle"></div>
                     </div>
-                    <div class="year-summary-card">
-                        <div class="icon">🔥</div>
-                        <div class="label">跑步总次数</div>
-                        <div class="value" id="totalRunsValue">0</div>
-                        <div class="unit">次</div>
+                    <div class="poster-hero"><span id="posterDistance">0</span><span class="poster-hero-unit">公里</span></div>
+                    <div class="poster-hook" id="posterHook"></div>
+                    <div class="poster-stats">
+                        <div><div class="poster-stat-value" id="posterRuns">0</div><div class="poster-stat-label">跑步次数</div></div>
+                        <div><div class="poster-stat-value" id="posterMonths">0</div><div class="poster-stat-label">活跃月份</div></div>
+                        <div><div class="poster-stat-value" id="posterMax">0</div><div class="poster-stat-label">单次最长 km</div></div>
+                        <div><div class="poster-stat-value" id="posterAvg">0</div><div class="poster-stat-label">平均每次 km</div></div>
                     </div>
-                    <div class="year-summary-card">
-                        <div class="icon">📅</div>
-                        <div class="label">活跃月份数</div>
-                        <div class="value" id="activeMonthsValue">0</div>
-                        <div class="unit">个月</div>
-                    </div>
-                    <div class="year-summary-card">
-                        <div class="icon">💪</div>
-                        <div class="label">平均每次</div>
-                        <div class="value" id="avgDistanceValue">0</div>
-                        <div class="unit">公里</div>
-                    </div>
-                    <div class="year-summary-card">
-                        <div class="icon">🚀</div>
-                        <div class="label">单次最长</div>
-                        <div class="value" id="maxDistanceValue">0</div>
-                        <div class="unit">公里</div>
-                    </div>
+                    <div class="poster-bars" id="posterBars"></div>
+                    <div class="poster-messages" id="posterMessages"></div>
+                    <div class="poster-footer">跑过的路，都算数 · 2027，接龙见</div>
                 </div>
-
                 <!-- 里程碑对比 -->
                 <div class="milestone-section">
                     <h3>🗺️ 你的跑步旅程</h3>
@@ -1274,12 +1394,6 @@
                     </div>
                 </div>
 
-                <!-- 彩虹屁区域 -->
-                <div class="encouragement-section">
-                    <h3>🌈 专属寄语</h3>
-                    <div id="encouragementTexts"></div>
-                </div>
-
                 <!-- 导出按钮 -->
                 <div style="text-align: center; margin-top: 30px;">
                     <button onclick="exportYearSummary()" style="
@@ -1294,7 +1408,7 @@
                         box-shadow: 0 4px 12px rgba(201, 100, 66, 0.3);
                         transition: all 0.2s ease;
                     " onmouseover="this.style.background='var(--brand-coral)';this.style.transform='translateY(-2px)'" onmouseout="this.style.background='var(--brand-terracotta)';this.style.transform='translateY(0)'">
-                        📸 导出我的年终总结
+                        📸 生成分享海报
                     </button>
                 </div>
             </div>
@@ -2419,65 +2533,99 @@
             };
         }
 
-        // 2026年专属寄语（基于全年数据逐人定制）
-        const personalMessages = {
-            '徐岚': [
-                `全团今年跑了<span class="highlight">1826.68公里</span>。你一个人，<span class="highlight">971.9</span>。剩下九个人加起来，还没你多。`,
-                `<span class="highlight">12个月全勤</span>，最长一次停跑是9天。1月3日开始，12月31日收官——这一年的头和尾，都是你。`,
-                `距离<span class="highlight">1000公里</span>还差28.1。按你12月的速度，1月上旬就能破。这一千公里，跑团陪你数。`
-            ],
-            '陈峥嵘': [
-                `<span class="highlight">88次，346.7公里</span>，全团第二。第一名跑了你的2.8倍，这事就不展开了。`,
-                `6月你跑了<span class="highlight">16次、71.8公里</span>，是平时的两倍多。也不知道那个月发生了什么，反正跑鞋知道。`,
-                `你有<span class="highlight">20次</span>没跑满3公里，最短0.9。你都记下来了。跑团的账本里，诚实比里程值钱。`,
-                `单次最长<span class="highlight">9.2公里</span>，离10公里差0.8。2027年，找个好天气，把这0.8补上。`
-            ],
-            '方文': [
-                `<span class="highlight">28次，168.3公里</span>。次数排第三，单次平均6.01公里，和第一名一个级别。你是那种不常出现、出现就跑远的人。`,
-                `<span class="highlight">6次</span>超过10公里。9月29日那次12公里，是全团今年第二长。第一长是杨靖的12.42，你俩就差一个路口。`,
-                `<span class="highlight">11个月</span>都有你的记录。一个月跑一次也算在场，这叫不退群。`
-            ],
-            '杨靖': [
-                `2月2日，你今年第一跑，<span class="highlight">12.42公里</span>。这是全团2026年最长的一次，之后十个月，没人超过你。`,
-                `<span class="highlight">20次</span>里13次正好5公里。你的5公里像拿尺子量过。`,
-                `8月27日之后，你就没再出现。纪录还挂在那儿，人先回来再说。`
-            ],
-            '梁晨': [
-                `<span class="highlight">17次，82.00公里</span>。一分不多，一分不少，这个整数是你自己跑出来的。`,
-                `<span class="highlight">12次</span>在周末。工作日你归生活，周末你归跑道。`,
-                `<span class="highlight">11次</span>正好5公里。秋天你加了码，10月跑了20.5公里，是你全年最强的一个月。状态这种东西，来了就别让它走。`
-            ],
-            '陈德琴': [
-                `1月1日，全团今年的第一条记录是你的，<span class="highlight">6.6公里</span>。元旦的清晨，你替所有人开了个头。`,
-                `<span class="highlight">10次，45.16公里</span>。3月和4月最密，两个月7次，春天是你的主场。`,
-                `8月之后没再见到你。2027年1月1日，开年的位置还给你留着。`
-            ],
-            '李文涛': [
-                `1月4日，你今年第一跑就是<span class="highlight">10公里</span>。开局这么猛的人不多。`,
-                `全年<span class="highlight">8次</span>，5次在6月。你像候鸟，夏天一到就准时出现。`,
-                `<span class="highlight">39.2公里</span>不算多，但每一公里都跑在点子上。2027年，提前一个月上线怎么样。`
-            ],
-            '陈阳': [
-                `<span class="highlight">10次，9次在周末</span>。全团周末浓度最高，非你莫属。`,
-                `平均<span class="highlight">3.23公里</span>，最短3.0，最长5.0。你的距离稳得像节拍器，3公里，不多不少。`,
-                `<span class="highlight">7个月</span>都有记录。跑得不多，但从不断线——这其实是最难的那种坚持。`
-            ],
-            '安迪公主': [
-                `<span class="highlight">11次，16.2公里</span>，每次1到2公里。短是短了点，但每次都是认认真真跑完的。`,
-                `3月到7月，<span class="highlight">连续5个月</span>。很多大人坚持不了5个月，你做到了。`,
-                `公主殿下，2027年接龙见。你的名字排在大家中间，一点不输。`
-            ],
-            '张媛媛': [
-                `今年你只出现<span class="highlight">3次</span>，但3次都过了5公里。来得少，跑得实。`,
-                `2月两次，3月一次，之后就没了消息。跑团的门一直开着。`,
-                `以你平均<span class="highlight">5.23公里</span>的质量，跑满10次，里程翻三倍。2027年，多来几次吧。`
-            ]
+        // 2026年专属报告（称号 + 钩子 + 寄语，基于全年数据逐人定制）
+        const personalReports = {
+            '徐岚': {
+                title: '一个人，半个团',
+                hook: `全团今年跑了<span class="highlight">1826.68公里</span>，你一个人<span class="highlight">971.9</span>。剩下九个人加起来，还没你多。`,
+                lines: [
+                    `<span class="highlight">159次</span>，12个月全勤，最长停跑9天。1月3日开跑，12月31日收官，这一年被你跑成了闭环。`,
+                    `7月<span class="highlight">17次、111.3公里</span>，盛夏里平均不到两天一次。太阳都没你出勤率高。`,
+                    `距1000公里差<span class="highlight">28.1</span>。2027年1月，跑团等你破千。`
+                ]
+            },
+            '陈峥嵘': {
+                title: '账本最诚实的人',
+                hook: `<span class="highlight">88次</span>出门，20次没跑满3公里，最短0.9——你一次都没藏着。`,
+                lines: [
+                    `<span class="highlight">346.7公里</span>，全团第二。第一名是你的2.8倍，这个差距靠诚实补不回来，靠出门可以。`,
+                    `6月<span class="highlight">16次、71.8公里</span>，是平时的两倍多。那个月发生了什么，跑鞋知道，我们不问。`,
+                    `单次最长<span class="highlight">9.2公里</span>，离10公里差0.8。2027年把这0.8补上，账本就圆满了。`
+                ]
+            },
+            '方文': {
+                title: '出手必重',
+                hook: `<span class="highlight">28次</span>出现，6次超过10公里。你不常来，来了就跑远的。`,
+                lines: [
+                    `平均每次<span class="highlight">6.01公里</span>，和榜首一个级别。次数排第三，质量排第一梯队。`,
+                    `9月29日<span class="highlight">12公里</span>，全团第二长。第一长12.42，你俩差一个路口。`,
+                    `<span class="highlight">11个月</span>都有记录。一个月一次也算在场，不退群的人最难得。`
+                ]
+            },
+            '杨靖': {
+                title: '纪录保持者',
+                hook: `全团今年最长的一次，是你2月2日跑的<span class="highlight">12.42公里</span>。十个月了，没人超过。`,
+                lines: [
+                    `<span class="highlight">20次</span>里13次正好5公里。你的5公里像拿尺子量过。`,
+                    `5月<span class="highlight">7次、37公里</span>，是你最活跃的月份。`,
+                    `8月27日之后你消失了。纪录还挂着，人先回来。`
+                ]
+            },
+            '梁晨': {
+                title: '周末跑者',
+                hook: `<span class="highlight">17次</span>里12次在周末。工作日归生活，周末归跑道，你分得很清。`,
+                lines: [
+                    `<span class="highlight">82.00公里</span>，一分不多一分不少，这个整数是你自己跑出来的。`,
+                    `<span class="highlight">11次</span>正好5公里，5公里是你的签名距离。`,
+                    `10月<span class="highlight">20.5公里</span>，全年最强。秋天是你加码的季节，状态来了就别让它走。`
+                ]
+            },
+            '陈德琴': {
+                title: '开年第一人',
+                hook: `2026年1月1日，全团第一条记录是你的。别人还在睡，你已经跑完<span class="highlight">6.6公里</span>。`,
+                lines: [
+                    `<span class="highlight">10次、45.16公里</span>，3月和4月最密，两个月7次。春天是你的主场。`,
+                    `8月之后没再出现。2027年1月1日，开年的位置还给你留着。`
+                ]
+            },
+            '李文涛': {
+                title: '夏日候鸟',
+                hook: `全年<span class="highlight">8次</span>，5次在6月。夏天一到你准时出现，夏天一走你准时消失。`,
+                lines: [
+                    `1月4日第一跑就是<span class="highlight">10公里</span>，开局这么猛的人，全团没几个。`,
+                    `<span class="highlight">39.2公里</span>，每一公里都跑在点子上。2027年，提前一个月上线怎么样。`
+                ]
+            },
+            '陈阳': {
+                title: '周末节拍器',
+                hook: `<span class="highlight">10次，9次在周末</span>。你的周末，比闹钟还准。`,
+                lines: [
+                    `平均<span class="highlight">3.23公里</span>，最短3.0，最长5.0。3公里不多不少，稳得像节拍器。`,
+                    `<span class="highlight">7个月</span>不断线。跑得不多，但从不消失——这才是最难的坚持。`
+                ]
+            },
+            '安迪公主': {
+                title: '一公里也是跑',
+                hook: `<span class="highlight">11次</span>，每次1到2公里。距离不长，但一次都没糊弄。`,
+                lines: [
+                    `3月到7月<span class="highlight">连续5个月</span>。很多大人坚持不了5个月，你做到了。`,
+                    `公主殿下，2027年接龙见。你的名字排在大家中间，一点不输。`
+                ]
+            },
+            '张媛媛': {
+                title: '来得少，跑得实',
+                hook: `全年只出现<span class="highlight">3次</span>，3次都过了5公里。你是全团最神秘的人。`,
+                lines: [
+                    `平均<span class="highlight">5.23公里</span>，出场质量排在前列。缺的只是次数。`,
+                    `跑团的门一直开着。2027年多来几次，里程翻三倍。`
+                ]
+            }
         };
 
         // 生成彩虹屁文案
         function generateEncouragingText(name, stats) {
-            if (personalMessages[name]) {
-                return personalMessages[name];
+            if (personalReports[name]) {
+                return personalReports[name].lines;
             }
             const texts = [];
 
@@ -2611,12 +2759,27 @@
             // 显示内容区域
             document.getElementById('yearSummaryContent').classList.add('active');
 
-            // 更新基础卡片
-            document.getElementById('totalDistanceValue').textContent = stats.totalDistance.toFixed(2);
-            document.getElementById('totalRunsValue').textContent = stats.totalRuns;
-            document.getElementById('activeMonthsValue').textContent = stats.activeMonths;
-            document.getElementById('avgDistanceValue').textContent = stats.avgDistance.toFixed(2);
-            document.getElementById('maxDistanceValue').textContent = stats.maxDistance.toFixed(2);
+            // 填充分享海报
+            const report = personalReports[name] || { title: '跑团一员', hook: '', lines: generateEncouragingText(name, stats) };
+            document.getElementById('posterName').textContent = name;
+            document.getElementById('posterTitle').textContent = report.title;
+            document.getElementById('posterDistance').textContent = stats.totalDistance.toFixed(1);
+            document.getElementById('posterHook').innerHTML = report.hook;
+            document.getElementById('posterRuns').textContent = stats.totalRuns;
+            document.getElementById('posterMonths').textContent = stats.activeMonths;
+            document.getElementById('posterMax').textContent = stats.maxDistance.toFixed(1);
+            document.getElementById('posterAvg').textContent = stats.avgDistance.toFixed(1);
+            document.getElementById('posterMessages').innerHTML = report.lines
+                .map(text => `<div>${text}</div>`).join('');
+            // 月度柱状图（CSS柱，最佳月份高亮）
+            const monthKeys = ['01','02','03','04','05','06','07','08','09','10','11','12'];
+            const monthDistances = monthKeys.map(m => stats.monthlyData[m]?.distance || 0);
+            const maxMonthDistance = Math.max(...monthDistances, 1);
+            document.getElementById('posterBars').innerHTML = monthKeys.map((m, i) => {
+                const h = Math.max(monthDistances[i] / maxMonthDistance * 100, 2);
+                const best = m === stats.bestMonth && monthDistances[i] > 0 ? ' best' : '';
+                return `<div class="poster-bar-col"><div class="poster-bar${best}" style="height:${h}%" title="${i + 1}月 ${monthDistances[i].toFixed(1)}km"></div><div class="poster-bar-label">${i + 1}月</div></div>`;
+            }).join('');
 
             // 更新地标对比
             document.getElementById('landmarkDistance').textContent = `${stats.totalDistance.toFixed(2)} 公里`;
@@ -2641,12 +2804,6 @@
             document.getElementById('bestMonth').textContent = getMonthName(stats.bestMonth);
             document.getElementById('mostActiveMonth').textContent = getMonthName(stats.mostActiveMonth);
 
-            // 生成彩虹屁
-            const encouragingTexts = generateEncouragingText(name, stats);
-            document.getElementById('encouragementTexts').innerHTML = encouragingTexts
-                .map(text => `<div class="encouragement-text">${text}</div>`)
-                .join('');
-
             // 渲染月度图表
             renderPersonalMonthlyChart(name);
 
@@ -2665,88 +2822,41 @@
             });
         }
 
-        // 导出年终总结为图片
+        // 导出分享海报为图片（手机上直接调起系统分享）
         function exportYearSummary() {
-            const selector = document.getElementById('yearSummarySelector');
-            const name = selector.value;
-
+            const name = document.getElementById('yearSummarySelector').value;
             if (!name) {
-                alert('请先选择你的名字查看年终总结');
+                alert('请先选择你的名字查看年终报告');
                 return;
             }
-
-            const yearSummaryContent = document.getElementById('yearSummaryContent');
-            if (!yearSummaryContent.classList.contains('active')) {
-                alert('请先查看年终总结');
-                return;
-            }
-
-            // 隐藏所有可能遮挡的元素
-            const exportBtn = event.target;
-            const selectorContainer = document.querySelector('.person-selector-container');
-            const exportMainBtn = document.querySelector('.export-btn');
-
-            // 保存原始显示状态
-            const originalDisplays = {
-                exportBtn: exportBtn.style.display,
-                selector: selectorContainer.style.display,
-                exportMain: exportMainBtn.style.display
-            };
-
-            // 隐藏所有元素
-            exportBtn.style.display = 'none';
-            selectorContainer.style.display = 'none';
-            exportMainBtn.style.display = 'none';
-
-            // 强制确保内容可见(在原始 DOM 上操作,移除动画)
-            yearSummaryContent.style.display = 'block';
-            yearSummaryContent.style.opacity = '1';
-            yearSummaryContent.style.transform = 'none';
-            yearSummaryContent.style.animation = 'none';
-
-            // 先滚动到元素位置,确保完全可见
-            document.getElementById('yearSummarySection').scrollIntoView({ behavior: 'auto', block: 'start' });
-
-            // 等待800ms让 DOM 完全更新和渲染,然后进行截图
-            setTimeout(() => {
-                html2canvas(document.getElementById('yearSummarySection'), {
-                    backgroundColor: '#f5f4ed',
-                    scale: 2,
-                    useCORS: true,
-                    logging: true,
-                    allowTaint: false
-                }).then(canvas => {
-                    // 检查canvas是否有效
-                    if (!canvas || canvas.width === 0 || canvas.height === 0) {
-                        console.error('Canvas is empty or invalid');
-                        alert('导出失败：无法生成图片内容，请重试');
-                        // 恢复显示
-                        exportBtn.style.display = originalDisplays.exportBtn || 'block';
-                        selectorContainer.style.display = originalDisplays.selector || 'block';
-                        exportMainBtn.style.display = originalDisplays.exportMain || 'block';
-                        return;
+            const poster = document.getElementById('sharePoster');
+            html2canvas(poster, {
+                backgroundColor: '#faf9f5',
+                scale: 3,
+                useCORS: true,
+                logging: false
+            }).then(canvas => {
+                canvas.toBlob(async blob => {
+                    if (!blob) { alert('生成海报失败，请重试'); return; }
+                    const file = new File([blob], `${name}_2026跑团年度报告.png`, { type: 'image/png' });
+                    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                        try {
+                            await navigator.share({ files: [file], title: `${name}的2026跑团年度报告` });
+                            return;
+                        } catch (e) {
+                            if (e && e.name === 'AbortError') return;
+                        }
                     }
-
                     const link = document.createElement('a');
-                    const date = new Date().toLocaleDateString('zh-CN').replace(/\//g, '-');
-                    link.download = `${name}_2026年终跑步总结_${date}.png`;
-                    link.href = canvas.toDataURL('image/png');
+                    link.download = file.name;
+                    link.href = URL.createObjectURL(blob);
                     link.click();
-
-                    // 恢复显示(但保持内容可见，不恢复动画)
-                    exportBtn.style.display = originalDisplays.exportBtn || 'block';
-                    selectorContainer.style.display = originalDisplays.selector || 'block';
-                    exportMainBtn.style.display = originalDisplays.exportMain || 'block';
-                }).catch(err => {
-                    console.error('导出失败:', err);
-                    alert('导出失败: ' + err.message + '，请重试');
-
-                    // 恢复显示(但保持内容可见，不恢复动画)
-                    exportBtn.style.display = originalDisplays.exportBtn || 'block';
-                    selectorContainer.style.display = originalDisplays.selector || 'block';
-                    exportMainBtn.style.display = originalDisplays.exportMain || 'block';
-                });
-            }, 800);
+                    setTimeout(() => URL.revokeObjectURL(link.href), 4000);
+                }, 'image/png');
+            }).catch(err => {
+                console.error('导出失败:', err);
+                alert('生成海报失败：' + err.message + '，请重试');
+            });
         }
 
         // 渲染所有内容
