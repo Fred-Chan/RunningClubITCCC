@@ -1052,8 +1052,9 @@
             letter-spacing: 0.2em;
         }
         .poster-hook {
-            font-size: 1.28em;
-            line-height: 1.75;
+            font-size: 1.24em;
+            line-height: 1.8;
+            text-align: justify;
             border-left: 4px solid var(--brand-terracotta);
             padding-left: var(--space-md);
             margin: var(--space-lg) 0;
@@ -1111,10 +1112,12 @@
             margin-top: 6px;
         }
         .poster-messages {
-            font-size: 1.08em;
-            line-height: 1.85;
+            font-size: 1.06em;
+            line-height: 1.9;
+            text-align: justify;
         }
-        .poster-messages div { margin-bottom: var(--space-sm); }
+        .poster-messages div { margin-bottom: var(--space-md); }
+        .poster-messages div:last-child { margin-bottom: 0; }
         .poster-footer {
             text-align: center;
             color: var(--text-tertiary);
@@ -2536,88 +2539,83 @@
         // 2026年专属报告（称号 + 钩子 + 寄语，基于全年数据逐人定制）
         const personalReports = {
             '徐岚': {
-                title: '一个人，半个团',
-                hook: `全团今年跑了<span class="highlight">1826.68公里</span>，你一个人<span class="highlight">971.9</span>。剩下九个人加起来，还没你多。`,
+                title: '跑团首席大股东',
+                hook: `全团2026年跑了1826.68公里，你一个人就占了<span class="highlight">971.9公里</span>——妥妥的<span class="highlight">53.2%</span>绝对控股，名副其实的“一个人撑起半壁江山”。`,
                 lines: [
-                    `<span class="highlight">159次</span>，12个月全勤，最长停跑9天。1月3日开跑，12月31日收官，这一年被你跑成了闭环。`,
-                    `7月<span class="highlight">17次、111.3公里</span>，盛夏里平均不到两天一次。太阳都没你出勤率高。`,
-                    `距1000公里差<span class="highlight">28.1</span>。2027年1月，跑团等你破千。`
+                    `1月3日开跑、12月31日收官，<span class="highlight">12个月全勤</span>、<span class="highlight">159次</span>打卡、最长只歇过<span class="highlight">9天</span>，连6月（103.78 km）和7月（111.30 km）的酷暑都被你跑成了连胜月，太阳公公看了都得甘拜下风。`,
+                    `至于离1000公里差的这<span class="highlight">28.1公里</span>，别当成遗憾，那是你给2027年1月留好的“开门红彩蛋”。谢谢你一整年的稳定输出，有你在榜首发光，全团就一直有方向。`
                 ]
             },
             '陈峥嵘': {
-                title: '账本最诚实的人',
-                hook: `<span class="highlight">88次</span>出门，20次没跑满3公里，最短0.9——你一次都没藏着。`,
+                title: '最酷的“0.9公里主义者”',
+                hook: `<span class="highlight">88次</span>出门、<span class="highlight">346.7公里</span>、11个月在线，你的账本里藏着跑者最稀缺的坦诚：20次没跑满3公里，最短的一次只有<span class="highlight">0.9公里</span>，你照样大大方方记了下来。`,
                 lines: [
-                    `<span class="highlight">346.7公里</span>，全团第二。第一名是你的2.8倍，这个差距靠诚实补不回来，靠出门可以。`,
-                    `6月<span class="highlight">16次、71.8公里</span>，是平时的两倍多。那个月发生了什么，跑鞋知道，我们不问。`,
-                    `单次最长<span class="highlight">9.2公里</span>，离10公里差0.8。2027年把这0.8补上，账本就圆满了。`
+                    `其实晒10公里谁都会，能在不想动弹的日子里依然换鞋下楼、哪怕只跑<span class="highlight">900米</span>也绝不敷衍自己，才最见真功夫。`,
+                    `还有那个突然爆发的6月（16次、<span class="highlight">71.8公里</span>），跑鞋替你保密，我们只负责鼓掌。单次最长已经来到<span class="highlight">9.2公里</span>，2027年就差操场两圈的距离，等你把<span class="highlight">10公里</span>稳稳收进账本！`
                 ]
             },
             '方文': {
-                title: '出手必重',
-                hook: `<span class="highlight">28次</span>出现，6次超过10公里。你不常来，来了就跑远的。`,
+                title: '不鸣则已的“六公里先生”',
+                hook: `全年出场<span class="highlight">28次</span>，横跨<span class="highlight">11个月</span>，你完美演绎了什么叫“话不多，但一出手就是狠活”。`,
                 lines: [
-                    `平均每次<span class="highlight">6.01公里</span>，和榜首一个级别。次数排第三，质量排第一梯队。`,
-                    `9月29日<span class="highlight">12公里</span>，全团第二长。第一长12.42，你俩差一个路口。`,
-                    `<span class="highlight">11个月</span>都有记录。一个月一次也算在场，不退群的人最难得。`
+                    `均次<span class="highlight">6.01公里</span>直接看齐第一梯队，6次轻松破10公里；9月29日那场<span class="highlight">12公里</span>的长距离，离全团年度最长纪录（12.42公里）只差<span class="highlight">420米</span>——差不多就是一个红绿灯路口的距离。`,
+                    `忙的时候每月露一面报平安，状态来了就拉个大的，不退场、不掉队，2027年要不顺脚多跑过一个路口？`
                 ]
             },
             '杨靖': {
-                title: '纪录保持者',
-                hook: `全团今年最长的一次，是你2月2日跑的<span class="highlight">12.42公里</span>。十个月了，没人超过。`,
+                title: '挂机十个月的“纪录守门员”',
+                hook: `2月2日随手甩出一记<span class="highlight">12.42公里</span>，直接把全团年度最长纪录钉在了墙上——后面<span class="highlight">十个月</span>，全团愣是没人摘下来。`,
                 lines: [
-                    `<span class="highlight">20次</span>里13次正好5公里。你的5公里像拿尺子量过。`,
-                    `5月<span class="highlight">7次、37公里</span>，是你最活跃的月份。`,
-                    `8月27日之后你消失了。纪录还挂着，人先回来。`
+                    `更绝的是你的节奏感：20次打卡里有<span class="highlight">13次</span>精准落在<span class="highlight">5公里</span>，像拿激光尺量过一样丝滑；5月更是火力全开跑了<span class="highlight">37公里</span>。`,
+                    `8月27日之后你开启了“隐身模式”，只留着纪录在榜上替你站岗。2027年，江湖召唤你本人回归，亲自来守擂！`
                 ]
             },
             '梁晨': {
-                title: '周末跑者',
-                hook: `<span class="highlight">17次</span>里12次在周末。工作日归生活，周末归跑道，你分得很清。`,
+                title: '最具松弛感的周末跑者',
+                hook: `17次跑步有<span class="highlight">12次</span>献给了周末，11次稳稳跑出标志性的<span class="highlight">5公里</span>——工作日认真生活，周末把时间还给风和跑道，你的边界感让人羡慕。`,
                 lines: [
-                    `<span class="highlight">82.00公里</span>，一分不多一分不少，这个整数是你自己跑出来的。`,
-                    `<span class="highlight">11次</span>正好5公里，5公里是你的签名距离。`,
-                    `10月<span class="highlight">20.5公里</span>，全年最强。秋天是你加码的季节，状态来了就别让它走。`
+                    `更神奇的是全年总里程正好定格在<span class="highlight">82.00公里</span>，小数点后两位清零，强迫症看了当场舒适。`,
+                    `别人入秋开始“冬眠”，你却在10月（<span class="highlight">20.5公里</span>）跑出全年高光。不焦虑、不内卷，跑出自己的舒服节奏，就是最好的长跑。`
                 ]
             },
             '陈德琴': {
-                title: '开年第一人',
-                hook: `2026年1月1日，全团第一条记录是你的。别人还在睡，你已经跑完<span class="highlight">6.6公里</span>。`,
+                title: '2026年的鸣枪第一人',
+                hook: `2026年<span class="highlight">1月1日</span>，全团第一条打卡记录写着你的名字——别人还在和被窝谈判，你已经迎着新年晨光跑完了<span class="highlight">6.6公里</span>，替大家拉开了这一年的序幕。`,
                 lines: [
-                    `<span class="highlight">10次、45.16公里</span>，3月和4月最密，两个月7次。春天是你的主场。`,
-                    `8月之后没再出现。2027年1月1日，开年的位置还给你留着。`
+                    `全年10次打卡，单次最短也有3.3公里，尤其在3、4月的春天里连跑7次，不知不觉就攒出了<span class="highlight">45.16公里</span>——稳稳超过了一场<span class="highlight">全程马拉松</span>。`,
+                    `2027年已经开跑，开年第一棒的专属跑道，依然给你留着！`
                 ]
             },
             '李文涛': {
-                title: '夏日候鸟',
-                hook: `全年<span class="highlight">8次</span>，5次在6月。夏天一到你准时出现，夏天一走你准时消失。`,
+                title: '自带高能开关的“六月限定”',
+                hook: `别人还在慢热，你1月4日新年首跑就直接干了个<span class="highlight">10公里</span>，一开局就把实力亮明白了。`,
                 lines: [
-                    `1月4日第一跑就是<span class="highlight">10公里</span>，开局这么猛的人，全团没几个。`,
-                    `<span class="highlight">39.2公里</span>，每一公里都跑在点子上。2027年，提前一个月上线怎么样。`
+                    `到了夏天，当大家都在吐槽太热不想动时，你却在6月一口气上线<span class="highlight">5次</span>、拿下<span class="highlight">21.2公里</span>，堪称跑团最硬核的“夏日限定皮肤”。`,
+                    `全年8次、<span class="highlight">39.2公里</span>，每一脚都踩得很扎实。底子这么好，2027年全团联名请愿：把“春秋赛季”也一并解锁了吧！`
                 ]
             },
             '陈阳': {
-                title: '周末节拍器',
-                hook: `<span class="highlight">10次，9次在周末</span>。你的周末，比闹钟还准。`,
+                title: '反内卷的周末节拍器',
+                hook: `你的数据里藏着一个特别厉害的“隐形满分”：全年10次跑步，<span class="highlight">9次在周末</span>，每次都在3.0到5.0公里之间，10次打卡换来<span class="highlight">10周达标</span>，周达标率<span class="highlight">100%</span>，横跨整整7个月从没断过线。`,
                 lines: [
-                    `平均<span class="highlight">3.23公里</span>，最短3.0，最长5.0。3公里不多不少，稳得像节拍器。`,
-                    `<span class="highlight">7个月</span>不断线。跑得不多，但从不消失——这才是最难的坚持。`
+                    `不拼猛冲、不搞突击，像节拍器一样，到点就出门跑个恰到好处的距离。`,
+                    `在“三分钟热度”遍地走的年代，能用最轻盈的方式细水长流，本身就是一种超能力。`
                 ]
             },
             '安迪公主': {
-                title: '一公里也是跑',
-                hook: `<span class="highlight">11次</span>，每次1到2公里。距离不长，但一次都没糊弄。`,
+                title: '让大人佩服的“五个月连胜”',
+                hook: `<span class="highlight">11次</span>打卡，从3月一直坚持到7月，<span class="highlight">连续5个月</span>没有断档！`,
                 lines: [
-                    `3月到7月<span class="highlight">连续5个月</span>。很多大人坚持不了5个月，你做到了。`,
-                    `公主殿下，2027年接龙见。你的名字排在大家中间，一点不输。`
+                    `每次1到2公里看起来不长，加起来却有<span class="highlight">16.2公里</span>——整整绕标准操场跑了<span class="highlight">40圈半</span>。`,
+                    `多少大人买了最贵的跑鞋，也未必能连续5个月稳稳坚持下来，但你做到了，而且一次都没糊弄。公主殿下，你迈出的每一小步都和榜首一样闪闪发光，2027年继续迎着风快乐奔跑吧，全团都是你的啦啦队！`
                 ]
             },
             '张媛媛': {
-                title: '来得少，跑得实',
-                hook: `全年只出现<span class="highlight">3次</span>，3次都过了5公里。你是全团最神秘的人。`,
+                title: '高配出场的“SSR跑者”',
+                hook: `2026年你虽然只出现了<span class="highlight">3次</span>，但每一次都是妥妥的“高配登场”：次次<span class="highlight">5公里起步</span>（最短5.00 km，最长5.48 km），均次<span class="highlight">5.23公里</span>，单次含金量直接跑进全团前列。`,
                 lines: [
-                    `平均<span class="highlight">5.23公里</span>，出场质量排在前列。缺的只是次数。`,
-                    `跑团的门一直开着。2027年多来几次，里程翻三倍。`
+                    `就像游戏里的<span class="highlight">SSR</span>稀有卡，平时深藏不露，一亮相就是高质量输出。`,
+                    `生活忙碌很正常，跑团的大门和接龙永远为你留着灯——2027年哪天想吹吹风了，随时回来，我们都在。`
                 ]
             }
         };
