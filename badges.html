@@ -726,10 +726,10 @@
     border-radius: 8px;
   }
 
-  /* 徽章网格 */
+  /* 徽章网格：严格 4 列对齐 */
   .badge-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    grid-template-columns: repeat(4, 1fr);
     gap: 12px;
   }
   .badge-card {
@@ -1010,6 +1010,7 @@
     .bento-hero { grid-template-columns: 1fr; }
     .passport-kpis { grid-template-columns: repeat(2, 1fr); }
     .monthly-grid { grid-template-columns: repeat(4, 1fr); }
+    .badge-grid { grid-template-columns: repeat(2, 1fr); }
   }
   @media (max-width: 520px) {
     body { padding: 12px 10px 48px; }
@@ -1048,7 +1049,7 @@
     <article class="poster poster-lime">
       <div class="poster-top">
         <span>STAMP BOOK · 2025–2027</span>
-        <span id="heroBadgeTotalTag">46 常驻 + 12 月限</span>
+        <span id="heroBadgeTotalTag">52 常驻 + 12 月限</span>
       </div>
       <div class="hero-title">脚步会留下印章</div>
       <div class="hero-desc">
@@ -1103,7 +1104,7 @@
         <div class="passport-years" id="passportYears">-</div>
       </div>
       <div class="passport-score">
-        <div class="passport-score-num" id="passportScore">0<span> / 46</span></div>
+        <div class="passport-score-num" id="passportScore">0<span> / 52</span></div>
         <div class="passport-score-sub" id="passportPct">已点亮 0%</div>
       </div>
     </div>
@@ -1240,7 +1241,7 @@ const CATEGORIES = [
   { id: 'start', code: '01 / 06', en: 'FIRST STEP & BREAKTHROUGH', title: '启程与破界', sub: '首枚零门槛，重在迈出脚步与不断超越昨天的自己' },
   { id: 'single', code: '02 / 06', en: 'SINGLE RUN TIERS', title: '单次距离进阶', sub: '对应跑团 3km 达标、5km 进阶、10km 超级直至半马与全马殿堂' },
   { id: 'volume', code: '03 / 06', en: 'VOLUME & QUALITY', title: '累计里程与质量', sub: '既记连绵山脉般的累计跑量，也褒奖日复一日的 5km/10km 扎实输出' },
-  { id: 'dedication', code: '04 / 06', en: 'STREAK & DEDICATION', title: '连胜、坚持与高频', sub: '无需拼全马！用连续天数、连续周数与百次打卡见证真正的长期主义' },
+  { id: 'dedication', code: '04 / 06', en: 'STREAK & DEDICATION', title: '连胜、坚持与高频', sub: '科学防伤、不拼硬扛！用黄金周频次、连续不断周与长期打卡见证自律' },
   { id: 'chronicle', code: '05 / 06', en: 'SEASONS & ANNUAL RINGS', title: '月度与年轮制霸', sub: '四季流转、单月冲刺、十二月全勤与跨年年轮' },
   { id: 'club15', code: '06 / 06', en: 'CLUB 15 & LIFESTYLE', title: '15号限定与生活彩蛋', sub: '团魂暗号、寒暑坚守、假日集邮、周末战士与同频拍档' },
 ];
@@ -1273,27 +1274,42 @@ const BADGES = [
     eval: (s) => ({ unlocked: s.doubleDays.length >= 1, date: s.doubleDays[0]?.dateStr, detail: s.doubleDays[0] ? `单日两跑共 ${s.doubleDays[0].total.toFixed(1)} km` : '', cur: s.doubleDays.length, target: 1, unit: '天' })
   },
 
-  // 02 单次距离进阶 (6)
+  // 02 单次距离进阶 (8)
   { id: 'dist_3k', cat: 'single', rarity: 'common', shape: 'hex', icon: 't3', name: '达标入门', cond: '单次跑步距离 ≥ 3 km', story: '跑团达标点阵墙的基准线。3 公里刚刚好让心跳热起来、让大脑清澈下来。', eval: (s) => evalSingleDist(s, 3) },
   { id: 'dist_5k', cat: 'single', rarity: 'common', shape: 'hex', icon: 't5', name: '五公里俱乐部', cond: '单次跑步距离 ≥ 5 km', story: '跑团 5km+ 进阶档位。站上 5 公里，跑步正式从“试一试”变成“我的日常运动”。', eval: (s) => evalSingleDist(s, 5) },
+  { id: 'dist_8k', cat: 'single', rarity: 'rare', shape: 'hex', icon: 't8', name: '八公里突破', cond: '单次跑步距离 ≥ 8 km', story: '跨越 5 公里舒适区、迈向 10 公里的关键桥梁。这一段距离最能感受配速的从容。', eval: (s) => evalSingleDist(s, 8) },
   { id: 'dist_10k', cat: 'single', rarity: 'rare', shape: 'hex', icon: 't10', name: '十公里耐力', cond: '单次跑步距离 ≥ 10 km', story: '跑团点阵墙的红色超级档。单次上双，标志着真正的有氧耐力基础已经成型。', eval: (s) => evalSingleDist(s, 10) },
+  { id: 'dist_12k', cat: 'single', rarity: 'epic', shape: 'shield', icon: 't12', name: '十二公里进阶', cond: '单次跑步距离 ≥ 12 km', story: '比 10 公里再多跑两公里，正式踏入长距离有氧耐力进阶区间。', eval: (s) => evalSingleDist(s, 12) },
   { id: 'dist_15k', cat: 'single', rarity: 'epic', shape: 'shield', icon: 't15', name: '十五公里远行', cond: '单次跑步距离 ≥ 15 km', story: '超越 10 公里的舒适区，进入需要配速管理与意志力对话的长距离拉练区间。', eval: (s) => evalSingleDist(s, 15) },
   { id: 'dist_21k', cat: 'single', rarity: 'legend', shape: 'shield', icon: 't21', name: '半马破风', cond: '单次跑步距离 ≥ 21 km', story: '21.0975 公里的风，只有亲自跑过才知道重量。半程马拉松级别的里程碑。', eval: (s) => evalSingleDist(s, 21) },
   { id: 'dist_42k', cat: 'single', rarity: 'legend', shape: 'crown', icon: 't42', name: '全马殿堂', cond: '单次跑步距离 ≥ 42 km', story: '42.195 公里，跑团最高单次荣誉印章。致敬用双脚丈量完整马拉松距离的殿堂跑者。', eval: (s) => evalSingleDist(s, 42) },
 
-  // 03 累计里程与质量 (9)
+  // 03 累计里程与质量 (12)
   { id: 'cum_10', cat: 'volume', rarity: 'common', shape: 'circle', icon: 'm10', name: '十公里启航', cond: '历年累计里程 ≥ 10 km', story: '累计里程突破两位数，你的名字已经在跑团山脉图上留下清晰海拔。', eval: (s) => evalCumDist(s, 10) },
   { id: 'cum_50', cat: 'volume', rarity: 'common', shape: 'circle', icon: 'm50', name: '五十公里行者', cond: '历年累计里程 ≥ 50 km', story: '50 公里，相当于横穿一座大城市。稳定输出的第一座山头。', eval: (s) => evalCumDist(s, 50) },
   { id: 'cum_100', cat: 'volume', rarity: 'rare', shape: 'shield', icon: 'm100', name: '百公里俱乐部', cond: '历年累计里程 ≥ 100 km', story: '跨入三位数门槛！累计跑完 100 公里，你已经是 15 号跑团名副其实的中坚力量。', eval: (s) => evalCumDist(s, 100) },
   { id: 'cum_300', cat: 'volume', rarity: 'rare', shape: 'shield', icon: 'm300', name: '三百公里长征', cond: '历年累计里程 ≥ 300 km', story: '日积月累的 300 公里，大概跑废了半双跑鞋，换来的是肉眼可见的体能跃升。', eval: (s) => evalCumDist(s, 300) },
   { id: 'cum_500', cat: 'volume', rarity: 'epic', shape: 'crown', icon: 'm500', name: '五百公里领航', cond: '历年累计里程 ≥ 500 km', story: '500 公里是一条漫长的风景线。能走到这里的跑友，都是整个跑团的精神灯塔。', eval: (s) => evalCumDist(s, 500) },
   { id: 'cum_1000', cat: 'volume', rarity: 'legend', shape: 'crown', icon: 'm1k', name: '千公里传奇', cond: '历年累计里程 ≥ 1000 km', story: '一千公里！相当于从北京跑到南京。用双脚写就的跑团传奇印章。', eval: (s) => evalCumDist(s, 1000) },
+  { id: 'cum_2000', cat: 'volume', rarity: 'legend', shape: 'crown', icon: 'm2k', name: '两千公里远征', cond: '历年累计里程 ≥ 2000 km', story: '两千公里！跨越山河湖海的惊人积累，用双脚一步步丈量出的远征史诗。', eval: (s) => evalCumDist(s, 2000) },
   { id: 'cum_3000', cat: 'volume', rarity: 'legend', shape: 'crown', icon: 'm3k', name: '三千公里纵贯', cond: '历年累计里程 ≥ 3000 km', story: '三千公里终极山峰！足以纵贯大半个中国版图，等待首位登顶的跑团传奇。', eval: (s) => evalCumDist(s, 3000) },
+  {
+    id: 'c5k_20', cat: 'volume', rarity: 'rare', shape: 'hex', icon: 'q5k20',
+    name: '五公里常客', cond: '单次 ≥ 5 km 累计完成 20 次',
+    story: '二十次稳稳跑完 5 公里，已经建立起扎实、从容的日常奔跑底盘。',
+    eval: (s) => ({ unlocked: s.recs5k.length >= 20, date: s.recs5k[19]?.dateStr, detail: s.recs5k.length >= 20 ? `已累计 ${s.recs5k.length} 次 5km+` : '', cur: s.recs5k.length, target: 20, unit: '次' })
+  },
   {
     id: 'c5k_50', cat: 'volume', rarity: 'epic', shape: 'hex', icon: 'q5k50',
     name: '五公里老手', cond: '单次 ≥ 5 km 累计完成 50 次',
     story: '不追极限全马，但把每一次 5 公里都跑得稳稳当当。五十次 5km+ 是扎实跑者的硬核名片。',
     eval: (s) => ({ unlocked: s.recs5k.length >= 50, date: s.recs5k[49]?.dateStr, detail: s.recs5k.length >= 50 ? `已累计 ${s.recs5k.length} 次 5km+` : '', cur: s.recs5k.length, target: 50, unit: '次' })
+  },
+  {
+    id: 'c5k_100', cat: 'volume', rarity: 'legend', shape: 'shield', icon: 'q5k100',
+    name: '百次五公里', cond: '单次 ≥ 5 km 累计完成 100 次',
+    story: '一百次 5 公里以上高质量打卡！把标准档跑成肌肉记忆的殿堂级稳定输出。',
+    eval: (s) => ({ unlocked: s.recs5k.length >= 100, date: s.recs5k[99]?.dateStr, detail: s.recs5k.length >= 100 ? `已累计 ${s.recs5k.length} 次 5km+` : '', cur: s.recs5k.length, target: 100, unit: '次' })
   },
   {
     id: 'c10k_30', cat: 'volume', rarity: 'legend', shape: 'shield', icon: 'q10k30',
@@ -1302,7 +1318,7 @@ const BADGES = [
     eval: (s) => ({ unlocked: s.recs10k.length >= 30, date: s.recs10k[29]?.dateStr, detail: s.recs10k.length >= 30 ? `已累计 ${s.recs10k.length} 次 10km+` : '', cur: s.recs10k.length, target: 30, unit: '次' })
   },
 
-  // 04 连胜、坚持与高频 (11)
+  // 04 连胜、坚持与高频 (12 · 科学防伤版)
   { id: 'cnt_10', cat: 'dedication', rarity: 'common', shape: 'circle', icon: 'c10', name: '十次打卡', cond: '累计完成 ≥ 10 次跑步打卡', story: '十次出门、十次接龙，跑步开始在你的日程表里站稳脚跟。', eval: (s) => evalCount(s, 10) },
   { id: 'cnt_30', cat: 'dedication', rarity: 'rare', shape: 'hex', icon: 'c30', name: '三十次习惯', cond: '累计完成 ≥ 30 次跑步打卡', story: '心理学说 21 次养成习惯，30 次打卡意味着跑步已经长进了你的生活肌理。', eval: (s) => evalCount(s, 30) },
   { id: 'cnt_50', cat: 'dedication', rarity: 'epic', shape: 'shield', icon: 'c50', name: '五十次常客', cond: '累计完成 ≥ 50 次跑步打卡', story: '接龙名单里最让人安心的熟悉名字。五十次出发，五十次自我兑现。', eval: (s) => evalCount(s, 50) },
@@ -1310,22 +1326,22 @@ const BADGES = [
   { id: 'cnt_200', cat: 'dedication', rarity: 'epic', shape: 'shield', icon: 'c200', name: '二百次常青', cond: '累计完成 ≥ 200 次跑步打卡', story: '高频跑友的专属里程碑！无论距离长短，两百次出门本身就是最强的自律。', eval: (s) => evalCount(s, 200) },
   { id: 'cnt_500', cat: 'dedication', rarity: 'legend', shape: 'crown', icon: 'c500', name: '五百次传奇', cond: '累计完成 ≥ 500 次跑步打卡', story: '五百次换鞋出发，跨越数载春秋的殿堂级坚持章。', eval: (s) => evalCount(s, 500) },
   {
-    id: 'streak_3d', cat: 'dedication', rarity: 'rare', shape: 'diamond', icon: 'flame',
-    name: '三日连跑', cond: '连续 3 天不间断打卡',
-    story: '昨天跑了、今天跑了、明天继续跑。连续三天的惯性最能点燃多巴胺。',
-    eval: (s) => ({ unlocked: s.maxStreak >= 3, date: s.firstStreakDates[3], detail: s.maxStreak >= 3 ? `最长连续 ${s.maxStreak} 天` : '', cur: s.maxStreak, target: 3, unit: '天连跑' })
+    id: 'wk_3runs', cat: 'dedication', rarity: 'common', shape: 'diamond', icon: 'w3r',
+    name: '黄金三跑周', cond: '单自然周完成 ≥ 3 次跑步打卡',
+    story: '最科学健康的“跑一休一”黄金周频次！劳逸结合、给膝盖留足恢复空间。',
+    eval: (s) => ({ unlocked: s.weeks3Runs.length >= 1, date: s.weeks3Runs[0], detail: s.weeks3Runs.length >= 1 ? `已达成 ${s.weeks3Runs.length} 个黄金周` : '', cur: s.weeks3Runs.length, target: 1, unit: '周' })
   },
   {
-    id: 'streak_5d', cat: 'dedication', rarity: 'epic', shape: 'diamond', icon: 'flame5',
-    name: '五日连跑', cond: '连续 5 天不间断打卡',
-    story: '全团极具含金量的节奏章！连续五天不间断，哪怕每天轻松慢跑 3 公里也极其考验执行力。',
-    eval: (s) => ({ unlocked: s.maxStreak >= 5, date: s.firstStreakDates[5], detail: s.maxStreak >= 5 ? `最长连续 ${s.maxStreak} 天` : '', cur: s.maxStreak, target: 5, unit: '天连跑' })
+    id: 'wk_3runs_10', cat: 'dedication', rarity: 'epic', shape: 'diamond', icon: 'w3r10',
+    name: '十周节律', cond: '累计 10 个自然周完成“每周 ≥ 3 次”',
+    story: '不靠连续多天硬扛，而是用十个“每周三跑”的健康节律把体能稳稳推上新台阶。',
+    eval: (s) => ({ unlocked: s.weeks3Runs.length >= 10, date: s.weeks3Runs[9], detail: s.weeks3Runs.length >= 10 ? `已达成 ${s.weeks3Runs.length} 个黄金周` : '', cur: s.weeks3Runs.length, target: 10, unit: '周' })
   },
   {
-    id: 'streak_7d', cat: 'dedication', rarity: 'legend', shape: 'star', icon: 'flame7',
-    name: '七日满勤周', cond: '连续 7 天不间断打卡',
-    story: '一整周七天全勤无休！全团至今无人解锁的终极连跑桂冠，等待首位破局者。',
-    eval: (s) => ({ unlocked: s.maxStreak >= 7, date: s.firstStreakDates[7], detail: s.maxStreak >= 7 ? `最长连续 ${s.maxStreak} 天` : '', cur: s.maxStreak, target: 7, unit: '天连跑' })
+    id: 'wk_streak_4', cat: 'dedication', rarity: 'common', shape: 'ring', icon: 'w4',
+    name: '满月连周', cond: '连续 4 周每周至少打卡 1 次',
+    story: '整整一个月周周不断档！周连胜火焰的第一级点火印章。',
+    eval: (s) => ({ unlocked: s.maxWkStreak >= 4, date: s.firstWkDates[4], detail: s.maxWkStreak >= 4 ? `最长连周 ${s.maxWkStreak} 周` : '', cur: s.maxWkStreak, target: 4, unit: '周连胜' })
   },
   {
     id: 'wk_streak_12', cat: 'dedication', rarity: 'rare', shape: 'ring', icon: 'w12',
@@ -1338,6 +1354,12 @@ const BADGES = [
     name: '全年不断周', cond: '连续 52 周每周至少打卡 1 次',
     story: '整整一年 52 周，周周都有你的脚步声！不靠单次爆冲，靠的是全年不熄的连胜火焰。',
     eval: (s) => ({ unlocked: s.maxWkStreak >= 52, date: s.firstWkDates[52], detail: s.maxWkStreak >= 52 ? `最长连周 ${s.maxWkStreak} 周` : '', cur: s.maxWkStreak, target: 52, unit: '周连胜' })
+  },
+  {
+    id: 'wk_streak_100', cat: 'dedication', rarity: 'legend', shape: 'crown', icon: 'w100',
+    name: '百周不熄', cond: '连续 100 周每周至少打卡 1 次',
+    story: '跨越近两年的百周连胜火焰！最健康、也最震撼的长期主义终极丰碑。',
+    eval: (s) => ({ unlocked: s.maxWkStreak >= 100, date: s.firstWkDates[100], detail: s.maxWkStreak >= 100 ? `最长连周 ${s.maxWkStreak} 周` : '', cur: s.maxWkStreak, target: 100, unit: '周连胜' })
   },
 
   // 05 月度与年轮制霸 (8)
@@ -1574,7 +1596,13 @@ function buildRunnerStats(name) {
     }
   }
 
-  // 最长连续周数
+  // 最长连续周数 & 黄金三跑周（每周 ≥ 3 次）
+  const wkCountsMap = {};
+  const weeks3Runs = [];
+  for (const r of recs) {
+    wkCountsMap[r.mondayTs] = (wkCountsMap[r.mondayTs] || 0) + 1;
+    if (wkCountsMap[r.mondayTs] === 3) weeks3Runs.push(r.dateStr);
+  }
   const uniqueMondays = [...new Set(recs.map(r => r.mondayTs))].sort((a, b) => a - b);
   let maxWkStreak = uniqueMondays.length ? 1 : 0;
   let curWkStreak = uniqueMondays.length ? 1 : 0;
@@ -1584,7 +1612,7 @@ function buildRunnerStats(name) {
       curWkStreak++;
       const d = new Date(uniqueMondays[i]);
       const ds = `${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,'0')}-${String(d.getUTCDate()).padStart(2,'0')}`;
-      [12, 52].forEach(k => { if (curWkStreak >= k && !firstWkDates[k]) firstWkDates[k] = ds; });
+      [4, 12, 52, 100].forEach(k => { if (curWkStreak >= k && !firstWkDates[k]) firstWkDates[k] = ds; });
       if (curWkStreak > maxWkStreak) maxWkStreak = curWkStreak;
     } else {
       curWkStreak = 1;
@@ -1627,7 +1655,7 @@ function buildRunnerStats(name) {
   const stats = {
     name, recs, cnt: recs.length, totalDist, maxDist, pbEvents, doubleDays,
     recs5k, recs10k, weekendRecs,
-    maxStreak, firstStreakDates, maxWkStreak, firstWkDates,
+    maxStreak, firstStreakDates, maxWkStreak, firstWkDates, weeks3Runs,
     seasons, fourthSeasonDate,
     maxMonthDist, firstMoDistDates, maxMonthCnt, firstMoCnt20Date,
     fullYears, bestYearMonths, years, secondYearDate, thirdYearDate,
@@ -1743,7 +1771,9 @@ function getIconMarkup(icon, p) {
     case 'twin': return `<path d="M31 24 L24 41 H33 L29 56 L42 37 H33 Z" fill="${c}"/><path d="M49 24 L42 41 H51 L47 56 L60 37 H51 Z" fill="${t}" opacity="0.9"/>`;
     case 't3': return txt('3K', 22, 47);
     case 't5': return txt('5K', 22, 47);
+    case 't8': return txt('8K', 22, 47);
     case 't10': return txt('10K', 19, 46);
+    case 't12': return txt('12K', 19, 46);
     case 't15': return txt('15K', 19, 46);
     case 't21': return `${txt('21K', 18, 44)}${sub('HALF', 56)}`;
     case 't42': return `${txt('42K', 18, 44)}${sub('FULL', 56)}`;
@@ -1753,8 +1783,11 @@ function getIconMarkup(icon, p) {
     case 'm300': return `<path d="M21 55 L34 39 L43 48 L51 41 L59 55 Z" fill="${c}" opacity="0.9"/>${txt('300', 13, 34)}`;
     case 'm500': return `<path d="M22 54 L34 39 L43 47 L51 40 L58 54 Z" fill="${c}"/>${txt('500', 12, 34)}`;
     case 'm1k': return `<path d="M22 54 L34 39 L43 47 L51 40 L58 54 Z" fill="${c}"/>${txt('1000', 11, 34)}`;
+    case 'm2k': return `<path d="M22 54 L34 39 L43 47 L51 40 L58 54 Z" fill="${c}"/>${txt('2000', 11, 34)}`;
     case 'm3k': return `<path d="M22 54 L34 39 L43 47 L51 40 L58 54 Z" fill="${c}"/>${txt('3000', 11, 34)}`;
+    case 'q5k20': return `${txt('5K×20', 14, 44)}${sub('STEADY', 56)}`;
     case 'q5k50': return `${txt('5K×50', 14, 44)}${sub('SOLID', 56)}`;
+    case 'q5k100': return `${txt('5K×100', 12, 44)}${sub('CENTURY', 56)}`;
     case 'q10k30': return `${txt('10K×30', 13, 44)}${sub('MASTER', 56)}`;
     case 'c10': return `${txt('10', 21, 45)}${sub('RUNS')}`;
     case 'c30': return `${txt('30', 21, 45)}${sub('RUNS')}`;
@@ -1762,11 +1795,13 @@ function getIconMarkup(icon, p) {
     case 'c100': return `${txt('100', 18, 45)}${sub('IRON')}`;
     case 'c200': return `${txt('200', 18, 45)}${sub('RUNS')}`;
     case 'c500': return `${txt('500', 17, 45)}${sub('LEGEND')}`;
-    case 'flame': return `<path d="M41 20 C48 30 54 35 54 45 C54 53 48 59 40 59 C32 59 26 53 26 45 C26 39 30 34 34 31 C33 36 36 39 39 37 C37 31 38 25 41 20 Z" fill="${c}"/><text x="40" y="52" text-anchor="middle" fill="#0E0E0E" font-size="11" font-weight="900">3D</text>`;
-    case 'flame5': return `<path d="M41 19 C49 29 55 35 55 45 C55 53 48 60 40 60 C32 60 25 53 25 45 C25 38 30 33 34 30 C33 36 36 39 39 37 C37 31 38 24 41 19 Z" fill="${c}"/><text x="40" y="52" text-anchor="middle" fill="#0E0E0E" font-size="11" font-weight="900">5D</text>`;
-    case 'flame7': return `<path d="M41 18 C50 28 56 35 56 46 C56 54 49 61 40 61 C31 61 24 54 24 46 C24 38 29 33 34 29 C33 36 36 39 39 37 C37 30 38 24 41 18 Z" fill="${c}"/><text x="40" y="53" text-anchor="middle" fill="#0E0E0E" font-size="11" font-weight="900">7D</text>`;
+    case 'flame': return `<path d="M41 20 C48 30 54 35 54 45 C54 53 48 59 40 59 C32 59 26 53 26 45 C26 39 30 34 34 31 C33 36 36 39 39 37 C37 31 38 25 41 20 Z" fill="${c}"/>`;
+    case 'w3r': return `${txt('3×/W', 16, 44)}${sub('GOLDEN', 56)}`;
+    case 'w3r10': return `${txt('10W', 18, 44)}${sub('3× RHYTHM', 56)}`;
+    case 'w4': return `${txt('4W', 19, 44)}${sub('STREAK', 56)}`;
     case 'w12': return `${txt('12W', 18, 44)}${sub('STREAK', 56)}`;
     case 'w52': return `${txt('52W', 18, 44)}${sub('FULL YR', 56)}`;
+    case 'w100': return `${txt('100W', 16, 44)}${sub('ETERNAL', 56)}`;
     case 'season': return `<circle cx="33" cy="33" r="6" fill="#38D9A9"/><circle cx="47" cy="33" r="6" fill="#D8FF2A"/><circle cx="47" cy="47" r="6" fill="#FF8C42"/><circle cx="33" cy="47" r="6" fill="#63B3FF"/>`;
     case 'mo50': return `<rect x="23" y="25" width="34" height="30" rx="5" fill="none" stroke="${c}" stroke-width="2.4"/><line x1="23" y1="33" x2="57" y2="33" stroke="${c}" stroke-width="2"/>${txt('50K', 12, 48)}`;
     case 'mo100': return `<rect x="23" y="25" width="34" height="30" rx="5" fill="none" stroke="${c}" stroke-width="2.4"/><line x1="23" y1="33" x2="57" y2="33" stroke="${c}" stroke-width="2"/>${txt('100K', 11, 48)}`;
