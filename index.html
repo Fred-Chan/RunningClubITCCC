@@ -1368,25 +1368,25 @@
                 </div>
 
                 <!-- 高光时刻 -->
-                <div class="highlight-moments">
+                <div class="highlight-moments" id="highlightMoments">
                     <h3>✨ 高光时刻回顾</h3>
                     <div class="highlight-grid">
-                        <div class="highlight-item">
+                        <div class="highlight-item" id="highlightMedal">
                             <div class="icon">🎖️</div>
                             <div class="title">获得奖牌</div>
                             <div class="value" id="medalCount">0</div>
                         </div>
-                        <div class="highlight-item">
+                        <div class="highlight-item" id="highlightGoalWeeks">
                             <div class="icon">🎯</div>
                             <div class="title">达标周数</div>
                             <div class="value" id="goalWeeks">0</div>
                         </div>
-                        <div class="highlight-item">
+                        <div class="highlight-item" id="highlightBestMonth">
                             <div class="icon">📈</div>
                             <div class="title">最佳月份</div>
                             <div class="value" id="bestMonth">-</div>
                         </div>
-                        <div class="highlight-item">
+                        <div class="highlight-item" id="highlightMostActive">
                             <div class="icon">🔥</div>
                             <div class="title">最活跃月</div>
                             <div class="value" id="mostActiveMonth">-</div>
@@ -2798,11 +2798,23 @@
             circle.style.strokeDasharray = `${circumference} ${circumference}`;
             circle.style.strokeDashoffset = offset;
 
-            // 更新高光时刻
+            // 更新高光时刻（为0的项不展示，全部为0时整块隐藏）
             document.getElementById('medalCount').textContent = stats.medalCount;
             document.getElementById('goalWeeks').textContent = stats.goalWeeks;
             document.getElementById('bestMonth').textContent = getMonthName(stats.bestMonth);
             document.getElementById('mostActiveMonth').textContent = getMonthName(stats.mostActiveMonth);
+            const highlightVisibility = {
+                highlightMedal: stats.medalCount > 0,
+                highlightGoalWeeks: stats.goalWeeks > 0,
+                highlightBestMonth: !!stats.bestMonth,
+                highlightMostActive: !!stats.mostActiveMonth
+            };
+            let anyHighlight = false;
+            Object.entries(highlightVisibility).forEach(([id, visible]) => {
+                document.getElementById(id).style.display = visible ? '' : 'none';
+                if (visible) anyHighlight = true;
+            });
+            document.getElementById('highlightMoments').style.display = anyHighlight ? '' : 'none';
 
             // 渲染月度图表
             renderPersonalMonthlyChart(name);
