@@ -1,0 +1,2125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>成就集章册 · ITCCC 15号跑团 (2025–2027)</title>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<style>
+  :root {
+    --lime: #D8FF2A;
+    --lime-dim: rgba(216, 255, 42, 0.14);
+    --red: #F23B26;
+    --flame: #FF7A1A;
+    --blue: #1338FF;
+    --blue-soft: #4C7CFF;
+    --mint: #38D9A9;
+    --gold: #FFD166;
+    --ink: #0E0E0E;
+    --surface: #141416;
+    --surface-2: #1C1C20;
+    --surface-3: #24242A;
+    --page-bg: #08080A;
+    --white: #FFFFFF;
+    --muted: rgba(255,255,255,0.58);
+    --border: rgba(255,255,255,0.1);
+    --radius: 22px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--page-bg);
+    color: var(--white);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    font-variant-numeric: tabular-nums;
+    padding: 20px 16px 72px;
+  }
+
+  .shell {
+    max-width: 1140px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  /* 顶部导航栏 */
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 12px 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+  }
+  .topbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-pill {
+    background: var(--lime);
+    color: var(--ink);
+    font-weight: 900;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    padding: 4px 10px;
+    border-radius: 6px;
+  }
+  .brand-title {
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .year-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(255,255,255,0.06);
+    padding: 4px;
+    border-radius: 10px;
+  }
+  .nav-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 12px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    color: rgba(255,255,255,0.72);
+    transition: all 0.15s ease;
+  }
+  .nav-btn:hover {
+    color: var(--white);
+    background: rgba(255,255,255,0.1);
+  }
+  .nav-btn.active {
+    background: var(--lime);
+    color: var(--ink);
+  }
+  .action-btn {
+    border: 1px solid rgba(255,255,255,0.22);
+    background: transparent;
+    color: var(--white);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 8px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .action-btn:hover {
+    background: var(--lime);
+    color: var(--ink);
+    border-color: var(--lime);
+  }
+
+  /* 通用海报卡片 */
+  .poster {
+    border-radius: var(--radius);
+    padding: 24px 24px 22px;
+    position: relative;
+    overflow: hidden;
+  }
+  .poster-lime {
+    background: var(--lime);
+    color: var(--ink);
+  }
+  .poster-dark {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--white);
+  }
+  .poster-blue {
+    background: linear-gradient(135deg, #102AD4 0%, #091769 100%);
+    border: 1px solid rgba(255,255,255,0.16);
+    color: var(--white);
+  }
+  .poster-flame {
+    background: linear-gradient(135deg, #1B120D 0%, #141416 65%);
+    border: 1px solid rgba(255, 122, 26, 0.34);
+    color: var(--white);
+  }
+
+  .bento-hero {
+    display: grid;
+    grid-template-columns: 1.05fr 1.25fr;
+    gap: 18px;
+  }
+
+  .poster-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    opacity: 0.72;
+    margin-bottom: 12px;
+  }
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    opacity: 0.65;
+    margin-bottom: 4px;
+  }
+  .hero-title {
+    font-size: 34px;
+    font-weight: 900;
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+    margin-bottom: 10px;
+  }
+  .hero-desc {
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0.82;
+    max-width: 420px;
+    margin-bottom: 20px;
+  }
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .hero-stat-box {
+    background: rgba(14,14,14,0.09);
+    border-radius: 14px;
+    padding: 12px 14px;
+  }
+  .hero-stat-label {
+    font-size: 11px;
+    font-weight: 800;
+    opacity: 0.65;
+    margin-bottom: 2px;
+  }
+  .hero-stat-val {
+    font-family: var(--font-mono);
+    font-size: 24px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+  }
+  .hero-stat-sub {
+    font-size: 11px;
+    font-weight: 700;
+    opacity: 0.68;
+  }
+  .rarity-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(14,14,14,0.14);
+  }
+  .rarity-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(14,14,14,0.1);
+  }
+  .rarity-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  /* 跑友集章入口墙 */
+  .runner-wall-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .runner-wall-title {
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: -0.01em;
+  }
+  .all-mode-btn {
+    border: 1px solid rgba(255,255,255,0.22);
+    background: rgba(255,255,255,0.06);
+    color: var(--white);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .all-mode-btn.active {
+    background: var(--lime);
+    color: var(--ink);
+    border-color: var(--lime);
+  }
+  .runner-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .runner-chip {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    border: 1px solid rgba(255,255,255,0.07);
+    cursor: pointer;
+    text-align: left;
+    color: var(--white);
+    transition: all 0.15s ease;
+  }
+  .runner-chip:hover {
+    border-color: rgba(216,255,42,0.45);
+    transform: translateY(-1px);
+  }
+  .runner-chip.active {
+    background: rgba(216,255,42,0.12);
+    border-color: var(--lime);
+  }
+  .runner-chip-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  .runner-name-wrap {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    font-weight: 800;
+  }
+  .color-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255,255,255,0.45);
+    flex-shrink: 0;
+  }
+  .runner-right-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 800;
+  }
+  .streak-pill {
+    color: #FFB067;
+    background: rgba(255, 122, 26, 0.16);
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: 10px;
+  }
+  .runner-badge-cnt {
+    color: var(--lime);
+  }
+  .mini-bar {
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.1);
+    overflow: hidden;
+  }
+  .mini-bar > i {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--lime);
+  }
+
+  /* 周连胜火焰看板（Duolingo Streak） */
+  .streak-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .streak-title {
+    font-size: 20px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .streak-sub {
+    font-size: 12px;
+    color: rgba(255,255,255,0.65);
+    margin-top: 2px;
+  }
+  .streak-bars {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 9px;
+  }
+  .streak-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255, 122, 26, 0.2);
+    border-radius: 13px;
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .streak-card:hover {
+    border-color: var(--flame);
+    transform: translateY(-1px);
+  }
+  .streak-card.active {
+    background: rgba(255, 122, 26, 0.15);
+    border-color: var(--flame);
+  }
+  .streak-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+  .streak-num {
+    font-family: var(--font-mono);
+    font-size: 20px;
+    font-weight: 900;
+    color: #FF9A3D;
+    line-height: 1.1;
+  }
+  .streak-num span {
+    font-size: 11px;
+    color: rgba(255,255,255,0.62);
+    font-weight: 700;
+  }
+  .streak-track {
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.1);
+    overflow: hidden;
+    margin-top: 6px;
+  }
+  .streak-track > i {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #FF7A1A, #FFD166);
+  }
+
+  /* 个人集章护照卡 */
+  .passport-card {
+    display: none;
+  }
+  .passport-card.visible {
+    display: block;
+  }
+  .passport-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .passport-identity {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .passport-name-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .passport-name {
+    font-size: 32px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+  }
+  .passport-title-tag {
+    background: var(--lime);
+    color: var(--ink);
+    font-size: 11px;
+    font-weight: 900;
+    padding: 4px 10px;
+    border-radius: 6px;
+    letter-spacing: 0.03em;
+  }
+  .passport-years {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    opacity: 0.78;
+  }
+  .passport-score {
+    text-align: right;
+  }
+  .passport-score-num {
+    font-family: var(--font-mono);
+    font-size: 40px;
+    font-weight: 900;
+    line-height: 1;
+    color: var(--lime);
+  }
+  .passport-score-num span {
+    font-size: 18px;
+    color: rgba(255,255,255,0.65);
+  }
+  .passport-score-sub {
+    font-size: 11px;
+    opacity: 0.75;
+    margin-top: 4px;
+  }
+  .passport-kpis {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .p-kpi {
+    background: rgba(8, 16, 72, 0.5);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 12px;
+    padding: 11px 13px;
+  }
+  .p-kpi-l {
+    font-size: 11px;
+    opacity: 0.68;
+    margin-bottom: 3px;
+  }
+  .p-kpi-v {
+    font-family: var(--font-mono);
+    font-size: 19px;
+    font-weight: 900;
+  }
+  .passport-stamps-strip {
+    background: rgba(8, 16, 72, 0.45);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+  .strip-label {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--lime);
+    letter-spacing: 0.06em;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .mini-stamp-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .mini-stamp {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 999px;
+    padding: 4px 10px 4px 6px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .mini-stamp svg,
+  .mini-stamp img {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  .passport-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .filter-pills {
+    display: inline-flex;
+    gap: 6px;
+    background: rgba(8,16,72,0.5);
+    padding: 4px;
+    border-radius: 10px;
+  }
+  .f-pill {
+    border: none;
+    background: transparent;
+    color: rgba(255,255,255,0.75);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .f-pill.active {
+    background: var(--lime);
+    color: var(--ink);
+  }
+
+  /* 2027 月度限定章专区（Duolingo Monthly Challenges） */
+  .monthly-section {
+    background: linear-gradient(180deg, #161820 0%, var(--surface) 100%);
+    border: 1px solid rgba(216, 255, 42, 0.28);
+    border-radius: var(--radius);
+    padding: 22px;
+  }
+  .monthly-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+  }
+  .month-stamp {
+    background: var(--surface-2);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px;
+    padding: 12px 10px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .month-stamp:hover {
+    border-color: rgba(216,255,42,0.5);
+    transform: translateY(-2px);
+  }
+  .month-stamp.m-active {
+    background: linear-gradient(180deg, rgba(216,255,42,0.12) 0%, var(--surface-2) 100%);
+    border-color: var(--lime);
+  }
+  .month-stamp.m-unlocked {
+    background: linear-gradient(180deg, rgba(56,217,169,0.15) 0%, var(--surface-2) 100%);
+    border-color: var(--mint);
+  }
+  .month-stamp.m-future {
+    opacity: 0.45;
+    border-style: dashed;
+  }
+  .m-badge-num {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.08);
+    color: rgba(255,255,255,0.8);
+  }
+  .m-active .m-badge-num {
+    background: var(--lime);
+    color: var(--ink);
+  }
+  .m-unlocked .m-badge-num {
+    background: var(--mint);
+    color: var(--ink);
+  }
+  .m-icon {
+    width: 48px;
+    height: 48px;
+  }
+  .m-name {
+    font-size: 13px;
+    font-weight: 900;
+  }
+  .m-status {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--muted);
+  }
+  .m-active .m-status {
+    color: var(--lime);
+    font-weight: 800;
+  }
+  .m-unlocked .m-status {
+    color: var(--mint);
+    font-weight: 800;
+  }
+
+  /* 分类分区 */
+  .cat-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+  }
+  .cat-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .cat-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .cat-code {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 900;
+    color: var(--ink);
+    background: var(--lime);
+    padding: 2px 7px;
+    border-radius: 5px;
+  }
+  .cat-en {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  .cat-title {
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: -0.015em;
+  }
+  .cat-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .cat-progress {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--lime);
+    background: var(--lime-dim);
+    padding: 5px 11px;
+    border-radius: 8px;
+  }
+
+  /* 徽章网格 */
+  .badge-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 12px;
+  }
+  .badge-card {
+    position: relative;
+    background: var(--surface-2);
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 16px;
+    padding: 16px 14px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  }
+  .badge-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(255,255,255,0.28);
+  }
+  .badge-card.unlocked {
+    background: linear-gradient(180deg, rgba(255,255,255,0.045) 0%, var(--surface-2) 100%);
+  }
+  .badge-card.unlocked.r-common { border-color: rgba(56, 217, 169, 0.36); }
+  .badge-card.unlocked.r-rare { border-color: rgba(76, 124, 255, 0.45); }
+  .badge-card.unlocked.r-epic { border-color: rgba(216, 255, 42, 0.45); }
+  .badge-card.unlocked.r-legend {
+    border-color: rgba(255, 90, 54, 0.55);
+    box-shadow: 0 0 24px rgba(242, 59, 38, 0.14);
+  }
+  .badge-card.locked {
+    opacity: 0.6;
+    border-style: dashed;
+    border-color: rgba(255,255,255,0.14);
+  }
+  .badge-card.locked:hover { opacity: 0.88; }
+
+  .rarity-tag {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+  .r-common .rarity-tag { background: rgba(56,217,169,0.16); color: var(--mint); }
+  .r-rare .rarity-tag { background: rgba(76,124,255,0.2); color: #82A6FF; }
+  .r-epic .rarity-tag { background: rgba(216,255,42,0.16); color: var(--lime); }
+  .r-legend .rarity-tag { background: rgba(242,59,38,0.22); color: #FF876B; }
+
+  .stamp-wrap {
+    width: 104px;
+    height: 104px;
+    margin: 4px 0 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .stamp-wrap .badge-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 16px;
+    -webkit-mask-image: radial-gradient(circle, #000 66%, transparent 98%);
+    mask-image: radial-gradient(circle, #000 66%, transparent 98%);
+  }
+  .badge-card.locked .stamp-wrap svg {
+    filter: grayscale(1) opacity(0.38);
+  }
+  .badge-card.locked .stamp-wrap .badge-img {
+    filter: grayscale(1) brightness(0.42) contrast(0.92);
+    opacity: 0.55;
+  }
+  .badge-name {
+    font-size: 15px;
+    font-weight: 900;
+    margin-bottom: 4px;
+    letter-spacing: -0.01em;
+  }
+  .badge-cond {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 10px;
+    min-height: 32px;
+  }
+  .badge-foot {
+    width: 100%;
+    margin-top: auto;
+    padding-top: 9px;
+    border-top: 1px solid rgba(255,255,255,0.07);
+    font-size: 11px;
+  }
+  .earned-date {
+    font-family: var(--font-mono);
+    font-weight: 800;
+    color: var(--lime);
+  }
+  .earned-detail {
+    font-size: 10px;
+    color: rgba(255,255,255,0.58);
+    margin-top: 2px;
+  }
+  .prog-row {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: rgba(255,255,255,0.72);
+    margin-bottom: 4px;
+  }
+  .prog-track {
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.1);
+    overflow: hidden;
+  }
+  .prog-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--lime);
+    opacity: 0.72;
+  }
+  .holders-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .holders-cnt {
+    font-family: var(--font-mono);
+    font-weight: 800;
+    color: var(--lime);
+    white-space: nowrap;
+  }
+  .holders-cnt.zero {
+    color: #FF876B;
+  }
+  .holders-dots {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 3px;
+  }
+  .h-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.4);
+  }
+
+  /* 弹窗 */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.76);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 1000;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    width: 100%;
+    max-width: 520px;
+    max-height: 680px;
+    overflow-y: auto;
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 22px;
+    padding: 24px;
+    position: relative;
+  }
+  .modal-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.18);
+    background: rgba(255,255,255,0.06);
+    color: var(--white);
+    font-size: 16px;
+    cursor: pointer;
+  }
+  .modal-top {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .modal-svg {
+    width: 112px;
+    height: 112px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-svg .badge-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 16px;
+    -webkit-mask-image: radial-gradient(circle, #000 68%, transparent 99%);
+    mask-image: radial-gradient(circle, #000 68%, transparent 99%);
+  }
+  .modal-title {
+    font-size: 22px;
+    font-weight: 900;
+    margin-bottom: 4px;
+  }
+  .modal-cond {
+    font-size: 13px;
+    color: rgba(255,255,255,0.82);
+    margin-bottom: 6px;
+  }
+  .modal-story {
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--surface-2);
+    border-left: 3px solid var(--lime);
+    padding: 10px 12px;
+    border-radius: 0 10px 10px 0;
+    margin-bottom: 16px;
+  }
+  .holder-list-title {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--lime);
+    letter-spacing: 0.05em;
+    margin-bottom: 10px;
+  }
+  .holder-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .holder-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    font-size: 13px;
+  }
+  .holder-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 800;
+  }
+  .holder-right {
+    text-align: right;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: rgba(255,255,255,0.72);
+  }
+  .holder-date {
+    color: var(--lime);
+    font-weight: 800;
+  }
+
+  .site-footer {
+    text-align: center;
+    font-size: 12px;
+    color: rgba(255,255,255,0.38);
+    padding-top: 8px;
+  }
+
+  @media (max-width: 900px) {
+    .bento-hero { grid-template-columns: 1fr; }
+    .passport-kpis { grid-template-columns: repeat(2, 1fr); }
+    .monthly-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+  @media (max-width: 520px) {
+    body { padding: 12px 10px 48px; }
+    .poster, .cat-section, .monthly-section { padding: 16px 14px; border-radius: 18px; }
+    .hero-title { font-size: 26px; }
+    .runner-grid { grid-template-columns: 1fr 1fr; }
+    .monthly-grid { grid-template-columns: repeat(3, 1fr); }
+    .badge-grid { grid-template-columns: repeat(2, 1fr); gap: 9px; }
+    .badge-card { padding: 12px 10px; }
+    .stamp-wrap { width: 84px; height: 84px; }
+  }
+</style>
+</head>
+<body>
+<div class="shell" id="mainContainer">
+
+  <!-- 顶部导航 -->
+  <header class="topbar">
+    <div class="topbar-brand">
+      <span class="brand-pill">ITCCC 15号跑团</span>
+      <span class="brand-title">历年成就集章册 · 2025–2027</span>
+    </div>
+    <div class="topbar-actions">
+      <nav class="year-nav">
+        <a href="index.html" class="nav-btn">2027</a>
+        <a href="2026.html" class="nav-btn">2026 归档</a>
+        <a href="2025.html" class="nav-btn">2025 归档</a>
+        <a href="badges.html" class="nav-btn active">成就徽章</a>
+      </nav>
+      <button class="action-btn" id="exportBtn" onclick="exportPoster()">导出集章图</button>
+    </div>
+  </header>
+
+  <!-- 顶部双列 Bento：集章册宣言 + 全团跑友入口墙 -->
+  <section class="bento-hero">
+    <article class="poster poster-lime">
+      <div class="poster-top">
+        <span>STAMP BOOK · 2025–2027</span>
+        <span id="heroBadgeTotalTag">46 常驻 + 12 月限</span>
+      </div>
+      <div class="hero-title">脚步会留下印章</div>
+      <div class="hero-desc">
+        不设名次、不止拼全马。融合多邻国「周连胜火焰 + 每月限定章」与集章册理念，让高频节律、寒暑坚守、假日集邮与长距离突破都能点亮专属勋章。
+      </div>
+      <div class="hero-stats" id="heroStats"></div>
+      <div class="rarity-legend">
+        <span class="rarity-chip"><i class="rarity-dot" style="background:#0FA97F"></i> 启程 COMMON</span>
+        <span class="rarity-chip"><i class="rarity-dot" style="background:#2A5BFF"></i> 进阶 RARE</span>
+        <span class="rarity-chip"><i class="rarity-dot" style="background:#141416"></i> 荣耀 EPIC</span>
+        <span class="rarity-chip"><i class="rarity-dot" style="background:#E0311F"></i> 殿堂 LEGEND</span>
+      </div>
+    </article>
+
+    <article class="poster poster-dark">
+      <div class="runner-wall-head">
+        <div>
+          <div class="eyebrow">RUNNERS PASSPORT</div>
+          <div class="runner-wall-title">选择跑友查看专属集章册</div>
+        </div>
+        <button class="all-mode-btn active" id="allModeBtn" onclick="selectRunner(null)">全团图鉴</button>
+      </div>
+      <div class="runner-grid" id="runnerGrid"></div>
+    </article>
+  </section>
+
+  <!-- 多邻国式 · 周连胜火焰看板 -->
+  <section class="poster poster-flame">
+    <div class="streak-head">
+      <div>
+        <div class="eyebrow" style="color:#FF9A3D;opacity:0.9;">WEEKLY STREAK · DUOLINGO STYLE</div>
+        <div class="streak-title">🔥 周连胜火焰墙</div>
+        <div class="streak-sub">每周哪怕只跑 1 次，就能把连胜火焰续下去——比拼单次全马更健康的长期主义</div>
+      </div>
+      <div class="cat-progress" style="color:#FFB067;background:rgba(255,122,26,0.16);" id="streakSummaryTag">最高 57 周不断档</div>
+    </div>
+    <div class="streak-bars" id="streakBars"></div>
+  </section>
+
+  <!-- 个人集章护照卡（选中跑友时展示） -->
+  <section class="poster poster-blue passport-card" id="passportCard">
+    <div class="poster-top">
+      <span>ITCCC 15号跑团 · 个人成就护照</span>
+      <span id="passportCode">PASSPORT</span>
+    </div>
+    <div class="passport-head">
+      <div class="passport-identity">
+        <div class="passport-name-row">
+          <span class="passport-name" id="passportName">-</span>
+          <span class="passport-title-tag" id="passportTitle">-</span>
+        </div>
+        <div class="passport-years" id="passportYears">-</div>
+      </div>
+      <div class="passport-score">
+        <div class="passport-score-num" id="passportScore">0<span> / 46</span></div>
+        <div class="passport-score-sub" id="passportPct">已点亮 0%</div>
+      </div>
+    </div>
+    <div class="passport-kpis" id="passportKpis"></div>
+    <div class="passport-stamps-strip">
+      <div class="strip-label">
+        <span>已点亮常驻印章阵列</span>
+        <span id="stripCount">0 枚</span>
+      </div>
+      <div class="mini-stamp-row" id="miniStampRow"></div>
+    </div>
+    <div class="passport-controls" data-html2canvas-ignore="true">
+      <div class="filter-pills">
+        <button class="f-pill active" data-filter="all" onclick="setFilter('all')">全部常驻</button>
+        <button class="f-pill" data-filter="unlocked" onclick="setFilter('unlocked')">已点亮</button>
+        <button class="f-pill" data-filter="locked" onclick="setFilter('locked')">待解锁</button>
+      </div>
+      <button class="action-btn" onclick="exportPassportOnly()">导出个人集章海报</button>
+    </div>
+  </section>
+
+  <!-- 2027 月度限定章专区（Duolingo Monthly Challenges） -->
+  <section class="monthly-section">
+    <div class="cat-head">
+      <div>
+        <div class="cat-meta">
+          <span class="cat-code">2027 MONTHLY</span>
+          <span class="cat-en">LIMITED MONTHLY CHALLENGES</span>
+        </div>
+        <div class="cat-title">2027 月度限定集章墙</div>
+        <div class="cat-sub">每月 1 枚当月限定章，过期绝版。解锁条件：当月打卡 ≥ 4 次 或 当月累计 ≥ 15 km（人人平等起跑线）</div>
+      </div>
+      <div class="cat-progress" id="monthlyProgressTag">2027·01 进行中</div>
+    </div>
+    <div class="monthly-grid" id="monthlyGrid"></div>
+  </section>
+
+  <!-- 六大类常驻徽章图鉴容器 -->
+  <main id="categoriesContainer" style="display:flex;flex-direction:column;gap:18px;"></main>
+
+  <footer class="site-footer">
+    ITCCC 15号跑团 · 历年成就集章册（统计口径：2025–2027 全部 938 条打卡记录）· 每次更新数据后自动点亮新章
+  </footer>
+</div>
+
+<!-- 徽章详情弹窗 -->
+<div class="modal-backdrop" id="badgeModal" onclick="if(event.target===this) closeModal()">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <div class="modal-top">
+      <div class="modal-svg" id="modalSvg"></div>
+      <div>
+        <div class="eyebrow" id="modalCat"></div>
+        <div class="modal-title" id="modalTitle"></div>
+        <div class="modal-cond" id="modalCond"></div>
+      </div>
+    </div>
+    <div class="modal-story" id="modalStory"></div>
+    <div class="holder-list-title" id="modalHolderTitle">点亮记录</div>
+    <div class="holder-list" id="modalHolderList"></div>
+  </div>
+</div>
+
+<script>
+const personColors = {"徐岚": "#d66030", "方文": "#288868", "陈德琴": "#c89820", "李文涛": "#2868b8", "梁晨": "#9058a8", "陈峥嵘": "#4a4a4a", "chuchu": "#38a068", "史孟丽": "#d84878", "安迪": "#4888c8", "杨靖": "#289088", "张媛媛": "#a88838", "马文雅": "#b84888", "安迪公主": "#c87830", "陈阳": "#589098"};
+// [year, name, MMDD, distance]
+const rawHistory = [[2025,"杨靖","0114",6.0],[2025,"陈峥嵘","0114",1.0],[2025,"徐岚","0114",6.5],[2025,"马文雅","0115",2.0],[2025,"陈峥嵘","0115",3.0],[2025,"梁晨","0116",2.0],[2025,"chuchu","0116",4.11],[2025,"陈峥嵘","0115",1.0],[2025,"徐岚","0116",7.0],[2025,"方文","0116",5.0],[2025,"马文雅","0117",2.0],[2025,"chuchu","0117",4.5],[2025,"徐岚","0117",10.5],[2025,"梁晨","0117",2.0],[2025,"徐岚","0119",11.5],[2025,"徐岚","0121",7.37],[2025,"马文雅","0121",3.7],[2025,"方文","0121",2.0],[2025,"chuchu","0122",4.47],[2025,"马文雅","0122",3.0],[2025,"梁晨","0122",2.0],[2025,"chuchu","0123",4.55],[2025,"杨靖","0123",6.75],[2025,"徐岚","0123",10.14],[2025,"陈峥嵘","0123",1.5],[2025,"徐岚","0124",7.04],[2025,"陈峥嵘","0125",1.0],[2025,"徐岚","0126",9.2],[2025,"梁晨","0126",1.79],[2025,"方文","0126",5.0],[2025,"陈峥嵘","0128",1.0],[2025,"徐岚","0128",6.87],[2025,"陈峥嵘","0129",1.0],[2025,"梁晨","0129",1.5],[2025,"chuchu","0130",3.38],[2025,"徐岚","0130",7.19],[2025,"徐岚","0131",6.77],[2025,"方文","0201",6.0],[2025,"陈峥嵘","0201",1.5],[2025,"马文雅","0201",4.17],[2025,"马文雅","0202",2.31],[2025,"杨靖","0202",6.0],[2025,"徐岚","0202",7.6],[2025,"梁晨","0202",1.75],[2025,"陈峥嵘","0202",3.0],[2025,"徐岚","0204",9.55],[2025,"chuchu","0205",3.49],[2025,"徐岚","0206",6.77],[2025,"陈峥嵘","0206",1.5],[2025,"杨靖","0206",6.0],[2025,"徐岚","0207",7.7],[2025,"梁晨","0207",2.0],[2025,"梁晨","0208",1.4],[2025,"马文雅","0208",2.0],[2025,"chuchu","0209",4.45],[2025,"徐岚","0209",12.25],[2025,"方文","0209",5.0],[2025,"马文雅","0211",3.0],[2025,"徐岚","0211",11.14],[2025,"chuchu","0212",5.12],[2025,"杨靖","0212",6.0],[2025,"陈峥嵘","0213",3.0],[2025,"徐岚","0213",10.06],[2025,"方文","0213",1.6],[2025,"马文雅","0214",2.9],[2025,"梁晨","0214",2.6],[2025,"徐岚","0214",9.0],[2025,"陈峥嵘","0214",3.2],[2025,"方文","0215",7.0],[2025,"马文雅","0215",4.0],[2025,"徐岚","0216",8.66],[2025,"梁晨","0216",1.5],[2025,"杨靖","0216",6.0],[2025,"陈峥嵘","0216",5.0],[2025,"张媛媛","0216",3.02],[2025,"陈德琴","0214",3.18],[2025,"chuchu","0217",4.36],[2025,"陈德琴","0215",1.3],[2025,"陈德琴","0216",2.33],[2025,"徐岚","0218",10.59],[2025,"陈德琴","0217",2.18],[2025,"方文","0218",5.0],[2025,"陈德琴","0219",3.25],[2025,"chuchu","0219",5.0],[2025,"陈峥嵘","0219",3.0],[2025,"杨靖","0219",6.0],[2025,"陈德琴","0220",4.09],[2025,"陈峥嵘","0220",3.0],[2025,"徐岚","0220",9.52],[2025,"方文","0220",2.0],[2025,"马文雅","0221",2.0],[2025,"徐岚","0221",10.1],[2025,"方文","0222",8.0],[2025,"马文雅","0222",5.0],[2025,"张媛媛","0222",4.08],[2025,"梁晨","0223",3.0],[2025,"chuchu","0224",5.26],[2025,"徐岚","0223",13.06],[2025,"徐岚","0225",7.5],[2025,"马文雅","0225",3.0],[2025,"陈德琴","0225",4.12],[2025,"方文","0225",5.0],[2025,"chuchu","0226",6.3],[2025,"梁晨","0226",2.0],[2025,"徐岚","0227",9.34],[2025,"杨靖","0227",6.0],[2025,"马文雅","0227",3.0],[2025,"陈德琴","0227",3.0],[2025,"方文","0227",2.0],[2025,"chuchu","0228",4.38],[2025,"陈德琴","0228",2.37],[2025,"徐岚","0228",10.38],[2025,"张媛媛","0301",3.11],[2025,"陈德琴","0301",5.29],[2025,"陈峥嵘","0301",3.91],[2025,"方文","0301",12.0],[2025,"马文雅","0301",2.2],[2025,"徐岚","0302",14.0],[2025,"梁晨","0302",2.0],[2025,"陈德琴","0303",3.17],[2025,"方文","0304",5.0],[2025,"chuchu","0304",5.0],[2025,"徐岚","0304",7.38],[2025,"陈德琴","0305",4.0],[2025,"马文雅","0306",2.0],[2025,"徐岚","0306",12.1],[2025,"方文","0306",1.4],[2025,"徐岚","0307",8.24],[2025,"马文雅","0307",3.18],[2025,"张媛媛","0307",5.1],[2025,"陈德琴","0307",5.0],[2025,"方文","0307",10.0],[2025,"陈峥嵘","0307",3.0],[2025,"陈德琴","0309",5.18],[2025,"梁晨","0309",3.0],[2025,"徐岚","0309",12.3],[2025,"杨靖","0309",6.0],[2025,"chuchu","0310",3.5],[2025,"陈峥嵘","0310",3.0],[2025,"方文","0311",5.0],[2025,"徐岚","0312",8.77],[2025,"陈德琴","0312",3.16],[2025,"马文雅","0312",2.0],[2025,"陈德琴","0313",2.32],[2025,"徐岚","0313",11.24],[2025,"徐岚","0314",8.0],[2025,"陈德琴","0314",2.31],[2025,"方文","0315",12.0],[2025,"徐岚","0316",16.2],[2025,"杨靖","0316",6.0],[2025,"梁晨","0316",3.0],[2025,"张媛媛","0316",5.54],[2025,"陈峥嵘","0317",3.0],[2025,"马文雅","0316",7.4],[2025,"徐岚","0318",8.0],[2025,"方文","0318",5.0],[2025,"马文雅","0320",2.0],[2025,"徐岚","0320",11.4],[2025,"陈德琴","0320",3.28],[2025,"张媛媛","0321",3.31],[2025,"徐岚","0321",7.9],[2025,"马文雅","0321",2.0],[2025,"方文","0322",10.0],[2025,"徐岚","0323",14.0],[2025,"梁晨","0323",3.6],[2025,"马文雅","0323",6.11],[2025,"陈德琴","0324",4.31],[2025,"陈峥嵘","0324",3.0],[2025,"陈德琴","0325",3.2],[2025,"方文","0325",5.0],[2025,"徐岚","0325",8.0],[2025,"陈峥嵘","0325",3.0],[2025,"chuchu","0326",3.48],[2025,"徐岚","0327",10.8],[2025,"方文","0327",2.0],[2025,"徐岚","0328",8.3],[2025,"chuchu","0328",4.24],[2025,"陈德琴","0328",3.46],[2025,"方文","0329",15.0],[2025,"马文雅","0329",5.45],[2025,"张媛媛","0329",6.28],[2025,"陈德琴","0329",2.74],[2025,"史孟丽","0329",3.57],[2025,"徐岚","0330",9.0],[2025,"杨靖","0330",6.27],[2025,"梁晨","0330",3.0],[2025,"徐岚","0401",11.21],[2025,"方文","0401",5.0],[2025,"陈峥嵘","0401",3.0],[2025,"chuchu","0402",5.34],[2025,"史孟丽","0401",3.16],[2025,"陈德琴","0402",3.0],[2025,"史孟丽","0401",3.1],[2025,"chuchu","0403",4.19],[2025,"杨靖","0403",7.5],[2025,"马文雅","0404",6.4],[2025,"陈德琴","0404",8.93],[2025,"徐岚","0404",6.0],[2025,"chuchu","0405",3.25],[2025,"梁晨","0406",3.0],[2025,"陈德琴","0406",8.0],[2025,"徐岚","0406",12.0],[2025,"杨靖","0406",5.0],[2025,"方文","0406",5.0],[2025,"张媛媛","0406",3.53],[2025,"史孟丽","0406",3.14],[2025,"chuchu","0407",4.19],[2025,"徐岚","0408",11.54],[2025,"徐岚","0403",7.13],[2025,"chuchu","0409",6.0],[2025,"陈德琴","0410",3.12],[2025,"徐岚","0410",12.59],[2025,"方文","0410",10.0],[2025,"徐岚","0411",6.4],[2025,"chuchu","0411",6.0],[2025,"马文雅","0411",3.0],[2025,"马文雅","0412",3.0],[2025,"陈峥嵘","0413",3.0],[2025,"徐岚","0413",14.7],[2025,"杨靖","0413",6.0],[2025,"史孟丽","0413",3.14],[2025,"张媛媛","0413",3.28],[2025,"chuchu","0415",4.67],[2025,"徐岚","0415",10.5],[2025,"史孟丽","0416",2.2],[2025,"方文","0416",5.0],[2025,"徐岚","0417",7.0],[2025,"陈德琴","0417",4.0],[2025,"杨靖","0418",7.0],[2025,"chuchu","0418",4.7],[2025,"徐岚","0418",8.0],[2025,"陈峥嵘","0419",3.0],[2025,"方文","0419",11.0],[2025,"史孟丽","0420",3.09],[2025,"张媛媛","0420",3.62],[2025,"徐岚","0420",26.0],[2025,"梁晨","0420",3.0],[2025,"chuchu","0421",5.39],[2025,"徐岚","0422",6.7],[2025,"chuchu","0423",7.05],[2025,"陈德琴","0423",3.27],[2025,"史孟丽","0424",3.03],[2025,"徐岚","0424",11.38],[2025,"陈峥嵘","0424",4.0],[2025,"chuchu","0425",5.3],[2025,"徐岚","0425",10.73],[2025,"张媛媛","0426",3.62],[2025,"方文","0426",15.0],[2025,"杨靖","0426",6.0],[2025,"史孟丽","0426",4.0],[2025,"梁晨","0426",3.7],[2025,"徐岚","0427",8.9],[2025,"马文雅","0427",3.67],[2025,"徐岚","0429",6.38],[2025,"陈峥嵘","0429",3.0],[2025,"方文","0429",5.0],[2025,"徐岚","0501",10.83],[2025,"徐岚","0502",6.39],[2025,"史孟丽","0501",3.0],[2025,"梁晨","0502",3.0],[2025,"史孟丽","0502",2.0],[2025,"张媛媛","0504",4.08],[2025,"徐岚","0504",11.4],[2025,"杨靖","0504",6.0],[2025,"马文雅","0504",3.6],[2025,"陈德琴","0505",3.12],[2025,"chuchu","0507",4.75],[2025,"陈峥嵘","0507",3.0],[2025,"方文","0507",5.0],[2025,"徐岚","0508",7.26],[2025,"徐岚","0509",3.0],[2025,"chuchu","0510",5.0],[2025,"方文","0510",6.0],[2025,"杨靖","0510",10.0],[2025,"陈德琴","0511",5.2],[2025,"张媛媛","0511",6.57],[2025,"史孟丽","0511",3.0],[2025,"马文雅","0511",3.0],[2025,"梁晨","0511",3.0],[2025,"chuchu","0512",4.89],[2025,"陈德琴","0513",4.26],[2025,"徐岚","0511",42.55],[2025,"徐岚","0513",3.0],[2025,"方文","0513",5.0],[2025,"徐岚","0515",5.78],[2025,"chuchu","0516",3.2],[2025,"张媛媛","0517",4.27],[2025,"陈峥嵘","0517",3.0],[2025,"陈德琴","0518",10.16],[2025,"史孟丽","0518",6.0],[2025,"杨靖","0518",6.0],[2025,"方文","0518",10.0],[2025,"马文雅","0518",3.36],[2025,"梁晨","0518",3.0],[2025,"徐岚","0518",8.1],[2025,"陈峥嵘","0522",3.0],[2025,"徐岚","0522",3.0],[2025,"张媛媛","0523",3.0],[2025,"陈德琴","0523",12.0],[2025,"方文","0521",5.0],[2025,"陈德琴","0525",3.12],[2025,"chuchu","0526",3.18],[2025,"方文","0528",5.0],[2025,"陈峥嵘","0529",3.0],[2025,"陈德琴","0529",4.24],[2025,"徐岚","0530",3.0],[2025,"chuchu","0530",4.82],[2025,"方文","0531",13.0],[2025,"杨靖","0531",6.0],[2025,"安迪","0531",3.0],[2025,"徐岚","0524",5.0],[2025,"张媛媛","0601",3.21],[2025,"徐岚","0601",8.33],[2025,"陈德琴","0602",7.58],[2025,"徐岚","0603",6.27],[2025,"方文","0603",5.0],[2025,"chuchu","0604",4.14],[2025,"徐岚","0605",5.58],[2025,"chuchu","0606",5.0],[2025,"陈德琴","0606",4.27],[2025,"徐岚","0606",6.5],[2025,"安迪","0607",3.12],[2025,"史孟丽","0601",4.3],[2025,"史孟丽","0607",5.4],[2025,"徐岚","0608",12.68],[2025,"陈峥嵘","0608",3.0],[2025,"杨靖","0608",6.0],[2025,"梁晨","0608",4.0],[2025,"马文雅","0608",5.5],[2025,"方文","0609",5.0],[2025,"陈德琴","0610",5.25],[2025,"徐岚","0610",6.66],[2025,"张媛媛","0612",3.22],[2025,"徐岚","0612",7.27],[2025,"徐岚","0613",7.35],[2025,"史孟丽","0614",3.12],[2025,"张媛媛","0614",7.2],[2025,"安迪","0615",3.2],[2025,"马文雅","0615",4.1],[2025,"梁晨","0615",4.0],[2025,"杨靖","0615",6.4],[2025,"陈峥嵘","0615",3.0],[2025,"徐岚","0616",6.35],[2025,"徐岚","0617",6.4],[2025,"史孟丽","0618",3.27],[2025,"徐岚","0619",8.1],[2025,"陈德琴","0619",5.33],[2025,"徐岚","0620",6.14],[2025,"徐岚","0622",12.13],[2025,"张媛媛","0622",5.23],[2025,"陈峥嵘","0622",2.0],[2025,"杨靖","0622",6.0],[2025,"方文","0622",5.0],[2025,"安迪","0622",3.0],[2025,"梁晨","0622",4.3],[2025,"马文雅","0622",4.47],[2025,"陈德琴","0623",5.14],[2025,"chuchu","0624",4.3],[2025,"徐岚","0624",8.0],[2025,"方文","0624",5.0],[2025,"史孟丽","0624",3.0],[2025,"陈德琴","0626",3.4],[2025,"chuchu","0626",5.09],[2025,"徐岚","0626",8.17],[2025,"徐岚","0627",8.09],[2025,"方文","0627",10.0],[2025,"张媛媛","0628",8.0],[2025,"陈德琴","0628",10.41],[2025,"梁晨","0628",2.0],[2025,"徐岚","0629",11.07],[2025,"陈峥嵘","0629",4.0],[2025,"安迪","0628",0.0],[2025,"安迪","0629",0.0],[2025,"李文涛","0629",7.25],[2025,"梁晨","0629",4.0],[2025,"马文雅","0629",4.0],[2025,"chuchu","0630",4.0],[2025,"徐岚","0701",5.56],[2025,"李文涛","0702",6.0],[2025,"陈德琴","0703",2.0],[2025,"徐岚","0703",6.5],[2025,"方文","0705",5.0],[2025,"陈峥嵘","0705",2.4],[2025,"陈德琴","0706",6.14],[2025,"徐岚","0706",12.5],[2025,"安迪","0705",0.0],[2025,"安迪","0706",4.0],[2025,"张媛媛","0706",4.15],[2025,"杨靖","0706",6.0],[2025,"梁晨","0705",2.0],[2025,"梁晨","0706",3.0],[2025,"马文雅","0706",4.0],[2025,"徐岚","0707",6.0],[2025,"陈峥嵘","0709",4.0],[2025,"徐岚","0712",5.2],[2025,"方文","0712",10.0],[2025,"史孟丽","0712",4.0],[2025,"陈德琴","0712",6.0],[2025,"李文涛","0712",4.0],[2025,"徐岚","0713",11.0],[2025,"张媛媛","0713",4.05],[2025,"梁晨","0713",4.2],[2025,"史孟丽","0714",4.0],[2025,"chuchu","0716",4.3],[2025,"徐岚","0716",5.0],[2025,"徐岚","0718",5.09],[2025,"张媛媛","0718",4.29],[2025,"陈德琴","0720",4.1],[2025,"安迪","0720",4.1],[2025,"安迪","0719",0.0],[2025,"梁晨","0719",2.5],[2025,"徐岚","0720",10.0],[2025,"陈德琴","0722",5.29],[2025,"徐岚","0722",5.36],[2025,"李文涛","0722",5.72],[2025,"方文","0723",5.0],[2025,"徐岚","0724",5.4],[2025,"陈德琴","0726",5.4],[2025,"梁晨","0726",4.2],[2025,"陈德琴","0727",6.26],[2025,"徐岚","0727",10.0],[2025,"陈峥嵘","0727",4.0],[2025,"安迪","0727",4.04],[2025,"杨靖","0727",6.0],[2025,"徐岚","0730",6.0],[2025,"徐岚","0731",5.0],[2025,"徐岚","0704",5.0],[2025,"方文","0729",5.0],[2025,"张媛媛","0731",4.09],[2025,"陈德琴","0803",4.21],[2025,"史孟丽","0804",4.0],[2025,"梁晨","0803",5.0],[2025,"徐岚","0801",5.0],[2025,"徐岚","0803",10.2],[2025,"徐岚","0805",5.1],[2025,"徐岚","0807",5.0],[2025,"徐岚","0808",5.38],[2025,"史孟丽","0810",4.0],[2025,"徐岚","0810",10.38],[2025,"方文","0810",6.0],[2025,"陈德琴","0810",5.25],[2025,"李文涛","0810",4.63],[2025,"杨靖","0810",6.0],[2025,"梁晨","0810",4.0],[2025,"徐岚","0812",6.4],[2025,"徐岚","0814",6.0],[2025,"李文涛","0816",5.74],[2025,"徐岚","0815",5.0],[2025,"徐岚","0817",10.47],[2025,"陈德琴","0817",4.27],[2025,"方文","0815",4.0],[2025,"梁晨","0817",5.0],[2025,"杨靖","0817",6.0],[2025,"徐岚","0819",5.0],[2025,"徐岚","0822",2.5],[2025,"徐岚","0824",10.1],[2025,"陈德琴","0824",5.21],[2025,"徐岚","0828",5.0],[2025,"徐岚","0829",5.1],[2025,"梁晨","0831",4.0],[2025,"徐岚","0831",6.6],[2025,"陈峥嵘","0831",4.0],[2025,"徐岚","0903",5.03],[2025,"徐岚","0904",5.15],[2025,"方文","0906",10.0],[2025,"杨靖","0906",6.0],[2025,"陈峥嵘","0906",4.0],[2025,"徐岚","0906",5.0],[2025,"史孟丽","0907",4.0],[2025,"梁晨","0907",5.0],[2025,"陈德琴","0907",4.29],[2025,"张媛媛","0907",4.11],[2025,"李文涛","0907",6.0],[2025,"徐岚","0909",5.0],[2025,"徐岚","0910",3.2],[2025,"徐岚","0912",5.2],[2025,"方文","0914",6.0],[2025,"徐岚","0914",10.3],[2025,"李文涛","0914",4.48],[2025,"安迪","0913",2.57],[2025,"安迪","0914",0.0],[2025,"陈峥嵘","0914",4.0],[2025,"梁晨","0914",5.0],[2025,"杨靖","0913",10.0],[2025,"徐岚","0918",6.0],[2025,"史孟丽","0920",4.0],[2025,"徐岚","0920",5.19],[2025,"李文涛","0921",5.2],[2025,"李文涛","0925",5.0],[2025,"张媛媛","0927",4.19],[2025,"梁晨","0928",6.0],[2025,"方文","0928",5.0],[2025,"陈峥嵘","0929",4.0],[2025,"陈德琴","1002",4.16],[2025,"徐岚","1003",6.28],[2025,"徐岚","1004",5.29],[2025,"徐岚","1005",6.03],[2025,"史孟丽","1006",4.0],[2025,"徐岚","1007",5.21],[2025,"安迪","1004",0.0],[2025,"安迪","1005",0.0],[2025,"安迪","1006",2.1],[2025,"安迪","1007",2.15],[2025,"徐岚","1010",5.2],[2025,"陈峥嵘","1011",4.0],[2025,"徐岚","1012",10.3],[2025,"杨靖","1012",6.0],[2025,"梁晨","1012",5.0],[2025,"李文涛","1012",10.0],[2025,"徐岚","1014",5.0],[2025,"李文涛","1014",5.4],[2025,"陈峥嵘","1015",3.0],[2025,"徐岚","1016",5.0],[2025,"李文涛","1015",2.7],[2025,"李文涛","1017",5.0],[2025,"徐岚","1017",3.5],[2025,"陈峥嵘","1019",3.0],[2025,"史孟丽","1019",4.0],[2025,"徐岚","1019",11.0],[2025,"杨靖","1019",6.0],[2025,"梁晨","1019",5.0],[2025,"徐岚","1021",5.18],[2025,"李文涛","1021",4.0],[2025,"徐岚","1023",5.2],[2025,"张媛媛","1024",3.3],[2025,"李文涛","1022",3.59],[2025,"方文","1025",10.0],[2025,"史孟丽","1026",5.0],[2025,"徐岚","1025",6.0],[2025,"徐岚","1026",10.0],[2025,"梁晨","1026",5.0],[2025,"陈德琴","1028",4.17],[2025,"李文涛","1029",4.0],[2025,"徐岚","1030",5.0],[2025,"徐岚","1031",5.6],[2025,"方文","1101",5.0],[2025,"陈德琴","1102",5.0],[2025,"徐岚","1102",10.4],[2025,"陈德琴","1104",4.2],[2025,"徐岚","1104",5.15],[2025,"方文","1108",12.0],[2025,"梁晨","1102",5.0],[2025,"梁晨","1109",5.0],[2025,"徐岚","1108",6.0],[2025,"徐岚","1111",6.25],[2025,"徐岚","1113",5.0],[2025,"方文","1114",8.0],[2025,"徐岚","1115",6.5],[2025,"陈峥嵘","1108",3.0],[2025,"陈峥嵘","1115",3.0],[2025,"徐岚","1116",11.17],[2025,"徐岚","1119",5.15],[2025,"陈德琴","1119",4.36],[2025,"徐岚","1120",5.0],[2025,"梁晨","1123",5.2],[2025,"徐岚","1123",10.0],[2025,"chuchu","1127",4.4],[2025,"李文涛","1129",12.0],[2025,"陈德琴","1130",5.22],[2025,"李文涛","1130",8.0],[2025,"方文","1206",10.0],[2025,"徐岚","1203",3.0],[2025,"徐岚","1204",4.2],[2025,"徐岚","1206",5.67],[2025,"徐岚","1207",12.93],[2025,"徐岚","1211",3.0],[2025,"徐岚","1213",5.9],[2025,"徐岚","1216",5.0],[2025,"陈峥嵘","1204",3.0],[2025,"陈峥嵘","1215",3.6],[2025,"徐岚","1223",5.0],[2025,"徐岚","1225",5.12],[2025,"陈峥嵘","1223",3.0],[2025,"陈峥嵘","1227",4.0],[2025,"徐岚","1228",7.1],[2025,"徐岚","1231",5.0],[2025,"马文雅","1231",3.0],[2026,"陈德琴","0101",6.6],[2026,"方文","0102",5.0],[2026,"徐岚","0103",8.26],[2026,"李文涛","0104",10.0],[2026,"陈峥嵘","0104",3.0],[2026,"徐岚","0107",3.2],[2026,"徐岚","0108",5.0],[2026,"徐岚","0109",5.0],[2026,"徐岚","0111",8.3],[2026,"陈峥嵘","0111",5.2],[2026,"徐岚","0113",5.16],[2026,"陈峥嵘","0115",2.5],[2026,"徐岚","0117",5.0],[2026,"徐岚","0118",5.0],[2026,"梁晨","0118",5.0],[2026,"梁晨","0111",5.0],[2026,"徐岚","0120",5.0],[2026,"徐岚","0123",5.0],[2026,"方文","0124",5.0],[2026,"徐岚","0125",8.08],[2026,"陈峥嵘","0125",3.0],[2026,"徐岚","0127",5.0],[2026,"徐岚","0129",5.0],[2026,"徐岚","0131",5.5],[2026,"陈峥嵘","0131",3.1],[2026,"陈峥嵘","0201",3.0],[2026,"徐岚","0203",5.0],[2026,"陈峥嵘","0205",3.2],[2026,"徐岚","0206",5.3],[2026,"徐岚","0207",6.0],[2026,"陈阳","0207",5.0],[2026,"徐岚","0208",10.26],[2026,"张媛媛","0208",5.2],[2026,"徐岚","0210",5.15],[2026,"徐岚","0212",6.0],[2026,"徐岚","0214",5.0],[2026,"徐岚","0215",10.2],[2026,"梁晨","0215",5.0],[2026,"陈峥嵘","0216",4.0],[2026,"张媛媛","0218",5.48],[2026,"方文","0218",5.0],[2026,"徐岚","0217",2.0],[2026,"徐岚","0220",6.0],[2026,"徐岚","0222",10.0],[2026,"陈峥嵘","0218",3.0],[2026,"陈峥嵘","0222",1.8],[2026,"徐岚","0225",5.0],[2026,"徐岚","0301",10.0],[2026,"徐岚","0304",5.0],[2026,"徐岚","0306",5.0],[2026,"陈德琴","0312",4.13],[2026,"方文","0315",5.0],[2026,"张媛媛","0315",5.0],[2026,"陈峥嵘","0308",3.0],[2026,"陈峥嵘","0315",3.0],[2026,"徐岚","0315",8.0],[2026,"徐岚","0317",2.0],[2026,"方文","0317",5.0],[2026,"陈德琴","0318",5.0],[2026,"方文","0319",4.0],[2026,"徐岚","0320",5.0],[2026,"安迪公主","0320",1.0],[2026,"陈德琴","0322",4.25],[2026,"梁晨","0322",5.0],[2026,"安迪公主","0323",1.0],[2026,"方文","0324",5.0],[2026,"陈德琴","0325",4.24],[2026,"安迪公主","0325",1.0],[2026,"安迪公主","0326",2.0],[2026,"方文","0326",4.0],[2026,"方文","0328",10.0],[2026,"陈峥嵘","0325",2.8],[2026,"陈峥嵘","0327",2.8],[2026,"徐岚","0327",5.0],[2026,"徐岚","0329",6.0],[2026,"徐岚","0331",5.0],[2026,"陈德琴","0401",4.34],[2026,"徐岚","0403",5.7],[2026,"李文涛","0403",3.0],[2026,"徐岚","0407",5.0],[2026,"徐岚","0410",5.0],[2026,"徐岚","0405",5.0],[2026,"安迪公主","0410",2.0],[2026,"陈峥嵘","0328",2.2],[2026,"陈峥嵘","0330",6.0],[2026,"陈峥嵘","0407",2.9],[2026,"陈峥嵘","0411",4.0],[2026,"陈阳","0411",3.0],[2026,"徐岚","0411",5.0],[2026,"杨靖","0202",12.42],[2026,"杨靖","0411",8.22],[2026,"徐岚","0414",7.3],[2026,"方文","0414",5.0],[2026,"安迪公主","0414",1.4],[2026,"徐岚","0417",5.0],[2026,"陈峥嵘","0418",2.7],[2026,"陈阳","0419",3.0],[2026,"徐岚","0420",4.0],[2026,"徐岚","0421",5.0],[2026,"安迪公主","0421",1.5],[2026,"徐岚","0423",5.12],[2026,"陈德琴","0426",5.0],[2026,"陈阳","0426",3.0],[2026,"陈峥嵘","0426",4.0],[2026,"徐岚","0427",5.0],[2026,"徐岚","0428",5.0],[2026,"杨靖","0428",5.0],[2026,"陈德琴","0429",4.2],[2026,"徐岚","0430",6.59],[2026,"杨靖","0501",5.0],[2026,"徐岚","0501",8.6],[2026,"杨靖","0502",5.0],[2026,"徐岚","0503",5.0],[2026,"陈阳","0503",3.0],[2026,"徐岚","0504",5.3],[2026,"杨靖","0504",5.0],[2026,"梁晨","0505",5.0],[2026,"徐岚","0506",5.0],[2026,"徐岚","0507",5.5],[2026,"徐岚","0508",5.0],[2026,"徐岚","0510",5.1],[2026,"杨靖","0510",5.0],[2026,"徐岚","0512",6.66],[2026,"杨靖","0512",5.0],[2026,"陈峥嵘","0503",1.8],[2026,"陈峥嵘","0505",3.3],[2026,"陈峥嵘","0510",0.9],[2026,"安迪公主","0512",1.0],[2026,"方文","0512",5.0],[2026,"徐岚","0514",5.58],[2026,"徐岚","0515",6.0],[2026,"徐岚","0519",7.3],[2026,"陈峥嵘","0519",7.6],[2026,"杨靖","0520",5.0],[2026,"安迪公主","0521",2.0],[2026,"陈峥嵘","0523",6.0],[2026,"徐岚","0525",5.0],[2026,"陈峥嵘","0526",6.0],[2026,"徐岚","0526",5.8],[2026,"徐岚","0528",5.9],[2026,"杨靖","0528",7.0],[2026,"陈峥嵘","0528",3.0],[2026,"徐岚","0531",5.6],[2026,"梁晨","0531",5.0],[2026,"陈峥嵘","0601",3.0],[2026,"徐岚","0602",7.2],[2026,"李文涛","0603",5.2],[2026,"杨靖","0603",3.5],[2026,"李文涛","0604",3.0],[2026,"徐岚","0604",7.0],[2026,"徐岚","0605",5.6],[2026,"陈峥嵘","0604",5.0],[2026,"陈峥嵘","0606",5.0],[2026,"李文涛","0606",6.0],[2026,"陈峥嵘","0606",5.0],[2026,"徐岚","0607",10.0],[2026,"李文涛","0609",2.0],[2026,"李文涛","0610",5.0],[2026,"徐岚","0610",3.0],[2026,"徐岚","0611",6.0],[2026,"陈峥嵘","0611",5.2],[2026,"徐岚","0612",5.6],[2026,"陈峥嵘","0612",2.5],[2026,"陈峥嵘","0613",2.6],[2026,"徐岚","0614",8.2],[2026,"陈峥嵘","0614",1.7],[2026,"徐岚","0616",5.4],[2026,"陈峥嵘","0616",7.7],[2026,"徐岚","0618",6.8],[2026,"徐岚","0620",5.6],[2026,"陈峥嵘","0620",3.3],[2026,"徐岚","0621",8.0],[2026,"陈峥嵘","0622",3.1],[2026,"徐岚","0623",6.5],[2026,"方文","0623",5.0],[2026,"陈峥嵘","0624",9.2],[2026,"徐岚","0625",7.0],[2026,"安迪公主","0625",1.8],[2026,"方文","0625",2.0],[2026,"陈峥嵘","0625",5.3],[2026,"陈峥嵘","0626",3.5],[2026,"陈峥嵘","0627",2.4],[2026,"徐岚","0628",5.3],[2026,"方文","0628",5.0],[2026,"陈峥嵘","0629",7.3],[2026,"徐岚","0630",6.58],[2026,"方文","0630",6.3],[2026,"陈峥嵘","0701",4.5],[2026,"徐岚","0702",6.27],[2026,"方文","0702",4.0],[2026,"徐岚","0703",6.6],[2026,"方文","0704",7.0],[2026,"徐岚","0705",8.17],[2026,"陈峥嵘","0705",3.5],[2026,"安迪公主","0705",1.5],[2026,"徐岚","0707",6.6],[2026,"方文","0707",10.0],[2026,"徐岚","0709",6.16],[2026,"方文","0709",4.0],[2026,"陈峥嵘","0706",4.1],[2026,"陈峥嵘","0709",4.5],[2026,"陈峥嵘","0712",3.5],[2026,"陈阳","0713",3.0],[2026,"徐岚","0714",3.3],[2026,"杨靖","0714",5.0],[2026,"李文涛","0714",5.0],[2026,"陈峥嵘","0713",3.2],[2026,"方文","0714",5.0],[2026,"陈峥嵘","0715",3.4],[2026,"徐岚","0716",6.4],[2026,"陈峥嵘","0716",3.0],[2026,"梁晨","0716",5.0],[2026,"徐岚","0717",6.3],[2026,"陈峥嵘","0717",3.4],[2026,"徐岚","0719",7.9],[2026,"陈峥嵘","0718",3.1],[2026,"徐岚","0710",6.0],[2026,"杨靖","0711",5.0],[2026,"方文","0711",5.0],[2026,"杨靖","0712",5.0],[2026,"梁晨","0711",1.0],[2026,"梁晨","0712",4.0],[2026,"徐岚","0712",8.0],[2026,"方文","0719",5.0],[2026,"徐岚","0721",6.6],[2026,"徐岚","0723",5.2],[2026,"陈峥嵘","0723",3.2],[2026,"徐岚","0724",5.7],[2026,"徐岚","0726",10.1],[2026,"陈德琴","0727",3.3],[2026,"徐岚","0728",6.0],[2026,"徐岚","0730",6.0],[2026,"杨靖","0730",5.0],[2026,"杨靖","0801",4.6],[2026,"徐岚","0802",7.7],[2026,"陈峥嵘","0802",4.7],[2026,"陈峥嵘","0803",3.7],[2026,"杨靖","0804",5.0],[2026,"徐岚","0804",6.5],[2026,"杨靖","0805",4.3],[2026,"徐岚","0806",2.0],[2026,"杨靖","0806",4.2],[2026,"徐岚","0807",5.2],[2026,"徐岚","0808",10.0],[2026,"方文","0808",10.0],[2026,"陈德琴","0810",4.1],[2026,"徐岚","0810",4.2],[2026,"徐岚","0816",6.0],[2026,"陈峥嵘","0816",3.1],[2026,"陈峥嵘","0817",3.0],[2026,"徐岚","0818",6.6],[2026,"陈峥嵘","0818",5.8],[2026,"徐岚","0820",6.1],[2026,"陈峥嵘","0824",4.0],[2026,"徐岚","0825",6.3],[2026,"陈峥嵘","0825",4.7],[2026,"徐岚","0827",6.0],[2026,"杨靖","0827",5.0],[2026,"徐岚","0830",10.0],[2026,"陈阳","0830",3.0],[2026,"徐岚","0901",6.4],[2026,"徐岚","0903",6.2],[2026,"徐岚","0904",3.7],[2026,"方文","0905",10.0],[2026,"徐岚","0906",10.0],[2026,"陈阳","0906",3.0],[2026,"陈峥嵘","0905",3.3],[2026,"陈峥嵘","0906",2.2],[2026,"徐岚","0908",6.2],[2026,"徐岚","0910",6.0],[2026,"徐岚","0911",3.6],[2026,"徐岚","0913",10.0],[2026,"陈阳","0913",3.3],[2026,"徐岚","0915",6.2],[2026,"徐岚","0918",5.5],[2026,"陈峥嵘","0910",3.4],[2026,"陈峥嵘","0912",3.1],[2026,"陈峥嵘","0913",3.5],[2026,"陈峥嵘","0918",3.8],[2026,"陈峥嵘","0921",4.0],[2026,"徐岚","0922",6.3],[2026,"陈峥嵘","0922",7.3],[2026,"陈峥嵘","0923",2.0],[2026,"徐岚","0925",6.2],[2026,"陈峥嵘","0926",4.2],[2026,"梁晨","0926",5.0],[2026,"徐岚","0927",10.2],[2026,"徐岚","0929",6.1],[2026,"陈峥嵘","0927",3.7],[2026,"陈峥嵘","0928",2.2],[2026,"方文","0929",12.0],[2026,"陈峥嵘","0929",2.2],[2026,"梁晨","0930",5.0],[2026,"徐岚","1001",5.8],[2026,"徐岚","1002",4.0],[2026,"徐岚","1005",8.5],[2026,"方文","1007",10.0],[2026,"徐岚","1008",5.8],[2026,"陈峥嵘","1002",1.3],[2026,"陈峥嵘","1004",5.8],[2026,"陈峥嵘","1008",4.9],[2026,"徐岚","1009",4.1],[2026,"梁晨","1006",5.0],[2026,"梁晨","1010",6.0],[2026,"陈阳","1011",3.0],[2026,"陈峥嵘","1013",5.7],[2026,"徐岚","1014",5.0],[2026,"徐岚","1016",5.1],[2026,"梁晨","1016",4.0],[2026,"梁晨","1017",5.5],[2026,"陈峥嵘","1014",5.4],[2026,"陈峥嵘","1015",7.0],[2026,"徐岚","1018",5.0],[2026,"徐岚","1022",5.6],[2026,"方文","1024",5.0],[2026,"徐岚","1027",6.2],[2026,"徐岚","1029",5.8],[2026,"徐岚","1101",10.0],[2026,"梁晨","1101",6.5],[2026,"徐岚","1103",6.3],[2026,"陈峥嵘","1101",6.1],[2026,"陈峥嵘","1102",6.2],[2026,"徐岚","1105",6.0],[2026,"徐岚","1106",4.0],[2026,"徐岚","1108",8.2],[2026,"徐岚","1110",6.2],[2026,"方文","1114",5.0],[2026,"梁晨","1114",5.0],[2026,"陈峥嵘","1115",3.8],[2026,"陈峥嵘","1116",2.4],[2026,"徐岚","1117",6.8],[2026,"徐岚","1120",4.0],[2026,"陈峥嵘","1120",3.7],[2026,"徐岚","1124",6.0],[2026,"陈峥嵘","1125",2.0],[2026,"徐岚","1126",5.8],[2026,"徐岚","1127",4.0],[2026,"陈峥嵘","1126",7.5],[2026,"陈峥嵘","1127",6.0],[2026,"徐岚","1129",10.0],[2026,"徐岚","1201",6.2],[2026,"徐岚","1205",5.12],[2026,"徐岚","1208",6.28],[2026,"徐岚","1210",6.0],[2026,"徐岚","1211",4.1],[2026,"徐岚","1213",10.2],[2026,"徐岚","1215",6.2],[2026,"徐岚","1217",5.9],[2026,"徐岚","1220",8.5],[2026,"徐岚","1222",6.3],[2026,"徐岚","1224",4.0],[2026,"徐岚","1225",4.1],[2026,"徐岚","1227",9.2],[2026,"徐岚","1231",5.86],[2026,"陈峥嵘","1204",4.5],[2026,"陈峥嵘","1204",1.0],[2026,"陈峥嵘","1204",0.6],[2026,"陈峥嵘","1220",3.1],[2026,"陈峥嵘","1226",1.2],[2027,"陈峥嵘","0101",2.6],[2027,"徐岚","0101",5.29]];
+
+const records = rawHistory.map((r, idx) => {
+  const y = r[0], name = r[1], mmdd = r[2], dist = r[3];
+  const mm = parseInt(mmdd.slice(0, 2), 10);
+  const dd = parseInt(mmdd.slice(2, 4), 10);
+  const dateStr = `${y}-${mmdd.slice(0,2)}-${mmdd.slice(2,4)}`;
+  const dt = new Date(Date.UTC(y, mm - 1, dd));
+  const ts = dt.getTime();
+  const wd = (dt.getUTCDay() + 6) % 7; // 0=Mon ... 6=Sun
+  const mondayTs = ts - wd * 86400000;
+  return { idx, year: y, name, mm, dd, mmdd, dateStr, ts, wd, mondayTs, distance: dist };
+}).sort((a, b) => a.ts - b.ts || a.idx - b.idx);
+
+// 单日同跑人数 & 同日配对统计
+const dateRunnersMap = {};
+records.forEach(r => {
+  if (!dateRunnersMap[r.dateStr]) dateRunnersMap[r.dateStr] = new Set();
+  dateRunnersMap[r.dateStr].add(r.name);
+});
+const groupDates = new Set(Object.keys(dateRunnersMap).filter(d => dateRunnersMap[d].size >= 6));
+
+// 每位跑友的记录集合
+const runnerMap = {};
+records.forEach(r => {
+  if (!runnerMap[r.name]) runnerMap[r.name] = [];
+  runnerMap[r.name].push(r);
+});
+
+// 计算同日同频拍档（任意两人在同一天都有打卡的累计天数）
+const pairDays = {};
+Object.entries(dateRunnersMap).sort((a, b) => a[0].localeCompare(b[0])).forEach(([dateStr, set]) => {
+  const arr = [...set];
+  for (let i = 0; i < arr.length; i++) {
+    for (let j = i + 1; j < arr.length; j++) {
+      const [a, b] = [arr[i], arr[j]].sort();
+      const key = `${a}||${b}`;
+      if (!pairDays[key]) pairDays[key] = [];
+      pairDays[key].push(dateStr);
+    }
+  }
+});
+
+const HOLIDAYS = new Set(['0101','0214','0501','0601','1001','1225','1231']);
+const HOLIDAY_NAMES = { '0101':'元旦', '0214':'情人节', '0501':'五一', '0601':'儿童节', '1001':'国庆', '1225':'圣诞', '1231':'跨年夜' };
+
+// 2027 年 12 个月限定章定义
+const CURRENT_YEAR = 2027;
+const CURRENT_MONTH = 1; // 当前所在月份（随 2027 数据自动推进）
+const max2027Month = Math.max(CURRENT_MONTH, ...records.filter(r => r.year === CURRENT_YEAR).map(r => r.mm));
+const MONTHLY_2027 = [
+  { mm: 1,  code: '2027·01', name: '新春启程', color: '#D8FF2A', icon: 'nyd' },
+  { mm: 2,  code: '2027·02', name: '惊蛰破冰', color: '#5EC8FF', icon: 'flame' },
+  { mm: 3,  code: '2027·03', name: '春风拂面', color: '#38D9A9', icon: 'season' },
+  { mm: 4,  code: '2027·04', name: '踏青逐光', color: '#7BE875', icon: 'foot' },
+  { mm: 5,  code: '2027·05', name: '初夏微汗', color: '#A9F03A', icon: 'up' },
+  { mm: 6,  code: '2027·06', name: '仲夏热浪', color: '#FFD166', icon: 'twin' },
+  { mm: 7,  code: '2027·07', name: '三伏淬炼', color: '#FF7A1A', icon: 'flame' },
+  { mm: 8,  code: '2027·08', name: '盛夏余晖', color: '#FF5A36', icon: 'm100' },
+  { mm: 9,  code: '2027·09', name: '秋高气爽', color: '#F4A261', icon: 'trend' },
+  { mm: 10, code: '2027·10', name: '金秋十月', color: '#E9C46A', icon: 'm12' },
+  { mm: 11, code: '2027·11', name: '初冬暖跑', color: '#6E9BFF', icon: 'group' },
+  { mm: 12, code: '2027·12', name: '岁末收官', color: '#C084FC', icon: 'y3' },
+];
+
+// 6 大常驻类定义
+const CATEGORIES = [
+  { id: 'start', code: '01 / 06', en: 'FIRST STEP & BREAKTHROUGH', title: '启程与破界', sub: '首枚零门槛，重在迈出脚步与不断超越昨天的自己' },
+  { id: 'single', code: '02 / 06', en: 'SINGLE RUN TIERS', title: '单次距离进阶', sub: '对应跑团 3km 达标、5km 进阶、10km 超级直至半马与全马殿堂' },
+  { id: 'volume', code: '03 / 06', en: 'VOLUME & QUALITY', title: '累计里程与质量', sub: '既记连绵山脉般的累计跑量，也褒奖日复一日的 5km/10km 扎实输出' },
+  { id: 'dedication', code: '04 / 06', en: 'STREAK & DEDICATION', title: '连胜、坚持与高频', sub: '无需拼全马！用连续天数、连续周数与百次打卡见证真正的长期主义' },
+  { id: 'chronicle', code: '05 / 06', en: 'SEASONS & ANNUAL RINGS', title: '月度与年轮制霸', sub: '四季流转、单月冲刺、十二月全勤与跨年年轮' },
+  { id: 'club15', code: '06 / 06', en: 'CLUB 15 & LIFESTYLE', title: '15号限定与生活彩蛋', sub: '团魂暗号、寒暑坚守、假日集邮、周末战士与同频拍档' },
+];
+
+// 46 枚常驻徽章定义
+const BADGES = [
+  // 01 启程与破界 (4)
+  {
+    id: 'first_step', cat: 'start', rarity: 'common', shape: 'circle', icon: 'foot',
+    name: '迈出第一步', cond: '完成跑团首次跑步打卡',
+    story: '所有长征都始于第一次系紧鞋带。只要完成 1 次接龙打卡，这枚印章即刻为你点亮。',
+    eval: (s) => ({ unlocked: s.cnt >= 1, date: s.recs[0]?.dateStr, detail: s.recs[0] ? `首跑 ${s.recs[0].distance} km` : '', cur: s.cnt, target: 1, unit: '次' })
+  },
+  {
+    id: 'pb_first', cat: 'start', rarity: 'common', shape: 'diamond', icon: 'up',
+    name: '破界者', cond: '刷新个人单次最长距离 ≥ 1 次',
+    story: '不和别人比快慢，只和上次的自己比远近。第一次跑出比以往更远的距离，便是破界。',
+    eval: (s) => ({ unlocked: s.pbEvents.length >= 1, date: s.pbEvents[0]?.dateStr, detail: s.pbEvents[0] ? `刷新至 ${s.pbEvents[0].distance} km` : '', cur: s.pbEvents.length, target: 1, unit: '次突破' })
+  },
+  {
+    id: 'pb_five', cat: 'start', rarity: 'rare', shape: 'diamond', icon: 'trend',
+    name: '不断进化', cond: '累计刷新个人单次最长距离 ≥ 5 次',
+    story: '一次突破是偶发，五次突破是成长曲线。你在跑团的记录簿上一次次把天花板往上推。',
+    eval: (s) => ({ unlocked: s.pbEvents.length >= 5, date: s.pbEvents[4]?.dateStr, detail: s.pbEvents[4] ? `第 5 次突破至 ${s.pbEvents[4].distance} km` : '', cur: s.pbEvents.length, target: 5, unit: '次突破' })
+  },
+  {
+    id: 'double_day', cat: 'start', rarity: 'epic', shape: 'star', icon: 'twin',
+    name: '一日双跑', cond: '同一天完成 2 次独立跑步打卡',
+    story: '跑完一次还不过瘾，同一天再出发一次。极其稀有的双倍热爱印章。',
+    eval: (s) => ({ unlocked: s.doubleDays.length >= 1, date: s.doubleDays[0]?.dateStr, detail: s.doubleDays[0] ? `单日两跑共 ${s.doubleDays[0].total.toFixed(1)} km` : '', cur: s.doubleDays.length, target: 1, unit: '天' })
+  },
+
+  // 02 单次距离进阶 (6)
+  { id: 'dist_3k', cat: 'single', rarity: 'common', shape: 'hex', icon: 't3', name: '达标入门', cond: '单次跑步距离 ≥ 3 km', story: '跑团达标点阵墙的基准线。3 公里刚刚好让心跳热起来、让大脑清澈下来。', eval: (s) => evalSingleDist(s, 3) },
+  { id: 'dist_5k', cat: 'single', rarity: 'common', shape: 'hex', icon: 't5', name: '五公里俱乐部', cond: '单次跑步距离 ≥ 5 km', story: '跑团 5km+ 进阶档位。站上 5 公里，跑步正式从“试一试”变成“我的日常运动”。', eval: (s) => evalSingleDist(s, 5) },
+  { id: 'dist_10k', cat: 'single', rarity: 'rare', shape: 'hex', icon: 't10', name: '十公里耐力', cond: '单次跑步距离 ≥ 10 km', story: '跑团点阵墙的红色超级档。单次上双，标志着真正的有氧耐力基础已经成型。', eval: (s) => evalSingleDist(s, 10) },
+  { id: 'dist_15k', cat: 'single', rarity: 'epic', shape: 'shield', icon: 't15', name: '十五公里远行', cond: '单次跑步距离 ≥ 15 km', story: '超越 10 公里的舒适区，进入需要配速管理与意志力对话的长距离拉练区间。', eval: (s) => evalSingleDist(s, 15) },
+  { id: 'dist_21k', cat: 'single', rarity: 'legend', shape: 'shield', icon: 't21', name: '半马破风', cond: '单次跑步距离 ≥ 21 km', story: '21.0975 公里的风，只有亲自跑过才知道重量。半程马拉松级别的里程碑。', eval: (s) => evalSingleDist(s, 21) },
+  { id: 'dist_42k', cat: 'single', rarity: 'legend', shape: 'crown', icon: 't42', name: '全马殿堂', cond: '单次跑步距离 ≥ 42 km', story: '42.195 公里，跑团最高单次荣誉印章。致敬用双脚丈量完整马拉松距离的殿堂跑者。', eval: (s) => evalSingleDist(s, 42) },
+
+  // 03 累计里程与质量 (9)
+  { id: 'cum_10', cat: 'volume', rarity: 'common', shape: 'circle', icon: 'm10', name: '十公里启航', cond: '历年累计里程 ≥ 10 km', story: '累计里程突破两位数，你的名字已经在跑团山脉图上留下清晰海拔。', eval: (s) => evalCumDist(s, 10) },
+  { id: 'cum_50', cat: 'volume', rarity: 'common', shape: 'circle', icon: 'm50', name: '五十公里行者', cond: '历年累计里程 ≥ 50 km', story: '50 公里，相当于横穿一座大城市。稳定输出的第一座山头。', eval: (s) => evalCumDist(s, 50) },
+  { id: 'cum_100', cat: 'volume', rarity: 'rare', shape: 'shield', icon: 'm100', name: '百公里俱乐部', cond: '历年累计里程 ≥ 100 km', story: '跨入三位数门槛！累计跑完 100 公里，你已经是 15 号跑团名副其实的中坚力量。', eval: (s) => evalCumDist(s, 100) },
+  { id: 'cum_300', cat: 'volume', rarity: 'rare', shape: 'shield', icon: 'm300', name: '三百公里长征', cond: '历年累计里程 ≥ 300 km', story: '日积月累的 300 公里，大概跑废了半双跑鞋，换来的是肉眼可见的体能跃升。', eval: (s) => evalCumDist(s, 300) },
+  { id: 'cum_500', cat: 'volume', rarity: 'epic', shape: 'crown', icon: 'm500', name: '五百公里领航', cond: '历年累计里程 ≥ 500 km', story: '500 公里是一条漫长的风景线。能走到这里的跑友，都是整个跑团的精神灯塔。', eval: (s) => evalCumDist(s, 500) },
+  { id: 'cum_1000', cat: 'volume', rarity: 'legend', shape: 'crown', icon: 'm1k', name: '千公里传奇', cond: '历年累计里程 ≥ 1000 km', story: '一千公里！相当于从北京跑到南京。用双脚写就的跑团传奇印章。', eval: (s) => evalCumDist(s, 1000) },
+  { id: 'cum_3000', cat: 'volume', rarity: 'legend', shape: 'crown', icon: 'm3k', name: '三千公里纵贯', cond: '历年累计里程 ≥ 3000 km', story: '三千公里终极山峰！足以纵贯大半个中国版图，等待首位登顶的跑团传奇。', eval: (s) => evalCumDist(s, 3000) },
+  {
+    id: 'c5k_50', cat: 'volume', rarity: 'epic', shape: 'hex', icon: 'q5k50',
+    name: '五公里老手', cond: '单次 ≥ 5 km 累计完成 50 次',
+    story: '不追极限全马，但把每一次 5 公里都跑得稳稳当当。五十次 5km+ 是扎实跑者的硬核名片。',
+    eval: (s) => ({ unlocked: s.recs5k.length >= 50, date: s.recs5k[49]?.dateStr, detail: s.recs5k.length >= 50 ? `已累计 ${s.recs5k.length} 次 5km+` : '', cur: s.recs5k.length, target: 50, unit: '次' })
+  },
+  {
+    id: 'c10k_30', cat: 'volume', rarity: 'legend', shape: 'shield', icon: 'q10k30',
+    name: '十公里大师', cond: '单次 ≥ 10 km 累计完成 30 次',
+    story: '跑一次 10 公里靠激情，跑三十次 10 公里靠的是千锤百炼的耐力底盘。',
+    eval: (s) => ({ unlocked: s.recs10k.length >= 30, date: s.recs10k[29]?.dateStr, detail: s.recs10k.length >= 30 ? `已累计 ${s.recs10k.length} 次 10km+` : '', cur: s.recs10k.length, target: 30, unit: '次' })
+  },
+
+  // 04 连胜、坚持与高频 (11)
+  { id: 'cnt_10', cat: 'dedication', rarity: 'common', shape: 'circle', icon: 'c10', name: '十次打卡', cond: '累计完成 ≥ 10 次跑步打卡', story: '十次出门、十次接龙，跑步开始在你的日程表里站稳脚跟。', eval: (s) => evalCount(s, 10) },
+  { id: 'cnt_30', cat: 'dedication', rarity: 'rare', shape: 'hex', icon: 'c30', name: '三十次习惯', cond: '累计完成 ≥ 30 次跑步打卡', story: '心理学说 21 次养成习惯，30 次打卡意味着跑步已经长进了你的生活肌理。', eval: (s) => evalCount(s, 30) },
+  { id: 'cnt_50', cat: 'dedication', rarity: 'epic', shape: 'shield', icon: 'c50', name: '五十次常客', cond: '累计完成 ≥ 50 次跑步打卡', story: '接龙名单里最让人安心的熟悉名字。五十次出发，五十次自我兑现。', eval: (s) => evalCount(s, 50) },
+  { id: 'cnt_100', cat: 'dedication', rarity: 'legend', shape: 'crown', icon: 'c100', name: '百次铁人', cond: '累计完成 ≥ 100 次跑步打卡', story: '一百次换上跑鞋推开门，风雨无阻。跑团真正的长期主义标杆。', eval: (s) => evalCount(s, 100) },
+  { id: 'cnt_200', cat: 'dedication', rarity: 'epic', shape: 'shield', icon: 'c200', name: '二百次常青', cond: '累计完成 ≥ 200 次跑步打卡', story: '高频跑友的专属里程碑！无论距离长短，两百次出门本身就是最强的自律。', eval: (s) => evalCount(s, 200) },
+  { id: 'cnt_500', cat: 'dedication', rarity: 'legend', shape: 'crown', icon: 'c500', name: '五百次传奇', cond: '累计完成 ≥ 500 次跑步打卡', story: '五百次换鞋出发，跨越数载春秋的殿堂级坚持章。', eval: (s) => evalCount(s, 500) },
+  {
+    id: 'streak_3d', cat: 'dedication', rarity: 'rare', shape: 'diamond', icon: 'flame',
+    name: '三日连跑', cond: '连续 3 天不间断打卡',
+    story: '昨天跑了、今天跑了、明天继续跑。连续三天的惯性最能点燃多巴胺。',
+    eval: (s) => ({ unlocked: s.maxStreak >= 3, date: s.firstStreakDates[3], detail: s.maxStreak >= 3 ? `最长连续 ${s.maxStreak} 天` : '', cur: s.maxStreak, target: 3, unit: '天连跑' })
+  },
+  {
+    id: 'streak_5d', cat: 'dedication', rarity: 'epic', shape: 'diamond', icon: 'flame5',
+    name: '五日连跑', cond: '连续 5 天不间断打卡',
+    story: '全团极具含金量的节奏章！连续五天不间断，哪怕每天轻松慢跑 3 公里也极其考验执行力。',
+    eval: (s) => ({ unlocked: s.maxStreak >= 5, date: s.firstStreakDates[5], detail: s.maxStreak >= 5 ? `最长连续 ${s.maxStreak} 天` : '', cur: s.maxStreak, target: 5, unit: '天连跑' })
+  },
+  {
+    id: 'streak_7d', cat: 'dedication', rarity: 'legend', shape: 'star', icon: 'flame7',
+    name: '七日满勤周', cond: '连续 7 天不间断打卡',
+    story: '一整周七天全勤无休！全团至今无人解锁的终极连跑桂冠，等待首位破局者。',
+    eval: (s) => ({ unlocked: s.maxStreak >= 7, date: s.firstStreakDates[7], detail: s.maxStreak >= 7 ? `最长连续 ${s.maxStreak} 天` : '', cur: s.maxStreak, target: 7, unit: '天连跑' })
+  },
+  {
+    id: 'wk_streak_12', cat: 'dedication', rarity: 'rare', shape: 'ring', icon: 'w12',
+    name: '季周不断', cond: '连续 12 周每周至少打卡 1 次',
+    story: '多邻国式周连胜！整整一个季度 12 周不断档，把跑步稳稳嵌进每周节律。',
+    eval: (s) => ({ unlocked: s.maxWkStreak >= 12, date: s.firstWkDates[12], detail: s.maxWkStreak >= 12 ? `最长连周 ${s.maxWkStreak} 周` : '', cur: s.maxWkStreak, target: 12, unit: '周连胜' })
+  },
+  {
+    id: 'wk_streak_52', cat: 'dedication', rarity: 'legend', shape: 'crown', icon: 'w52',
+    name: '全年不断周', cond: '连续 52 周每周至少打卡 1 次',
+    story: '整整一年 52 周，周周都有你的脚步声！不靠单次爆冲，靠的是全年不熄的连胜火焰。',
+    eval: (s) => ({ unlocked: s.maxWkStreak >= 52, date: s.firstWkDates[52], detail: s.maxWkStreak >= 52 ? `最长连周 ${s.maxWkStreak} 周` : '', cur: s.maxWkStreak, target: 52, unit: '周连胜' })
+  },
+
+  // 05 月度与年轮制霸 (8)
+  {
+    id: 'four_seasons', cat: 'chronicle', rarity: 'rare', shape: 'ring', icon: 'season',
+    name: '四季跑者', cond: '春夏秋冬四个季节均有跑步记录',
+    story: '吹过春风、淋过夏雨、踩过秋叶、迎过冬霜。集齐四季，才算真正认识了奔跑。',
+    eval: (s) => ({ unlocked: s.seasons.size >= 4, date: s.fourthSeasonDate, detail: s.seasons.size >= 4 ? '春夏秋冬全收集' : `已集齐 ${s.seasons.size}/4 季`, cur: s.seasons.size, target: 4, unit: '季' })
+  },
+  {
+    id: 'mo_50k', cat: 'chronicle', rarity: 'epic', shape: 'hex', icon: 'mo50',
+    name: '月度五十', cond: '单月累计跑量 ≥ 50 km',
+    story: '一个月跑满 50 公里，平均每两三天就要迈出坚实一步。高密度训练的证明。',
+    eval: (s) => ({ unlocked: s.maxMonthDist >= 50, date: s.firstMoDistDates[50], detail: s.maxMonthDist >= 50 ? `最高单月 ${s.maxMonthDist.toFixed(1)} km` : '', cur: +s.maxMonthDist.toFixed(1), target: 50, unit: 'km' })
+  },
+  {
+    id: 'mo_100k', cat: 'chronicle', rarity: 'epic', shape: 'shield', icon: 'mo100',
+    name: '月度破百', cond: '单月累计跑量 ≥ 100 km',
+    story: '跑者圈经典的“月跑百公里”标杆！不用跑全马，靠一个月稳定高频的 5–8 公里也能强势拿下。',
+    eval: (s) => ({ unlocked: s.maxMonthDist >= 100, date: s.firstMoDistDates[100], detail: s.maxMonthDist >= 100 ? `最高单月 ${s.maxMonthDist.toFixed(1)} km` : '', cur: +s.maxMonthDist.toFixed(1), target: 100, unit: 'km' })
+  },
+  {
+    id: 'mo_200k', cat: 'chronicle', rarity: 'legend', shape: 'crown', icon: 'mo200',
+    name: '月度双百', cond: '单月累计跑量 ≥ 200 km',
+    story: '单月两百公里殿堂级跑量！高阶跑者专属的月度天花板挑战。',
+    eval: (s) => ({ unlocked: s.maxMonthDist >= 200, date: s.firstMoDistDates[200], detail: s.maxMonthDist >= 200 ? `最高单月 ${s.maxMonthDist.toFixed(1)} km` : '', cur: +s.maxMonthDist.toFixed(1), target: 200, unit: 'km' })
+  },
+  {
+    id: 'mo_20runs', cat: 'chronicle', rarity: 'legend', shape: 'star', icon: 'mo20r',
+    name: '月度二十跑', cond: '单月累计打卡 ≥ 20 次',
+    story: '一个月里有三分之二的日子都在奔跑！不看配速与单次距离，纯靠高频出勤问鼎的狠人印章。',
+    eval: (s) => ({ unlocked: s.maxMonthCnt >= 20, date: s.firstMoCnt20Date, detail: s.maxMonthCnt >= 20 ? `最高单月 ${s.maxMonthCnt} 次` : '', cur: s.maxMonthCnt, target: 20, unit: '次/月' })
+  },
+  {
+    id: 'full_year_12m', cat: 'chronicle', rarity: 'legend', shape: 'ring', icon: 'm12',
+    name: '十二月制霸', cond: '单年度 12 个月月月有打卡（年度全勤）',
+    story: '从一月到十二月无一缺席！类似集章册里的「全线路制霸」，年度最硬核全勤章。',
+    eval: (s) => ({ unlocked: s.fullYears.length >= 1, date: s.fullYears[0]?.dateStr, detail: s.fullYears.length >= 1 ? `${s.fullYears.map(f=>f.year+'年').join('、')}全勤` : `单年最多 ${s.bestYearMonths}/12 月`, cur: s.bestYearMonths, target: 12, unit: '个月' })
+  },
+  {
+    id: 'cross_2y', cat: 'chronicle', rarity: 'rare', shape: 'ring', icon: 'y2',
+    name: '跨年同行', cond: '在至少 2 个不同年份有跑步记录',
+    story: '翻过一页日历，我们还在同一条跑道上。跨年留存的第一道年轮。',
+    eval: (s) => ({ unlocked: s.years.length >= 2, date: s.secondYearDate, detail: s.years.length >= 2 ? `活跃年份：${s.years.join(' / ')}` : `活跃年份：${s.years.join('')}`, cur: s.years.length, target: 2, unit: '年' })
+  },
+  {
+    id: 'cross_3y', cat: 'chronicle', rarity: 'legend', shape: 'crown', icon: 'y3',
+    name: '三朝元老', cond: '2025、2026、2027 连续 3 年均有打卡',
+    story: '三道完整年轮！从 2025 建团至今一路相伴，15 号跑团最珍贵的活化石印章。',
+    eval: (s) => ({ unlocked: s.years.length >= 3, date: s.thirdYearDate, detail: s.years.length >= 3 ? '2025 → 2026 → 2027 全勤跨年' : `已点亮 ${s.years.length}/3 年`, cur: s.years.length, target: 3, unit: '年' })
+  },
+
+  // 06 15号限定与生活彩蛋 (8)
+  {
+    id: 'day15_first', cat: 'club15', rarity: 'common', shape: 'star', icon: 'd15',
+    name: '15号之约', cond: '在任意月份的 15 号完成跑步打卡',
+    story: 'ITCCC 15 号跑团的专属暗号！在每个月 15 号迈出脚步，完成一次与团名的双向奔赴。',
+    eval: (s) => ({ unlocked: s.day15Recs.length >= 1, date: s.day15Recs[0]?.dateStr, detail: s.day15Recs[0] ? `15号打卡共 ${s.day15Recs.length} 次` : '', cur: s.day15Recs.length, target: 1, unit: '次' })
+  },
+  {
+    id: 'day15_five', cat: 'club15', rarity: 'epic', shape: 'star', icon: 'd15x5',
+    name: '15号忠粉', cond: '累计在每月 15 号打卡 ≥ 5 次',
+    story: '一次 15 号是巧合，五次 15 号是刻在骨子里的团魂。15 号跑团资深护法！',
+    eval: (s) => ({ unlocked: s.day15Recs.length >= 5, date: s.day15Recs[4]?.dateStr, detail: s.day15Recs.length >= 5 ? `累计 15 号打卡 ${s.day15Recs.length} 次` : '', cur: s.day15Recs.length, target: 5, unit: '次' })
+  },
+  {
+    id: 'group_day', cat: 'club15', rarity: 'rare', shape: 'circle', icon: 'group',
+    name: '众行者', cond: '在单日 ≥ 6 人同跑的「团聚日」参与打卡',
+    story: '一个人跑得快，一群人跑得远。在跑团最热闹的同跑日里，你也是并肩的一员。',
+    eval: (s) => ({ unlocked: s.groupDayRecs.length >= 1, date: s.groupDayRecs[0]?.dateStr, detail: s.groupDayRecs[0] ? `当日 ${dateRunnersMap[s.groupDayRecs[0].dateStr].size} 人同跑` : '', cur: s.groupDayRecs.length, target: 1, unit: '次' })
+  },
+  {
+    id: 'best_partner', cat: 'club15', rarity: 'epic', shape: 'circle', icon: 'partner',
+    name: '同频拍档', cond: '与同一位团友在同日打卡累计 ≥ 15 次',
+    story: '多邻国式好友羁绊！你和 TA 一次次在同一天换上跑鞋，是跑团里最有默契的跑步搭子。',
+    eval: (s) => ({ unlocked: s.bestPartnerCnt >= 15, date: s.bestPartnerDate, detail: s.bestPartnerName ? `与 ${s.bestPartnerName} 同日 ${s.bestPartnerCnt} 次` : '', cur: s.bestPartnerCnt, target: 15, unit: '次同日' })
+  },
+  {
+    id: 'new_year_day', cat: 'club15', rarity: 'epic', shape: 'star', icon: 'nyd',
+    name: '元旦首跑', cond: '在 1 月 1 日完成新年第一跑',
+    story: '用新年的第一缕晨风与汗水开启全年篇章。极少数人的开年仪式感。',
+    eval: (s) => ({ unlocked: s.nydRecs.length >= 1, date: s.nydRecs[0]?.dateStr, detail: s.nydRecs[0] ? `${s.nydRecs[0].year}元旦 ${s.nydRecs[0].distance} km` : '', cur: s.nydRecs.length, target: 1, unit: '次' })
+  },
+  {
+    id: 'summer_winter', cat: 'club15', rarity: 'rare', shape: 'diamond', icon: 'sw',
+    name: '寒暑无阻', cond: '三伏(7–8月)与寒冬(12–1月)各打卡 ≥ 10 次',
+    story: '夏练三伏、冬练三九。无论烈日灼人还是寒风刺骨，都挡不住你推门出发的脚步。',
+    eval: (s) => ({ unlocked: s.summerCnt >= 10 && s.winterCnt >= 10, date: s.summerWinterDate, detail: `三伏 ${s.summerCnt} 次 · 寒冬 ${s.winterCnt} 次`, cur: Math.min(s.summerCnt, 10) + Math.min(s.winterCnt, 10), target: 20, unit: '夏冬分' })
+  },
+  {
+    id: 'holiday_3', cat: 'club15', rarity: 'epic', shape: 'star', icon: 'hol',
+    name: '假日集邮家', cond: '在 ≥ 3 个不同节日（元旦/五一/国庆等）打过卡',
+    story: '别人放假躺平，你在节日用奔跑打卡留念！覆盖元旦、情人节、五一、儿童节、国庆、圣诞与跨年夜。',
+    eval: (s) => ({ unlocked: s.holidayList.length >= 3, date: s.thirdHolidayDate, detail: s.holidayList.length ? `已集：${s.holidayList.map(k => HOLIDAY_NAMES[k]).join('、')}` : '暂未收集节日', cur: s.holidayList.length, target: 3, unit: '个节日' })
+  },
+  {
+    id: 'weekend_20', cat: 'club15', rarity: 'rare', shape: 'hex', icon: 'wknd',
+    name: '周末战士', cond: '周末（周六/周日）累计打卡 ≥ 20 次',
+    story: '把宝贵的周末时光留给晨风与跑道。工作日再忙，周末也要畅快跑一场！',
+    eval: (s) => ({ unlocked: s.weekendRecs.length >= 20, date: s.weekendRecs[19]?.dateStr, detail: s.weekendRecs.length >= 20 ? `累计周末跑 ${s.weekendRecs.length} 次` : '', cur: s.weekendRecs.length, target: 20, unit: '次周末' })
+  },
+];
+
+function evalSingleDist(s, threshold) {
+  const hit = s.recs.find(r => r.distance >= threshold);
+  return {
+    unlocked: !!hit,
+    date: hit?.dateStr,
+    detail: hit ? `首达 ${hit.distance} km` : '',
+    cur: +s.maxDist.toFixed(1),
+    target: threshold,
+    unit: 'km'
+  };
+}
+
+function evalCumDist(s, threshold) {
+  let acc = 0, hit = null;
+  for (const r of s.recs) {
+    acc += r.distance;
+    if (acc >= threshold && !hit) hit = { dateStr: r.dateStr, acc };
+  }
+  return {
+    unlocked: !!hit,
+    date: hit?.dateStr,
+    detail: hit ? `达标时累计 ${hit.acc.toFixed(1)} km` : '',
+    cur: +s.totalDist.toFixed(1),
+    target: threshold,
+    unit: 'km'
+  };
+}
+
+function evalCount(s, threshold) {
+  const hit = s.recs[threshold - 1];
+  return {
+    unlocked: !!hit,
+    date: hit?.dateStr,
+    detail: hit ? `第 ${threshold} 次 ${hit.distance} km` : '',
+    cur: s.cnt,
+    target: threshold,
+    unit: '次'
+  };
+}
+
+// 为每位跑友计算完整画像、周连胜与 46 枚常驻徽章 + 2027 月度限定章
+function buildRunnerStats(name) {
+  const recs = runnerMap[name] || [];
+  let totalDist = 0, maxDist = 0, best = 0;
+  const pbEvents = [], dayRecs = {}, seasons = new Set();
+  let fourthSeasonDate = null;
+  const ymTotals = {}, ymCounts = {}, firstMoDistDates = {};
+  let firstMoCnt20Date = null;
+  const yearMonths = {}, yearsSet = new Set();
+  let secondYearDate = null, thirdYearDate = null;
+  const day15Recs = [], groupDayRecs = [], nydRecs = [], recs5k = [], recs10k = [], weekendRecs = [];
+  let summerCnt = 0, winterCnt = 0, summerWinterDate = null;
+  const holidaySet = new Set();
+  let thirdHolidayDate = null;
+
+  for (const r of recs) {
+    totalDist += r.distance;
+    if (r.distance > maxDist) maxDist = r.distance;
+    if (r.distance > best) {
+      if (best > 0) pbEvents.push(r);
+      best = r.distance;
+    }
+    if (r.distance >= 5) recs5k.push(r);
+    if (r.distance >= 10) recs10k.push(r);
+    if (r.wd >= 5) weekendRecs.push(r);
+    if (!dayRecs[r.dateStr]) dayRecs[r.dateStr] = [];
+    dayRecs[r.dateStr].push(r);
+
+    const sea = Math.floor((r.mm % 12) / 3);
+    if (!seasons.has(sea)) {
+      seasons.add(sea);
+      if (seasons.size === 4 && !fourthSeasonDate) fourthSeasonDate = r.dateStr;
+    }
+
+    const ymKey = `${r.year}-${String(r.mm).padStart(2,'0')}`;
+    ymTotals[ymKey] = (ymTotals[ymKey] || 0) + r.distance;
+    ymCounts[ymKey] = (ymCounts[ymKey] || 0) + 1;
+    [50, 100, 200].forEach(th => {
+      if (ymTotals[ymKey] >= th && !firstMoDistDates[th]) firstMoDistDates[th] = r.dateStr;
+    });
+    if (ymCounts[ymKey] >= 20 && !firstMoCnt20Date) firstMoCnt20Date = r.dateStr;
+
+    if (!yearMonths[r.year]) yearMonths[r.year] = { months: new Set(), doneDate: null };
+    if (!yearMonths[r.year].months.has(r.mm)) {
+      yearMonths[r.year].months.add(r.mm);
+      if (yearMonths[r.year].months.size === 12 && !yearMonths[r.year].doneDate) {
+        yearMonths[r.year].doneDate = r.dateStr;
+      }
+    }
+
+    if (!yearsSet.has(r.year)) {
+      yearsSet.add(r.year);
+      if (yearsSet.size === 2 && !secondYearDate) secondYearDate = r.dateStr;
+      if (yearsSet.size === 3 && !thirdYearDate) thirdYearDate = r.dateStr;
+    }
+
+    if (r.dd === 15) day15Recs.push(r);
+    if (groupDates.has(r.dateStr)) groupDayRecs.push(r);
+    if (r.mm === 1 && r.dd === 1) nydRecs.push(r);
+
+    if (r.mm === 7 || r.mm === 8) summerCnt++;
+    if (r.mm === 12 || r.mm === 1) winterCnt++;
+    if (summerCnt >= 10 && winterCnt >= 10 && !summerWinterDate) summerWinterDate = r.dateStr;
+
+    if (HOLIDAYS.has(r.mmdd) && !holidaySet.has(r.mmdd)) {
+      holidaySet.add(r.mmdd);
+      if (holidaySet.size === 3 && !thirdHolidayDate) thirdHolidayDate = r.dateStr;
+    }
+  }
+
+  // 单日双跑
+  const doubleDays = Object.entries(dayRecs)
+    .filter(([, arr]) => arr.length >= 2)
+    .map(([dateStr, arr]) => ({ dateStr, total: arr.reduce((a, b) => a + b.distance, 0) }))
+    .sort((a, b) => a.dateStr.localeCompare(b.dateStr));
+
+  // 最长连续天数
+  const uniqueTs = [...new Set(recs.map(r => r.ts))].sort((a, b) => a - b);
+  let maxStreak = uniqueTs.length ? 1 : 0;
+  let curStreak = uniqueTs.length ? 1 : 0;
+  const firstStreakDates = {};
+  for (let i = 1; i < uniqueTs.length; i++) {
+    if (uniqueTs[i] - uniqueTs[i - 1] === 86400000) {
+      curStreak++;
+      const d = new Date(uniqueTs[i]);
+      const ds = `${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,'0')}-${String(d.getUTCDate()).padStart(2,'0')}`;
+      [3, 5, 7].forEach(k => { if (curStreak >= k && !firstStreakDates[k]) firstStreakDates[k] = ds; });
+      if (curStreak > maxStreak) maxStreak = curStreak;
+    } else {
+      curStreak = 1;
+    }
+  }
+
+  // 最长连续周数（Duolingo Weekly Streak）
+  const uniqueMondays = [...new Set(recs.map(r => r.mondayTs))].sort((a, b) => a - b);
+  let maxWkStreak = uniqueMondays.length ? 1 : 0;
+  let curWkStreak = uniqueMondays.length ? 1 : 0;
+  const firstWkDates = {};
+  for (let i = 1; i < uniqueMondays.length; i++) {
+    if (uniqueMondays[i] - uniqueMondays[i - 1] === 7 * 86400000) {
+      curWkStreak++;
+      const d = new Date(uniqueMondays[i]);
+      const ds = `${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,'0')}-${String(d.getUTCDate()).padStart(2,'0')}`;
+      [12, 52].forEach(k => { if (curWkStreak >= k && !firstWkDates[k]) firstWkDates[k] = ds; });
+      if (curWkStreak > maxWkStreak) maxWkStreak = curWkStreak;
+    } else {
+      curWkStreak = 1;
+    }
+  }
+
+  // 同频拍档
+  let bestPartnerName = null, bestPartnerCnt = 0, bestPartnerDate = null;
+  Object.entries(pairDays).forEach(([key, dates]) => {
+    const [a, b] = key.split('||');
+    if (a === name || b === name) {
+      const other = a === name ? b : a;
+      if (dates.length > bestPartnerCnt) {
+        bestPartnerCnt = dates.length;
+        bestPartnerName = other;
+        bestPartnerDate = dates[14] || dates[dates.length - 1];
+      }
+    }
+  });
+
+  const fullYears = Object.entries(yearMonths)
+    .filter(([, v]) => v.months.size === 12)
+    .map(([y, v]) => ({ year: Number(y), dateStr: v.doneDate }))
+    .sort((a, b) => a.year - b.year);
+
+  const bestYearMonths = Math.max(0, ...Object.values(yearMonths).map(v => v.months.size));
+  const maxMonthDist = Math.max(0, ...Object.values(ymTotals));
+  const maxMonthCnt = Math.max(0, ...Object.values(ymCounts));
+  const years = [...yearsSet].sort((a, b) => a - b);
+
+  // 2027 每月限定进度
+  const monthly2027 = {};
+  MONTHLY_2027.forEach(m => {
+    const ymKey = `${CURRENT_YEAR}-${String(m.mm).padStart(2,'0')}`;
+    const c = ymCounts[ymKey] || 0;
+    const dist = +(ymTotals[ymKey] || 0).toFixed(2);
+    monthly2027[m.mm] = { cnt: c, dist, unlocked: c >= 4 || dist >= 15 };
+  });
+
+  const stats = {
+    name, recs, cnt: recs.length, totalDist, maxDist, pbEvents, doubleDays,
+    recs5k, recs10k, weekendRecs,
+    maxStreak, firstStreakDates, maxWkStreak, firstWkDates,
+    seasons, fourthSeasonDate,
+    maxMonthDist, firstMoDistDates, maxMonthCnt, firstMoCnt20Date,
+    fullYears, bestYearMonths, years, secondYearDate, thirdYearDate,
+    day15Recs, groupDayRecs, nydRecs,
+    summerCnt, winterCnt, summerWinterDate,
+    holidayList: [...holidaySet], thirdHolidayDate,
+    bestPartnerName, bestPartnerCnt, bestPartnerDate,
+    activeMonths: Object.keys(ymTotals).length,
+    monthly2027
+  };
+
+  stats.badges = {};
+  let unlockedCount = 0;
+  BADGES.forEach(b => {
+    const res = b.eval(stats);
+    stats.badges[b.id] = res;
+    if (res.unlocked) unlockedCount++;
+  });
+  stats.unlockedCount = unlockedCount;
+  stats.title = deriveTitle(stats);
+  return stats;
+}
+
+function deriveTitle(s) {
+  if (s.badges.dist_42k.unlocked && s.badges.wk_streak_52.unlocked) return '全年不断周 · 全马殿堂';
+  if (s.badges.cross_3y.unlocked && s.badges.full_year_12m.unlocked) return '三朝常青 · 全勤标杆';
+  if (s.badges.full_year_12m.unlocked && s.badges.c5k_50.unlocked) return '十二月制霸 · 扎实五公里';
+  if (s.badges.cum_300.unlocked) return '三百公里长征者';
+  if (s.badges.weekend_20.unlocked && s.badges.cross_2y.unlocked) return '跨年周末战士';
+  if (s.badges.cum_100.unlocked) return '百公里俱乐部成员';
+  if (s.badges.four_seasons.unlocked) return '四季风行者';
+  if (s.badges.dist_5k.unlocked) return '五公里破界者';
+  return '15号跑团启程者';
+}
+
+const allRunners = Object.keys(runnerMap).map(buildRunnerStats)
+  .sort((a, b) => b.unlockedCount - a.unlockedCount || b.totalDist - a.totalDist);
+const runnerByName = Object.fromEntries(allRunners.map(r => [r.name, r]));
+
+// 徽章全团达成者索引
+const badgeHolders = {};
+BADGES.forEach(b => {
+  badgeHolders[b.id] = allRunners
+    .filter(r => r.badges[b.id].unlocked)
+    .map(r => ({ name: r.name, date: r.badges[b.id].date, detail: r.badges[b.id].detail }))
+    .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+});
+
+// 已由 Nano Banana 生成的 15 枚 3D 金属珐琅徽章图
+const IMAGE_BADGES = new Set([
+  'first_step', 'pb_first', 'pb_five',
+  'dist_3k', 'dist_5k', 'dist_10k',
+  'cum_10', 'cum_50',
+  'cnt_10', 'cnt_30',
+  'four_seasons', 'mo_50k', 'full_year_12m',
+  'day15_first', 'day15_five'
+]);
+
+const RARITY_PALETTE = {
+  common: { bg1: '#112A24', bg2: '#0B1A16', stroke: '#38D9A9', accent: '#7BF2CC', text: '#E6FFF7' },
+  rare:   { bg1: '#122048', bg2: '#0A122B', stroke: '#4C7CFF', accent: '#91B4FF', text: '#EEF3FF' },
+  epic:   { bg1: '#232B0B', bg2: '#131806', stroke: '#D8FF2A', accent: '#EAFF7A', text: '#F7FFD1' },
+  legend: { bg1: '#3A1510', bg2: '#1B0A07', stroke: '#FF6B4A', accent: '#FFD166', text: '#FFF3D6' }
+};
+
+function renderBadgeSvg(badge, unlocked = true) {
+  if (IMAGE_BADGES.has(badge.id)) {
+    return `<img class="badge-img" src="assets/badges/${badge.id}.jpg" alt="${badge.name}" loading="lazy">`;
+  }
+  const p = RARITY_PALETTE[badge.rarity];
+  return renderCustomSvg(badge.shape, badge.icon, p, badge.id);
+}
+
+function renderCustomSvg(shape, icon, p, seed) {
+  const uid = `g_${seed}_${Math.random().toString(36).slice(2,7)}`;
+  let frame = '';
+  if (shape === 'circle') {
+    frame = `<circle cx="40" cy="40" r="34" fill="url(#${uid})" stroke="${p.stroke}" stroke-width="2.5"/>
+             <circle cx="40" cy="40" r="28" fill="none" stroke="${p.stroke}" stroke-width="1" stroke-dasharray="3 3" opacity="0.55"/>`;
+  } else if (shape === 'hex') {
+    frame = `<polygon points="40,5 71,22 71,58 40,75 9,58 9,22" fill="url(#${uid})" stroke="${p.stroke}" stroke-width="2.5" stroke-linejoin="round"/>
+             <polygon points="40,12 65,26 65,54 40,68 15,54 15,26" fill="none" stroke="${p.stroke}" stroke-width="1" opacity="0.45"/>`;
+  } else if (shape === 'shield') {
+    frame = `<path d="M40 6 L68 16 V40 C68 57 55 68 40 74 C25 68 12 57 12 40 V16 Z" fill="url(#${uid})" stroke="${p.stroke}" stroke-width="2.5" stroke-linejoin="round"/>
+             <path d="M40 12 L62 20 V39 C62 53 52 62 40 67 C28 62 18 53 18 39 V20 Z" fill="none" stroke="${p.stroke}" stroke-width="1" opacity="0.42"/>`;
+  } else if (shape === 'diamond') {
+    frame = `<polygon points="40,4 76,40 40,76 4,40" fill="url(#${uid})" stroke="${p.stroke}" stroke-width="2.5" stroke-linejoin="round"/>
+             <polygon points="40,12 68,40 40,68 12,40" fill="none" stroke="${p.stroke}" stroke-width="1" opacity="0.45"/>`;
+  } else if (shape === 'ring') {
+    frame = `<circle cx="40" cy="40" r="34" fill="url(#${uid})" stroke="${p.stroke}" stroke-width="2.5"/>
+             <circle cx="40" cy="40" r="27" fill="none" stroke="${p.accent}" stroke-width="1.4" opacity="0.7"/>
+             <circle cx="40" cy="40" r="21" fill="none" stroke="${p.stroke}" stroke-width="0.9" opacity="0.45"/>`;
+  } else if (shape === 'star') {
+    frame = `<polygon points="40,5 49,17 65,15 63,31 75,40 63,49 65,65 49,63 40,75 31,63 15,65 17,49 5,40 17,31 15,15 31,17" fill="url(#${uid})" stroke="${p.stroke}" stroke-width="2.2" stroke-linejoin="round"/>`;
+  } else if (shape === 'crown') {
+    frame = `<polygon points="40,4 50,14 66,12 68,28 76,40 68,52 66,68 50,66 40,76 30,66 14,68 12,52 4,40 12,28 14,12 30,14" fill="url(#${uid})" stroke="${p.accent}" stroke-width="2.4" stroke-linejoin="round"/>
+             <circle cx="40" cy="40" r="24" fill="none" stroke="${p.stroke}" stroke-width="1.3" opacity="0.65"/>`;
+  }
+  return `<svg viewBox="0 0 80 80" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+    <defs><linearGradient id="${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${p.bg1}"/><stop offset="100%" stop-color="${p.bg2}"/></linearGradient></defs>
+    ${frame}${getIconMarkup(icon, p)}
+  </svg>`;
+}
+
+function getIconMarkup(icon, p) {
+  const c = p.accent, t = p.text;
+  const txt = (str, size = 18, y = 46) => `<text x="40" y="${y}" text-anchor="middle" fill="${t}" font-family="ui-monospace,Menlo,monospace" font-weight="900" font-size="${size}">${str}</text>`;
+  const sub = (str, y = 57) => `<text x="40" y="${y}" text-anchor="middle" fill="${c}" font-size="8" font-weight="800">${str}</text>`;
+  switch (icon) {
+    case 'foot': return `<path d="M27 48 C27 41 34 38 43 38 L52 44 C55 46 55 50 51 50 H29 C27.5 50 27 49 27 48 Z" fill="${c}"/><line x1="25" y1="54" x2="55" y2="54" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`;
+    case 'up': return `<path d="M40 22 L53 37 H45 V56 H35 V37 H27 Z" fill="${c}"/>`;
+    case 'trend': return `<polyline points="22,52 33,41 42,46 56,28" fill="none" stroke="${c}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><polyline points="47,28 56,28 56,37" fill="none" stroke="${c}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+    case 'twin': return `<path d="M31 24 L24 41 H33 L29 56 L42 37 H33 Z" fill="${c}"/><path d="M49 24 L42 41 H51 L47 56 L60 37 H51 Z" fill="${t}" opacity="0.9"/>`;
+    case 't3': return txt('3K', 22, 47);
+    case 't5': return txt('5K', 22, 47);
+    case 't10': return txt('10K', 19, 46);
+    case 't15': return txt('15K', 19, 46);
+    case 't21': return `${txt('21K', 18, 44)}${sub('HALF', 56)}`;
+    case 't42': return `${txt('42K', 18, 44)}${sub('FULL', 56)}`;
+    case 'm10': return `<path d="M22 54 L34 38 L43 47 L50 40 L58 54 Z" fill="${c}" opacity="0.88"/>${txt('10', 13, 33)}`;
+    case 'm50': return `<path d="M21 54 L34 38 L43 47 L50 40 L59 54 Z" fill="${c}" opacity="0.88"/>${txt('50', 13, 33)}`;
+    case 'm100': return `<path d="M21 55 L34 39 L43 48 L51 41 L59 55 Z" fill="${c}" opacity="0.88"/>${txt('100', 13, 34)}`;
+    case 'm300': return `<path d="M21 55 L34 39 L43 48 L51 41 L59 55 Z" fill="${c}" opacity="0.9"/>${txt('300', 13, 34)}`;
+    case 'm500': return `<path d="M22 54 L34 39 L43 47 L51 40 L58 54 Z" fill="${c}"/>${txt('500', 12, 34)}`;
+    case 'm1k': return `<path d="M22 54 L34 39 L43 47 L51 40 L58 54 Z" fill="${c}"/>${txt('1000', 11, 34)}`;
+    case 'm3k': return `<path d="M22 54 L34 39 L43 47 L51 40 L58 54 Z" fill="${c}"/>${txt('3000', 11, 34)}`;
+    case 'q5k50': return `${txt('5K×50', 14, 44)}${sub('SOLID', 56)}`;
+    case 'q10k30': return `${txt('10K×30', 13, 44)}${sub('MASTER', 56)}`;
+    case 'c10': return `${txt('10', 21, 45)}${sub('RUNS')}`;
+    case 'c30': return `${txt('30', 21, 45)}${sub('RUNS')}`;
+    case 'c50': return `${txt('50', 21, 45)}${sub('RUNS')}`;
+    case 'c100': return `${txt('100', 18, 45)}${sub('IRON')}`;
+    case 'c200': return `${txt('200', 18, 45)}${sub('RUNS')}`;
+    case 'c500': return `${txt('500', 17, 45)}${sub('LEGEND')}`;
+    case 'flame': return `<path d="M41 20 C48 30 54 35 54 45 C54 53 48 59 40 59 C32 59 26 53 26 45 C26 39 30 34 34 31 C33 36 36 39 39 37 C37 31 38 25 41 20 Z" fill="${c}"/><text x="40" y="52" text-anchor="middle" fill="#0E0E0E" font-size="11" font-weight="900">3D</text>`;
+    case 'flame5': return `<path d="M41 19 C49 29 55 35 55 45 C55 53 48 60 40 60 C32 60 25 53 25 45 C25 38 30 33 34 30 C33 36 36 39 39 37 C37 31 38 24 41 19 Z" fill="${c}"/><text x="40" y="52" text-anchor="middle" fill="#0E0E0E" font-size="11" font-weight="900">5D</text>`;
+    case 'flame7': return `<path d="M41 18 C50 28 56 35 56 46 C56 54 49 61 40 61 C31 61 24 54 24 46 C24 38 29 33 34 29 C33 36 36 39 39 37 C37 30 38 24 41 18 Z" fill="${c}"/><text x="40" y="53" text-anchor="middle" fill="#0E0E0E" font-size="11" font-weight="900">7D</text>`;
+    case 'w12': return `${txt('12W', 18, 44)}${sub('STREAK', 56)}`;
+    case 'w52': return `${txt('52W', 18, 44)}${sub('FULL YR', 56)}`;
+    case 'season': return `<circle cx="33" cy="33" r="6" fill="#38D9A9"/><circle cx="47" cy="33" r="6" fill="#D8FF2A"/><circle cx="47" cy="47" r="6" fill="#FF8C42"/><circle cx="33" cy="47" r="6" fill="#63B3FF"/>`;
+    case 'mo50': return `<rect x="23" y="25" width="34" height="30" rx="5" fill="none" stroke="${c}" stroke-width="2.4"/><line x1="23" y1="33" x2="57" y2="33" stroke="${c}" stroke-width="2"/>${txt('50K', 12, 48)}`;
+    case 'mo100': return `<rect x="23" y="25" width="34" height="30" rx="5" fill="none" stroke="${c}" stroke-width="2.4"/><line x1="23" y1="33" x2="57" y2="33" stroke="${c}" stroke-width="2"/>${txt('100K', 11, 48)}`;
+    case 'mo200': return `<rect x="23" y="25" width="34" height="30" rx="5" fill="none" stroke="${c}" stroke-width="2.4"/><line x1="23" y1="33" x2="57" y2="33" stroke="${c}" stroke-width="2"/>${txt('200K', 11, 48)}`;
+    case 'mo20r': return `${txt('20×', 19, 44)}${sub('1 MONTH', 56)}`;
+    case 'm12': return `${txt('12M', 18, 44)}${sub('ALL YEAR', 56)}`;
+    case 'y2': return `${txt('2Y', 21, 45)}${sub('RING')}`;
+    case 'y3': return `<path d="M26 32 L32 42 L40 28 L48 42 L54 32 L52 50 H28 Z" fill="${c}"/><text x="40" y="61" text-anchor="middle" fill="${t}" font-size="9" font-weight="900">3 YEARS</text>`;
+    case 'd15': return `<rect x="24" y="24" width="32" height="32" rx="6" fill="none" stroke="${c}" stroke-width="2.4"/><line x1="24" y1="33" x2="56" y2="33" stroke="${c}" stroke-width="2"/>${txt('15', 16, 49)}`;
+    case 'd15x5': return `${txt('15×5', 16, 44)}${sub('CLUB 15', 56)}`;
+    case 'group': return `<circle cx="40" cy="31" r="5" fill="${t}"/><circle cx="28" cy="36" r="4" fill="${c}"/><circle cx="52" cy="36" r="4" fill="${c}"/><path d="M22 52 C22 45 26 42 30 42 C33 42 35 44 36 46 C37 42 43 42 44 46 C45 44 47 42 50 42 C54 42 58 45 58 52" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/>`;
+    case 'partner': return `<circle cx="32" cy="33" r="6" fill="${c}"/><circle cx="48" cy="33" r="6" fill="${t}"/><path d="M22 53 C22 45 27 42 32 42 C35 42 38 44 40 46 C42 44 45 42 48 42 C53 42 58 45 58 53" fill="none" stroke="${c}" stroke-width="2.8" stroke-linecap="round"/>`;
+    case 'nyd': return `<path d="M22 48 H58" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/><path d="M29 48 A11 11 0 0 1 51 48" fill="${c}"/><line x1="40" y1="24" x2="40" y2="31" stroke="${t}" stroke-width="2.2" stroke-linecap="round"/><text x="40" y="60" text-anchor="middle" fill="${t}" font-size="9" font-weight="900">01·01</text>`;
+    case 'sw': return `<circle cx="30" cy="39" r="9" fill="#FF7A1A"/><circle cx="50" cy="39" r="9" fill="#63B3FF"/><text x="40" y="59" text-anchor="middle" fill="${t}" font-size="8" font-weight="900">SUN·ICE</text>`;
+    case 'hol': return `<polygon points="40,21 44,33 57,33 47,41 51,53 40,45 29,53 33,41 23,33 36,33" fill="${c}"/><text x="40" y="62" text-anchor="middle" fill="${t}" font-size="8" font-weight="900">HOLIDAY</text>`;
+    case 'wknd': return `${txt('SAT', 13, 37)}${txt('SUN', 13, 52)}`;
+    default: return txt('★', 22, 47);
+  }
+}
+
+let currentRunner = null;
+let currentFilter = 'all';
+
+function init() {
+  renderHeroStats();
+  renderRunnerGrid();
+  renderStreakWall();
+  renderMonthly2027();
+  renderMain();
+}
+
+function renderHeroStats() {
+  const totalDist = records.reduce((a, b) => a + b.distance, 0);
+  const totalUnlocked = allRunners.reduce((a, r) => a + r.unlockedCount, 0);
+  const maxPossible = allRunners.length * BADGES.length;
+  document.getElementById('heroBadgeTotalTag').textContent = `${BADGES.length} 常驻 + 12 月限`;
+  document.getElementById('heroStats').innerHTML = `
+    <div class="hero-stat-box">
+      <div class="hero-stat-label">历年总里程</div>
+      <div class="hero-stat-val">${totalDist.toFixed(0)}</div>
+      <div class="hero-stat-sub">公里 · ${records.length} 次打卡</div>
+    </div>
+    <div class="hero-stat-box">
+      <div class="hero-stat-label">全团累计点亮</div>
+      <div class="hero-stat-val">${totalUnlocked}</div>
+      <div class="hero-stat-sub">/ ${maxPossible} 枚常驻 (${Math.round(totalUnlocked / maxPossible * 100)}%)</div>
+    </div>
+  `;
+}
+
+function renderRunnerGrid() {
+  const grid = document.getElementById('runnerGrid');
+  grid.innerHTML = allRunners.map(r => {
+    const col = personColors[r.name] || '#888';
+    const pct = Math.round(r.unlockedCount / BADGES.length * 100);
+    return `
+      <button class="runner-chip ${currentRunner === r.name ? 'active' : ''}" onclick="selectRunner('${r.name}')">
+        <div class="runner-chip-top">
+          <span class="runner-name-wrap">
+            <i class="color-dot" style="background:${col}"></i>
+            <span>${r.name}</span>
+          </span>
+          <span class="runner-right-meta">
+            <span class="streak-pill">🔥${r.maxWkStreak}w</span>
+            <span class="runner-badge-cnt">${r.unlockedCount}/${BADGES.length}</span>
+          </span>
+        </div>
+        <div class="mini-bar"><i style="width:${pct}%"></i></div>
+      </button>
+    `;
+  }).join('');
+  document.getElementById('allModeBtn').classList.toggle('active', currentRunner === null);
+}
+
+function renderStreakWall() {
+  const sorted = [...allRunners].sort((a, b) => b.maxWkStreak - a.maxWkStreak || b.maxStreak - a.maxStreak);
+  const topW = sorted[0]?.maxWkStreak || 1;
+  document.getElementById('streakSummaryTag').textContent = `全团纪录 🔥 ${topW} 周不断档`;
+  document.getElementById('streakBars').innerHTML = sorted.slice(0, 10).map(r => {
+    const pct = Math.max(8, Math.round(r.maxWkStreak / topW * 100));
+    return `
+      <div class="streak-card ${currentRunner === r.name ? 'active' : ''}" onclick="selectRunner('${r.name}')">
+        <div class="streak-card-top">
+          <span style="display:flex;align-items:center;gap:6px;">
+            <i class="color-dot" style="background:${personColors[r.name] || '#888'}"></i>${r.name}
+          </span>
+          <span style="font-size:10px;opacity:0.65;">连跑 ${r.maxStreak}d</span>
+        </div>
+        <div class="streak-num">🔥 ${r.maxWkStreak} <span>周连胜</span></div>
+        <div class="streak-track"><i style="width:${pct}%"></i></div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderMonthly2027() {
+  const s = currentRunner ? runnerByName[currentRunner] : null;
+  const grid = document.getElementById('monthlyGrid');
+  if (s) {
+    const got = MONTHLY_2027.filter(m => s.monthly2027[m.mm].unlocked).length;
+    document.getElementById('monthlyProgressTag').textContent = `${s.name} 已点亮 ${got} / 12 枚`;
+  } else {
+    document.getElementById('monthlyProgressTag').textContent = `2027·${String(max2027Month).padStart(2,'0')} 进行中`;
+  }
+
+  grid.innerHTML = MONTHLY_2027.map(m => {
+    const isFuture = m.mm > max2027Month;
+    const isCurrent = m.mm === max2027Month;
+    const p = { bg1: '#181B24', bg2: '#0F1117', stroke: m.color, accent: m.color, text: '#FFFFFF' };
+    let cls = isFuture ? 'm-future' : (isCurrent ? 'm-active' : '');
+    let statusText = isFuture ? '即将开启' : '进行中';
+
+    if (s && !isFuture) {
+      const st = s.monthly2027[m.mm];
+      if (st.unlocked) {
+        cls = 'm-unlocked';
+        statusText = `✓ 已点亮`;
+      } else {
+        statusText = `${st.cnt}/4次 · ${st.dist}km`;
+      }
+    } else if (!s && !isFuture) {
+      const unlockedCnt = allRunners.filter(r => r.monthly2027[m.mm].unlocked).length;
+      const activeCnt = allRunners.filter(r => r.monthly2027[m.mm].cnt > 0).length;
+      statusText = unlockedCnt > 0 ? `${unlockedCnt} 人点亮` : `${activeCnt} 人冲刺中`;
+    }
+
+    return `
+      <div class="month-stamp ${cls}" onclick="openMonthModal(${m.mm})">
+        <span class="m-badge-num">${m.code}</span>
+        <div class="m-icon">${renderCustomSvg('ring', m.icon, p, 'mo27_' + m.mm)}</div>
+        <div class="m-name">${m.name}</div>
+        <div class="m-status">${statusText}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function selectRunner(name) {
+  currentRunner = name;
+  currentFilter = 'all';
+  document.querySelectorAll('.f-pill').forEach(b => b.classList.toggle('active', b.dataset.filter === 'all'));
+  renderRunnerGrid();
+  renderStreakWall();
+  renderPassport();
+  renderMonthly2027();
+  renderMain();
+  if (name) {
+    document.getElementById('passportCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+}
+
+function setFilter(f) {
+  currentFilter = f;
+  document.querySelectorAll('.f-pill').forEach(b => b.classList.toggle('active', b.dataset.filter === f));
+  renderMain();
+}
+
+function renderPassport() {
+  const card = document.getElementById('passportCard');
+  if (!currentRunner) {
+    card.classList.remove('visible');
+    return;
+  }
+  card.classList.add('visible');
+  const s = runnerByName[currentRunner];
+  const pct = Math.round(s.unlockedCount / BADGES.length * 100);
+  document.getElementById('passportName').textContent = s.name;
+  document.getElementById('passportTitle').textContent = s.title;
+  document.getElementById('passportYears').textContent = `活跃年份：${s.years.join(' · ')} ｜ 活跃 ${s.activeMonths} 个月 ｜ 最佳拍档：${s.bestPartnerName || '-'} (${s.bestPartnerCnt}次同日)`;
+  document.getElementById('passportCode').textContent = `NO.${String(allRunners.indexOf(s) + 1).padStart(2, '0')} / 14`;
+  document.getElementById('passportScore').innerHTML = `${s.unlockedCount}<span> / ${BADGES.length}</span>`;
+  document.getElementById('passportPct').textContent = `常驻收集 ${pct}% · 待解锁 ${BADGES.length - s.unlockedCount} 枚`;
+
+  document.getElementById('passportKpis').innerHTML = `
+    <div class="p-kpi"><div class="p-kpi-l">历年总里程</div><div class="p-kpi-v">${s.totalDist.toFixed(1)} km</div></div>
+    <div class="p-kpi"><div class="p-kpi-l">累计打卡</div><div class="p-kpi-v">${s.cnt} 次</div></div>
+    <div class="p-kpi"><div class="p-kpi-l">最长周连胜</div><div class="p-kpi-v">🔥 ${s.maxWkStreak} 周</div></div>
+    <div class="p-kpi"><div class="p-kpi-l">最长单次 / 连跑</div><div class="p-kpi-v">${s.maxDist.toFixed(1)}km · ${s.maxStreak}d</div></div>
+  `;
+
+  const unlockedBadges = BADGES.filter(b => s.badges[b.id].unlocked);
+  document.getElementById('stripCount').textContent = `${unlockedBadges.length} 枚`;
+  document.getElementById('miniStampRow').innerHTML = unlockedBadges.map(b => `
+    <span class="mini-stamp" onclick="openModal('${b.id}')">
+      ${renderBadgeSvg(b, true)}
+      <span>${b.name}</span>
+    </span>
+  `).join('');
+}
+
+function renderMain() {
+  const container = document.getElementById('categoriesContainer');
+  const s = currentRunner ? runnerByName[currentRunner] : null;
+
+  container.innerHTML = CATEGORIES.map(cat => {
+    let list = BADGES.filter(b => b.cat === cat.id);
+    const totalInCat = list.length;
+    const catUnlocked = s
+      ? list.filter(b => s.badges[b.id].unlocked).length
+      : list.filter(b => badgeHolders[b.id].length > 0).length;
+
+    if (s && currentFilter === 'unlocked') list = list.filter(b => s.badges[b.id].unlocked);
+    if (s && currentFilter === 'locked') list = list.filter(b => !s.badges[b.id].unlocked);
+    if (list.length === 0) return '';
+
+    const cardsHtml = list.map(b => {
+      if (s) {
+        const res = s.badges[b.id];
+        const pct = Math.min(100, Math.round((res.cur / res.target) * 100));
+        return `
+          <div class="badge-card ${res.unlocked ? 'unlocked' : 'locked'} r-${b.rarity}" onclick="openModal('${b.id}')">
+            <span class="rarity-tag">${b.rarity.toUpperCase()}</span>
+            <div class="stamp-wrap">${renderBadgeSvg(b, res.unlocked)}</div>
+            <div class="badge-name">${b.name}</div>
+            <div class="badge-cond">${b.cond}</div>
+            <div class="badge-foot">
+              ${res.unlocked
+                ? `<div class="earned-date">✓ ${res.date} 点亮</div><div class="earned-detail">${res.detail}</div>`
+                : `<div class="prog-row"><span>待解锁</span><span>${res.cur} / ${res.target} ${res.unit}</span></div>
+                   <div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>`
+              }
+            </div>
+          </div>
+        `;
+      } else {
+        const holders = badgeHolders[b.id];
+        const dots = holders.map(h => `<i class="h-dot" title="${h.name} (${h.date})" style="background:${personColors[h.name] || '#888'}"></i>`).join('');
+        return `
+          <div class="badge-card ${holders.length ? 'unlocked' : 'locked'} r-${b.rarity}" onclick="openModal('${b.id}')">
+            <span class="rarity-tag">${b.rarity.toUpperCase()}</span>
+            <div class="stamp-wrap">${renderBadgeSvg(b, holders.length > 0)}</div>
+            <div class="badge-name">${b.name}</div>
+            <div class="badge-cond">${b.cond}</div>
+            <div class="badge-foot">
+              <div class="holders-row">
+                <span class="holders-cnt ${holders.length === 0 ? 'zero' : ''}">${holders.length === 0 ? '待首位解锁' : `${holders.length} / ${allRunners.length} 人`}</span>
+                <div class="holders-dots">${dots}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }).join('');
+
+    return `
+      <section class="cat-section">
+        <div class="cat-head">
+          <div>
+            <div class="cat-meta">
+              <span class="cat-code">${cat.code}</span>
+              <span class="cat-en">${cat.en}</span>
+            </div>
+            <div class="cat-title">${cat.title}</div>
+            <div class="cat-sub">${cat.sub}</div>
+          </div>
+          <div class="cat-progress">${s ? `已点亮 ${catUnlocked} / ${totalInCat}` : `全团已解锁 ${catUnlocked} / ${totalInCat}`}</div>
+        </div>
+        <div class="badge-grid">${cardsHtml}</div>
+      </section>
+    `;
+  }).join('');
+}
+
+function openModal(badgeId) {
+  const b = BADGES.find(x => x.id === badgeId);
+  const cat = CATEGORIES.find(c => c.id === b.cat);
+  const holders = badgeHolders[badgeId];
+  document.getElementById('modalSvg').innerHTML = renderBadgeSvg(b, true);
+  document.getElementById('modalCat').textContent = `${cat.title} · ${b.rarity.toUpperCase()}`;
+  document.getElementById('modalTitle').textContent = b.name;
+  document.getElementById('modalCond').textContent = `解锁条件：${b.cond}`;
+  document.getElementById('modalStory').textContent = b.story;
+  document.getElementById('modalHolderTitle').textContent = `全团点亮名单（${holders.length} / ${allRunners.length} 人，按首次解锁时间排序）`;
+  document.getElementById('modalHolderList').innerHTML = holders.length
+    ? holders.map(h => `
+      <div class="holder-item">
+        <div class="holder-left">
+          <i class="color-dot" style="background:${personColors[h.name] || '#888'}"></i>
+          <span>${h.name}</span>
+        </div>
+        <div class="holder-right">
+          <div class="holder-date">${h.date}</div>
+          <div>${h.detail}</div>
+        </div>
+      </div>
+    `).join('')
+    : '<div class="holder-item" style="color:var(--muted)">全团暂无人解锁，等待 2027 首位破壁者！</div>';
+  document.getElementById('badgeModal').classList.add('open');
+}
+
+function openMonthModal(mm) {
+  const m = MONTHLY_2027.find(x => x.mm === mm);
+  const p = { bg1: '#181B24', bg2: '#0F1117', stroke: m.color, accent: m.color, text: '#FFFFFF' };
+  document.getElementById('modalSvg').innerHTML = renderCustomSvg('ring', m.icon, p, 'mo_m_' + mm);
+  document.getElementById('modalCat').textContent = `2027 月度限定章 · ${m.code}`;
+  document.getElementById('modalTitle').textContent = m.name;
+  document.getElementById('modalCond').textContent = '解锁条件：当月打卡 ≥ 4 次 或 当月累计跑量 ≥ 15 km';
+  document.getElementById('modalStory').textContent = '借鉴多邻国月度限定挑战机制：每月重置起跑线，不看历史总量、不拼全马，只奖励当月保持奔跑节奏的你。过期绝版！';
+
+  const list = allRunners
+    .map(r => ({ name: r.name, ...r.monthly2027[mm] }))
+    .filter(x => x.cnt > 0)
+    .sort((a, b) => Number(b.unlocked) - Number(a.unlocked) || b.dist - a.dist);
+
+  document.getElementById('modalHolderTitle').textContent = mm > max2027Month
+    ? '该月份尚未开启，敬请期待'
+    : `当月进度（${list.filter(x=>x.unlocked).length} 人已点亮 / ${list.length} 人已出发）`;
+  document.getElementById('modalHolderList').innerHTML = list.length
+    ? list.map(h => `
+      <div class="holder-item">
+        <div class="holder-left">
+          <i class="color-dot" style="background:${personColors[h.name] || '#888'}"></i>
+          <span>${h.name}</span>
+        </div>
+        <div class="holder-right">
+          <div class="holder-date">${h.unlocked ? '✓ 已点亮' : '冲刺中'}</div>
+          <div>${h.cnt} 次 · ${h.dist} km</div>
+        </div>
+      </div>
+    `).join('')
+    : '<div class="holder-item" style="color:var(--muted)">暂未有人打卡，成为本月第一位出发者吧！</div>';
+  document.getElementById('badgeModal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('badgeModal').classList.remove('open');
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+async function exportNode(el, filename) {
+  if (typeof html2canvas === 'undefined') {
+    alert('截图组件加载中，请稍后再试');
+    return;
+  }
+  const canvas = await html2canvas(el, { backgroundColor: '#08080A', scale: 2, useCORS: true });
+  const a = document.createElement('a');
+  a.download = filename;
+  a.href = canvas.toDataURL('image/png');
+  a.click();
+}
+
+function exportPoster() {
+  const name = currentRunner ? `ITCCC跑团集章册_${currentRunner}.png` : 'ITCCC跑团历年成就徽章图鉴.png';
+  exportNode(document.getElementById('mainContainer'), name);
+}
+
+function exportPassportOnly() {
+  if (!currentRunner) return;
+  exportNode(document.getElementById('passportCard'), `ITCCC跑团护照_${currentRunner}.png`);
+}
+
+init();
+</script>
+</body>
+</html>
