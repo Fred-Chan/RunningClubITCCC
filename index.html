@@ -764,6 +764,7 @@
   .sw-none  { background: rgba(255,255,255,0.12); border-radius: 50%; transform: scale(0.55); }
   .sw-under { background: transparent; border: 1.5px solid rgba(255,255,255,0.75); }
   .sw-goal  { background: var(--lime); }
+  .sw-plus5 { background: #2552FF; }
   .sw-super { background: var(--red); }
 
   .matrix-wrap {
@@ -810,6 +811,7 @@
   .m-dot.none  { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.16); }
   .m-dot.under { border: 1.5px solid rgba(255,255,255,0.75); color: rgba(255,255,255,0.85); }
   .m-dot.goal  { background: var(--lime); color: var(--ink); }
+  .m-dot.plus5 { background: #2552FF; color: var(--white); }
   .m-dot.super { background: var(--red); color: var(--white); }
 
   .matrix-stat {
@@ -1249,7 +1251,7 @@
         <div>
           <div class="eyebrow">WEEKLY GOAL · 3KM+</div>
           <div class="poster-title">每周达标点阵墙</div>
-          <div class="poster-sub">单周累计满 3km 即点亮荧光绿，满 10km 点亮信号红</div>
+          <div class="poster-sub">单周累计满 3km 荧光绿、满 5km 克莱因蓝、满 10km 信号红</div>
         </div>
       </div>
 
@@ -1257,6 +1259,7 @@
         <span><i class="cell-swatch sw-none"></i> 未打卡</span>
         <span><i class="cell-swatch sw-under"></i> 已跑 &lt;3km</span>
         <span><i class="cell-swatch sw-goal"></i> 达标 3km+</span>
+        <span><i class="cell-swatch sw-plus5"></i> 进阶 5km+</span>
         <span><i class="cell-swatch sw-super"></i> 突破 10km+</span>
       </div>
 
@@ -2019,6 +2022,7 @@ function renderGoalMatrix() {
             const val = r.series[i];
             let cls = 'none', label = '';
             if (val >= 10) { cls = 'super'; label = '★'; }
+            else if (val >= 5) { cls = 'plus5'; label = '◆'; }
             else if (val >= 3) { cls = 'goal'; label = '✓'; }
             else if (val > 0) { cls = 'under'; label = '·'; }
             const tip = `${r.name} · ${w.code} (${w.range})：${val > 0 ? val.toFixed(2) + ' km' : '未打卡'}`;
