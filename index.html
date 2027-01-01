@@ -1724,7 +1724,6 @@ function setRankTab(tab) {
         btn.classList.toggle('active', btn.dataset.rankTab === tab);
     });
     renderLeaderboard();
-    renderWeeklyBadges();
 }
 
 function buildDotTriangleSVG() {
@@ -2533,6 +2532,7 @@ function renderAll() {
     model = buildModel();
     renderHero();
     renderLeaderboard();
+    renderWeeklyBadges();
     renderWeeklySection();
     renderSparklines();
     renderFocusCompare();
