@@ -1054,7 +1054,6 @@
         .poster-hook {
             font-size: 1.24em;
             line-height: 1.8;
-            text-align: justify;
             border-left: 4px solid var(--brand-terracotta);
             padding-left: var(--space-md);
             margin: var(--space-lg) 0;
@@ -1062,6 +1061,7 @@
         .poster-hook .highlight, .poster-messages .highlight {
             color: var(--brand-terracotta);
             font-weight: 600;
+            background: transparent;
         }
         .poster-stats {
             display: grid;
@@ -1110,11 +1110,11 @@
             font-size: 0.72em;
             color: var(--text-tertiary);
             margin-top: 6px;
+            white-space: nowrap;
         }
         .poster-messages {
             font-size: 1.06em;
             line-height: 1.9;
-            text-align: justify;
         }
         .poster-messages div { margin-bottom: var(--space-md); }
         .poster-messages div:last-child { margin-bottom: 0; }
@@ -1133,6 +1133,11 @@
             .poster-hero { font-size: 3.6em; }
             .poster-hook { font-size: 1.12em; }
             .poster-stat-value { font-size: 1.3em; }
+            .poster-stat-label { font-size: 0.7em; letter-spacing: 0.05em; white-space: nowrap; }
+            .poster-footer { letter-spacing: 0.15em; font-size: 0.78em; }
+            .poster-top { letter-spacing: 0.2em; }
+            .poster-bars { gap: 3px; }
+            .poster-bar-label { font-size: 0.66em; }
         }
 
         .encouragement-section {
