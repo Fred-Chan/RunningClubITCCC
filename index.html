@@ -169,7 +169,7 @@
 
         .charts-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(600px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(min(600px, 100%), 1fr));
             gap: var(--space-xl);
             margin-bottom: var(--space-xl);
         }
@@ -180,6 +180,12 @@
             padding: var(--space-lg);
             border: 1px solid var(--border-cream);
             box-shadow: 0px 0px 0px 1px var(--border-cream);
+            min-width: 0;
+            overflow: hidden;
+        }
+
+        .chart-wrapper canvas {
+            max-width: 100%;
         }
 
         .chart-container h2 {
