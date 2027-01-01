@@ -1,2920 +1,2198 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>跑步数据统计图表</title>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-    <style>
-        /* ============== Claude Style Design System ============== */
-        :root {
-            /* Color Palette - Anthropic-inspired */
-            --bg-primary: #f5f4ed;
-            --bg-card: #faf9f5;
-            --text-primary: #141413;
-            --text-secondary: #5e5d59;
-            --text-tertiary: #87867f;
-            --brand-terracotta: #c96442;
-            --brand-coral: #d97757;
-            --border-cream: #f0eee6;
-            --dark-surface: #30302e;
-            --btn-warm-sand: #e8e6dc;
-            
-            /* Typography */
-            --font-serif: Georgia, 'Times New Roman', 'Songti SC', serif;
-            --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif;
-            
-            /* Spacing */
-            --space-xs: 8px;
-            --space-sm: 12px;
-            --space-md: 16px;
-            --space-lg: 24px;
-            --space-xl: 32px;
-            
-            /* Border Radius */
-            --radius-sm: 8px;
-            --radius-md: 12px;
-            --radius-lg: 16px;
-            --radius-xl: 24px;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: var(--font-sans);
-            font-weight: 400;
-            line-height: 1.60;
-            background: var(--bg-primary);
-            min-height: 100vh;
-            padding: var(--space-xl);
-            color: var(--text-primary);
-        }
-
-        .container {
-            max-width: 1400px;
-            margin: 0 auto;
-        }
-
-        h1, h2, h3 {
-            font-family: var(--font-serif);
-            font-weight: 500;
-            line-height: 1.20;
-            color: var(--text-primary);
-        }
-
-        h1 {
-            text-align: center;
-            margin-bottom: var(--space-xl);
-            font-size: 2.2em;
-        }
-
-        h2 {
-            font-size: 1.4em;
-            margin-bottom: var(--space-lg);
-            padding-bottom: var(--space-sm);
-            border-bottom: 1px solid var(--border-cream);
-        }
-
-        h3 {
-            font-size: 1.1em;
-            margin-bottom: var(--space-md);
-        }
-
-        .stats-summary {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: var(--space-md);
-            margin-bottom: var(--space-xl);
-        }
-
-        .year-nav {
-            text-align: center;
-            margin-bottom: var(--space-lg);
-        }
-
-        .nav-btn {
-            display: inline-block;
-            background: var(--bg-card);
-            color: var(--brand-terracotta);
-            padding: var(--space-sm) var(--space-lg);
-            border-radius: var(--radius-sm);
-            text-decoration: none;
-            font-weight: 500;
-            border: 1px solid var(--border-cream);
-            box-shadow: 0px 0px 0px 1px var(--border-cream);
-            transition: all 0.2s ease;
-        }
-
-        .nav-btn:hover {
-            background: var(--btn-warm-sand);
-            border-color: var(--text-tertiary);
-            box-shadow: 0px 0px 0px 1px var(--text-tertiary);
-        }
-
-        .stat-card {
-            background: var(--bg-card);
-            border-radius: var(--radius-lg);
-            padding: var(--space-lg);
-            text-align: center;
-            border: 1px solid var(--border-cream);
-            box-shadow: 0px 0px 0px 1px var(--border-cream);
-        }
-
-        .stat-card h3 {
-            color: var(--brand-terracotta);
-            font-size: 0.95em;
-            margin-bottom: var(--space-sm);
-            font-weight: 500;
-        }
-
-        .stat-card .value {
-            font-family: var(--font-serif);
-            font-size: 2.2em;
-            font-weight: 500;
-            color: var(--text-primary);
-            line-height: 1.1;
-        }
-
-        .stat-card .unit {
-            color: var(--text-secondary);
-            font-size: 0.9em;
-            margin-top: var(--space-xs);
-        }
-
-        .chart-full-width {
-            background: var(--bg-card);
-            border-radius: var(--radius-lg);
-            padding: var(--space-lg);
-            border: 1px solid var(--border-cream);
-            box-shadow: 0px 0px 0px 1px var(--border-cream);
-            margin-bottom: var(--space-xl);
-            width: 100%;
-        }
-
-        .chart-full-width h2 {
-            color: var(--text-primary);
-            margin-bottom: var(--space-md);
-            font-size: 1.3em;
-        }
-
-        .chart-full-width .chart-wrapper {
-            position: relative;
-            height: 400px;
-        }
-
-        .charts-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(min(600px, 100%), 1fr));
-            gap: var(--space-xl);
-            margin-bottom: var(--space-xl);
-        }
-
-        .chart-container {
-            background: var(--bg-card);
-            border-radius: var(--radius-lg);
-            padding: var(--space-lg);
-            border: 1px solid var(--border-cream);
-            box-shadow: 0px 0px 0px 1px var(--border-cream);
-            min-width: 0;
-            overflow: hidden;
-        }
-
-        .chart-wrapper canvas {
-            max-width: 100%;
-        }
-
-        .chart-container h2 {
-            color: var(--text-primary);
-            margin-bottom: var(--space-md);
-            font-size: 1.3em;
-        }
-
-        .chart-wrapper {
-            position: relative;
-            height: 350px;
-        }
-
-        .data-table {
-            background: var(--bg-card);
-            border-radius: var(--radius-lg);
-            padding: var(--space-lg);
-            border: 1px solid var(--border-cream);
-            box-shadow: 0px 0px 0px 1px var(--border-cream);
-            overflow-x: auto;
-        }
-
-        .data-table h2 {
-            color: var(--text-primary);
-            margin-bottom: var(--space-md);
-            font-size: 1.3em;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        th, td {
-            padding: var(--space-sm) var(--space-md);
-            text-align: left;
-            border-bottom: 1px solid var(--border-cream);
-        }
-
-        th {
-            background: var(--btn-warm-sand);
-            color: var(--text-primary);
-            font-weight: 500;
-        }
-
-        tr:hover {
-            background: var(--bg-primary);
-        }
-
-        .highlight {
-            background: #fff8e6;
-        }
-
-        .filter-container {
-            display: flex;
-            flex-wrap: wrap;
-            gap: var(--space-xs);
-            margin-bottom: var(--space-md);
-            align-items: center;
-        }
-
-        .filter-container label {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 6px 12px;
-            background: var(--btn-warm-sand);
-            border-radius: var(--radius-sm);
-            cursor: pointer;
-            transition: all 0.2s;
-            font-size: 0.9em;
-            border: 1px solid transparent;
-        }
-
-        .filter-container label:hover {
-            background: var(--border-cream);
-            border-color: var(--text-tertiary);
-        }
-
-        .filter-container input[type="checkbox"] {
-            width: 16px;
-            height: 16px;
-            cursor: pointer;
-        }
-
-        .filter-container .color-dot {
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            display: inline-block;
-        }
-
-        .filter-actions {
-            display: flex;
-            gap: var(--space-xs);
-            margin-left: auto;
-        }
-
-        .filter-actions button {
-            padding: 6px 14px;
-            border: 1px solid var(--border-cream);
-            border-radius: var(--radius-sm);
-            cursor: pointer;
-            font-size: 0.85em;
-            font-weight: 500;
-            transition: all 0.2s;
-        }
-
-        .filter-actions .btn-all {
-            background: var(--brand-terracotta);
-            color: white;
-            border-color: var(--brand-terracotta);
-        }
-
-        .filter-actions .btn-all:hover {
-            background: var(--brand-coral);
-            border-color: var(--brand-coral);
-        }
-
-        .filter-actions .btn-none {
-            background: var(--bg-card);
-            color: var(--text-secondary);
-        }
-
-        .filter-actions .btn-none:hover {
-            background: var(--btn-warm-sand);
-        }
-
-        .month-filter {
-            display: flex;
-            gap: var(--space-xs);
-            margin-bottom: var(--space-md);
-            flex-wrap: wrap;
-        }
-
-        .month-filter button {
-            padding: 6px 16px;
-            border: 1px solid var(--brand-terracotta);
-            border-radius: var(--radius-sm);
-            background: var(--bg-card);
-            color: var(--brand-terracotta);
-            cursor: pointer;
-            font-size: 0.9em;
-            font-weight: 500;
-            transition: all 0.2s;
-        }
-
-        .month-filter button:hover {
-            background: var(--btn-warm-sand);
-        }
-
-        .month-filter button.active {
-            background: var(--brand-terracotta);
-            color: white;
-        }
-
-        .medal-section {
-            background: var(--bg-card);
-            border-radius: var(--radius-lg);
-            padding: var(--space-lg);
-            border: 1px solid var(--border-cream);
-            box-shadow: 0px 0px 0px 1px var(--border-cream);
-            margin-bottom: var(--space-xl);
-        }
-
-        .medal-section h2 {
-            color: var(--text-primary);
-            margin-bottom: var(--space-md);
-            font-size: 1.3em;
-        }
-
-        .medal-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: var(--space-md);
-        }
-
-        .month-medal-card {
-            background: var(--bg-primary);
-            border-radius: var(--radius-md);
-            padding: var(--space-md);
-            border: 1px solid var(--border-cream);
-        }
-
-        .month-medal-card h3 {
-            color: var(--brand-terracotta);
-            font-size: 1em;
-            margin-bottom: var(--space-sm);
-            display: flex;
-            align-items: center;
-            gap: var(--space-xs);
-        }
-
-        .medal-row {
-            display: flex;
-            align-items: center;
-            padding: var(--space-xs) 0;
-            border-bottom: 1px dashed var(--border-cream);
-        }
-
-        .medal-row:last-child {
-            border-bottom: none;
-        }
-
-        .medal-icon {
-            font-size: 1.4em;
-            margin-right: 10px;
-            width: 28px;
-        }
-
-        .medal-icon.rank-number {
-            color: var(--text-secondary);
-            font-size: 0.95em;
-            font-weight: 600;
-        }
-
-        .medal-name {
-            flex: 1;
-            font-weight: 500;
-            color: var(--text-primary);
-        }
-
-        .medal-distance {
-            color: var(--text-secondary);
-            font-size: 0.9em;
-        }
-
-        .medal-summary {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            gap: var(--space-md);
-            margin-top: var(--space-lg);
-        }
-
-        .medal-summary-card {
-            background: var(--bg-card);
-            border-radius: var(--radius-md);
-            padding: var(--space-md);
-            text-align: center;
-            border: 1px solid var(--border-cream);
-            transition: all 0.2s;
-        }
-
-        .medal-summary-card:hover {
-            background: var(--btn-warm-sand);
-            border-color: var(--text-tertiary);
-            box-shadow: 0px 0px 0px 1px var(--text-tertiary);
-        }
-
-        .medal-summary-card .name {
-            font-weight: 500;
-            color: var(--text-primary);
-            margin-bottom: var(--space-xs);
-        }
-
-        .medal-summary-card .medals {
-            font-size: 1.2em;
-            letter-spacing: 2px;
-        }
-
-        .medal-summary-card .total {
-            color: var(--text-secondary);
-            font-size: 0.8em;
-            margin-top: var(--space-xs);
-        }
-
-        .weekly-goal-section {
-            background: var(--bg-card);
-            border-radius: var(--radius-lg);
-            padding: var(--space-lg);
-            border: 1px solid var(--border-cream);
-            box-shadow: 0px 0px 0px 1px var(--border-cream);
-            margin-bottom: var(--space-xl);
-        }
-
-        .weekly-goal-section h2 {
-            color: var(--text-primary);
-            margin-bottom: var(--space-md);
-            font-size: 1.3em;
-        }
-
-        .goal-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: var(--space-md);
-        }
-
-        .goal-card {
-            background: linear-gradient(135deg, #faf9f5 0%, #f5f4ed 100%);
-            border-radius: var(--radius-md);
-            padding: var(--space-md);
-            text-align: center;
-            border: 1px solid var(--border-cream);
-        }
-
-        .goal-card .name {
-            font-weight: 500;
-            color: var(--brand-terracotta);
-            margin-bottom: var(--space-xs);
-        }
-
-        .goal-card .count {
-            font-family: var(--font-serif);
-            font-size: 2em;
-            font-weight: 500;
-            color: var(--text-primary);
-        }
-
-        .goal-card .label {
-            color: var(--text-secondary);
-            font-size: 0.85em;
-        }
-
-        @media (max-width: 768px) {
-            body {
-                padding: var(--space-md);
-            }
-            .charts-grid {
-                grid-template-columns: 1fr;
-            }
-            h1 {
-                font-size: 1.8em;
-            }
-            .year-summary-section {
-                padding: var(--space-md);
-                border-radius: var(--radius-lg);
-            }
-            .year-summary-section h1 {
-                font-size: 1.8em;
-                margin-bottom: var(--space-sm);
-            }
-            .year-summary-section .subtitle {
-                font-size: 0.95em;
-                margin-bottom: var(--space-lg);
-            }
-            .person-selector-container {
-                margin-bottom: var(--space-lg);
-            }
-            .person-selector-container select {
-                font-size: 1em;
-                padding: var(--space-sm) var(--space-md);
-                min-width: 200px;
-                max-width: 100%;
-            }
-            .summary-cards-grid {
-                grid-template-columns: repeat(2, 1fr);
-                gap: var(--space-sm);
-            }
-            .year-summary-card {
-                padding: var(--space-md) var(--space-sm);
-            }
-            .year-summary-card .icon {
-                font-size: 2em;
-            }
-            .year-summary-card .label {
-                font-size: 0.8em;
-            }
-            .year-summary-card .value {
-                font-size: 1.6em;
-            }
-            .year-summary-card .unit {
-                font-size: 0.75em;
-            }
-            .milestone-section, .encouragement-section, .highlight-moments, .monthly-chart-container {
-                padding: var(--space-md);
-                margin-bottom: var(--space-md);
-            }
-            .milestone-section h3, .encouragement-section h3, .highlight-moments h3, .monthly-chart-container h3 {
-                font-size: 1.3em;
-                margin-bottom: var(--space-md);
-            }
-            .landmark-comparison, .earth-progress-container {
-                padding: var(--space-md);
-            }
-            .landmark-comparison .distance-highlight {
-                font-size: 1.5em;
-            }
-            .landmark-comparison .comparison-text {
-                font-size: 1em;
-            }
-            .encouragement-text {
-                font-size: 0.95em;
-                line-height: 1.6;
-            }
-            .highlight-grid {
-                grid-template-columns: repeat(2, 1fr);
-                gap: var(--space-sm);
-            }
-            .highlight-item {
-                padding: var(--space-md) var(--space-sm);
-            }
-            .highlight-item .icon {
-                font-size: 1.5em;
-            }
-            .highlight-item .title {
-                font-size: 0.8em;
-            }
-            .highlight-item .value {
-                font-size: 1.4em;
-            }
-        }
-
-        .collapsible-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            cursor: pointer;
-        }
-
-        .collapsible-header h2 {
-            margin-bottom: 0;
-            border-bottom: none;
-            padding-bottom: 0;
-        }
-
-        .collapsible-header .toggle-icon {
-            font-size: 1.5em;
-            transition: transform 0.3s;
-        }
-
-        .collapsible-header.collapsed .toggle-icon {
-            transform: rotate(-90deg);
-        }
-
-        .collapsible-content {
-            overflow: hidden;
-            transition: max-height 0.3s ease-out;
-        }
-
-        .collapsible-content.collapsed {
-            max-height: 0 !important;
-        }
-
-        .export-btn {
-            position: fixed;
-            bottom: 30px;
-            right: 30px;
-            background: var(--brand-terracotta);
-            color: white;
-            border: none;
-            padding: 14px 24px;
-            border-radius: var(--radius-xl);
-            font-size: 1em;
-            font-weight: 500;
-            cursor: pointer;
-            box-shadow: 0 4px 12px rgba(201, 100, 66, 0.3);
-            transition: all 0.2s ease;
-            z-index: 1000;
-        }
-
-        .export-btn:hover {
-            background: var(--brand-coral);
-            transform: translateY(-2px);
-            box-shadow: 0 6px 16px rgba(201, 100, 66, 0.4);
-        }
-
-        .export-btn:active {
-            transform: translateY(0);
-        }
-
-        .person-filter {
-            display: flex;
-            flex-wrap: wrap;
-            gap: var(--space-xs);
-            margin-bottom: var(--space-md);
-        }
-
-        .person-filter button {
-            padding: 6px 14px;
-            border: 1px solid var(--brand-terracotta);
-            border-radius: var(--radius-sm);
-            background: var(--bg-card);
-            color: var(--brand-terracotta);
-            cursor: pointer;
-            font-size: 0.85em;
-            font-weight: 500;
-            transition: all 0.2s;
-        }
-
-        .person-filter button:hover {
-            background: var(--btn-warm-sand);
-        }
-
-        .person-filter button.active {
-            background: var(--brand-terracotta);
-            color: white;
-        }
-
-        .form-group input, .form-group select, .form-group textarea {
-            width: 100%;
-            padding: 10px 12px;
-            border: 1px solid var(--border-cream);
-            border-radius: var(--radius-sm);
-            font-size: 1em;
-            font-family: var(--font-sans);
-            transition: border-color 0.2s;
-            background: var(--bg-card);
-            color: var(--text-primary);
-        }
-
-        .form-group textarea {
-            font-family: monospace;
-            resize: vertical;
-            min-height: 150px;
-        }
-
-        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
-            outline: none;
-            border-color: var(--brand-terracotta);
-        }
-
-        .form-actions {
-            display: flex;
-            gap: var(--space-sm);
-            margin-top: var(--space-lg);
-        }
-
-        .form-actions button {
-            flex: 1;
-            padding: 12px 20px;
-            border: none;
-            border-radius: var(--radius-sm);
-            font-size: 1em;
-            cursor: pointer;
-            transition: all 0.2s;
-            font-weight: 500;
-        }
-
-        .btn-primary {
-            background: var(--brand-terracotta);
-            color: white;
-        }
-
-        .btn-primary:hover {
-            background: var(--brand-coral);
-        }
-
-        .btn-primary:disabled {
-            background: var(--text-tertiary);
-            cursor: not-allowed;
-        }
-
-        .btn-secondary {
-            background: var(--btn-warm-sand);
-            color: var(--text-primary);
-        }
-
-        .btn-secondary:hover {
-            background: var(--border-cream);
-        }
-
-        .btn-danger {
-            background: #c44536;
-            color: white;
-        }
-
-        .btn-danger:hover {
-            background: #a13528;
-        }
-
-        .copy-success {
-            color: var(--brand-terracotta);
-            font-weight: 500;
-            margin-top: var(--space-sm);
-            display: none;
-        }
-
-        .import-preview-item {
-            padding: 4px 0;
-            border-bottom: 1px solid var(--border-cream);
-            font-size: 0.9em;
-        }
-
-        .import-preview-item:last-child {
-            border-bottom: none;
-        }
-
-        .import-preview-item.valid {
-            color: #5a8a5a;
-        }
-
-        .import-preview-item.invalid {
-            color: #c44536;
-        }
-
-        .import-stats span {
-            font-weight: 500;
-        }
-
-        .status-indicator {
-            display: inline-block;
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            margin-right: 8px;
-        }
-
-        /* 年终总结样式 - Claude Style */
-        .year-summary-section {
-            background: linear-gradient(135deg, #faf9f5 0%, #f5f4ed 100%);
-            border-radius: var(--radius-xl);
-            padding: var(--space-xl);
-            border: 1px solid var(--border-cream);
-            box-shadow: 0px 0px 0px 1px var(--border-cream);
-            margin-bottom: var(--space-xl);
-            color: var(--text-primary);
-        }
-
-        .year-summary-section h1 {
-            text-align: center;
-            font-size: 2.4em;
-            margin-bottom: var(--space-md);
-            color: var(--text-primary);
-        }
-
-        .year-summary-section .subtitle {
-            text-align: center;
-            font-size: 1.1em;
-            color: var(--text-secondary);
-            margin-bottom: var(--space-xl);
-            line-height: 1.6;
-        }
-
-        .person-selector-container {
-            text-align: center;
-            margin-bottom: var(--space-xl);
-        }
-
-        .person-selector-container select {
-            font-size: 1.1em;
-            padding: 14px 28px;
-            border-radius: var(--radius-xl);
-            border: 2px solid var(--brand-terracotta);
-            background: var(--bg-card);
-            color: var(--brand-terracotta);
-            font-weight: 500;
-            cursor: pointer;
-            min-width: 280px;
-            box-shadow: 0px 0px 0px 1px var(--brand-terracotta);
-            transition: all 0.2s ease;
-        }
-
-        .person-selector-container select:hover {
-            background: var(--btn-warm-sand);
-        }
-
-        .year-summary-content {
-            display: none;
-        }
-
-        .year-summary-content.active {
-            display: block;
-            animation: fadeIn 0.6s ease-in;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .summary-cards-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: var(--space-md);
-            margin-bottom: var(--space-xl);
-        }
-
-        .year-summary-card {
-            background: var(--bg-card);
-            border-radius: var(--radius-lg);
-            padding: var(--space-lg);
-            text-align: center;
-            border: 1px solid var(--border-cream);
-            box-shadow: 0px 0px 0px 1px var(--border-cream);
-            transition: all 0.2s;
-        }
-
-        .year-summary-card:hover {
-            background: var(--btn-warm-sand);
-        }
-
-        .year-summary-card .icon {
-            font-size: 2.5em;
-            margin-bottom: var(--space-sm);
-        }
-
-        .year-summary-card .label {
-            color: var(--text-secondary);
-            font-size: 0.9em;
-            margin-bottom: var(--space-xs);
-        }
-
-        .year-summary-card .value {
-            font-family: var(--font-serif);
-            color: var(--brand-terracotta);
-            font-size: 2.2em;
-            font-weight: 500;
-            margin-bottom: 4px;
-            line-height: 1.1;
-        }
-
-        .year-summary-card .unit {
-            color: var(--text-tertiary);
-            font-size: 0.85em;
-        }
-
-        .milestone-section {
-            background: var(--bg-card);
-            border-radius: var(--radius-lg);
-            padding: var(--space-lg);
-            margin-bottom: var(--space-lg);
-            border: 1px solid var(--border-cream);
-        }
-
-        .milestone-section h3 {
-            color: var(--brand-terracotta);
-            font-size: 1.5em;
-            margin-bottom: var(--space-md);
-            display: flex;
-            align-items: center;
-            gap: var(--space-sm);
-        }
-
-        .landmark-comparison {
-            background: linear-gradient(135deg, #faf9f5 0%, #f5f4ed 100%);
-            border-radius: var(--radius-md);
-            padding: var(--space-lg);
-            margin-bottom: var(--space-md);
-            border-left: 4px solid var(--brand-terracotta);
-        }
-
-        .landmark-comparison .distance-highlight {
-            font-family: var(--font-serif);
-            font-size: 2em;
-            font-weight: 500;
-            color: var(--brand-terracotta);
-            margin-bottom: var(--space-sm);
-        }
-
-        .landmark-comparison .comparison-text {
-            font-size: 1.1em;
-            color: var(--text-primary);
-            line-height: 1.6;
-            margin-bottom: var(--space-sm);
-        }
-
-        .earth-progress-container {
-            background: linear-gradient(135deg, #faf9f5 0%, #f5f4ed 100%);
-            border-radius: var(--radius-md);
-            padding: var(--space-lg);
-            border-left: 4px solid var(--brand-coral);
-        }
-
-        .earth-progress-container h4 {
-            color: var(--brand-coral);
-            font-size: 1.2em;
-            margin-bottom: var(--space-sm);
-        }
-
-        .progress-ring {
-            position: relative;
-            width: 200px;
-            height: 200px;
-            margin: var(--space-lg) auto;
-        }
-
-        .progress-ring svg {
-            transform: rotate(-90deg);
-        }
-
-        .progress-ring-circle {
-            fill: none;
-            stroke: var(--border-cream);
-            stroke-width: 12;
-        }
-
-        .progress-ring-progress {
-            fill: none;
-            stroke: var(--brand-coral);
-            stroke-width: 12;
-            stroke-linecap: round;
-            transition: stroke-dashoffset 1s ease;
-        }
-
-        .progress-text {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            text-align: center;
-        }
-
-        .progress-text .percentage {
-            font-family: var(--font-serif);
-            font-size: 2.5em;
-            font-weight: 500;
-            color: var(--brand-coral);
-        }
-
-        .progress-text .label {
-            font-size: 0.9em;
-            color: var(--text-secondary);
-        }
-
-        .earth-stats {
-            text-align: center;
-            font-size: 1em;
-            color: var(--text-secondary);
-            margin-top: var(--space-sm);
-            line-height: 1.6;
-        }
-
-        .earth-stats span {
-            font-weight: 500;
-            color: var(--brand-coral);
-        }
-
-        /* 分享海报 */
-        .share-poster {
-            max-width: 680px;
-            margin: 0 auto var(--space-xl);
-            background: linear-gradient(160deg, #fdfcf8 0%, #f5f4ed 100%);
-            border: 1px solid var(--border-cream);
-            border-radius: var(--radius-xl);
-            padding: 40px 44px 32px;
-            color: var(--text-primary);
-            box-shadow: 0 12px 40px rgba(20, 20, 19, 0.08);
-        }
-        .poster-top {
-            display: flex;
-            justify-content: space-between;
-            font-size: 0.85em;
-            letter-spacing: 0.35em;
-            color: var(--text-tertiary);
-            margin-bottom: var(--space-lg);
-        }
-        .poster-name-row {
-            display: flex;
-            align-items: center;
-            gap: var(--space-md);
-            flex-wrap: wrap;
-        }
-        .poster-name {
-            font-family: var(--font-serif);
-            font-size: 2.6em;
-            font-weight: 600;
-            line-height: 1.1;
-        }
-        .poster-title {
-            background: var(--brand-terracotta);
-            color: #fff;
-            font-size: 1em;
-            font-weight: 600;
-            letter-spacing: 0.12em;
-            padding: 6px 16px;
-            border-radius: 999px;
-        }
-        .poster-hero {
-            font-family: var(--font-serif);
-            font-size: 5.2em;
-            font-weight: 600;
-            color: var(--brand-terracotta);
-            line-height: 1.05;
-            margin: var(--space-md) 0 var(--space-xs);
-        }
-        .poster-hero-unit {
-            font-size: 0.32em;
-            color: var(--text-secondary);
-            margin-left: 10px;
-            letter-spacing: 0.2em;
-        }
-        .poster-hook {
-            font-size: 1.24em;
-            line-height: 1.8;
-            border-left: 4px solid var(--brand-terracotta);
-            padding-left: var(--space-md);
-            margin: var(--space-lg) 0;
-        }
-        .poster-hook .highlight, .poster-messages .highlight {
-            color: var(--brand-terracotta);
-            font-weight: 600;
-            background: transparent;
-        }
-        .poster-stats {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            border-top: 1px solid var(--border-cream);
-            border-bottom: 1px solid var(--border-cream);
-            padding: var(--space-md) 0;
-            margin-bottom: var(--space-lg);
-            text-align: center;
-        }
-        .poster-stat-value {
-            font-family: var(--font-serif);
-            font-size: 1.7em;
-            font-weight: 600;
-        }
-        .poster-stat-label {
-            font-size: 0.8em;
-            color: var(--text-tertiary);
-            letter-spacing: 0.15em;
-            margin-top: 2px;
-        }
-        .poster-bars {
-            display: flex;
-            align-items: flex-end;
-            gap: 6px;
-            height: 96px;
-            margin-bottom: var(--space-lg);
-        }
-        .poster-bar-col {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: flex-end;
-            height: 100%;
-        }
-        .poster-bar {
-            width: 100%;
-            max-width: 34px;
-            background: var(--btn-warm-sand);
-            border-radius: 4px 4px 0 0;
-            min-height: 3px;
-        }
-        .poster-bar.best { background: var(--brand-terracotta); }
-        .poster-bar-label {
-            font-size: 0.72em;
-            color: var(--text-tertiary);
-            margin-top: 6px;
-            white-space: nowrap;
-        }
-        .poster-messages {
-            font-size: 1.06em;
-            line-height: 1.9;
-        }
-        .poster-messages div { margin-bottom: var(--space-md); }
-        .poster-messages div:last-child { margin-bottom: 0; }
-        .poster-footer {
-            text-align: center;
-            color: var(--text-tertiary);
-            letter-spacing: 0.3em;
-            font-size: 0.85em;
-            margin-top: var(--space-lg);
-            padding-top: var(--space-md);
-            border-top: 1px solid var(--border-cream);
-        }
-        @media (max-width: 600px) {
-            .share-poster { padding: 28px 22px 24px; }
-            .poster-name { font-size: 2em; }
-            .poster-hero { font-size: 3.6em; }
-            .poster-hook { font-size: 1.12em; }
-            .poster-stat-value { font-size: 1.3em; }
-            .poster-stat-label { font-size: 0.7em; letter-spacing: 0.05em; white-space: nowrap; }
-            .poster-footer { letter-spacing: 0.15em; font-size: 0.78em; }
-            .poster-top { letter-spacing: 0.2em; }
-            .poster-bars { gap: 3px; }
-            .poster-bar-label { font-size: 0.66em; }
-        }
-
-        .encouragement-section {
-            background: var(--btn-warm-sand);
-            border-radius: var(--radius-lg);
-            padding: var(--space-lg);
-            margin-bottom: var(--space-lg);
-            border-left: 4px solid var(--brand-terracotta);
-        }
-
-        .encouragement-section h3 {
-            color: var(--brand-terracotta);
-            font-size: 1.5em;
-            margin-bottom: var(--space-md);
-        }
-
-        .encouragement-text {
-            font-size: 1.1em;
-            line-height: 1.8;
-            color: var(--text-primary);
-            margin-bottom: var(--space-sm);
-        }
-
-        .encouragement-text .highlight {
-            color: var(--brand-terracotta);
-            font-weight: 500;
-        }
-
-        .monthly-chart-container {
-            background: var(--bg-card);
-            border-radius: var(--radius-lg);
-            padding: var(--space-lg);
-            margin-bottom: var(--space-lg);
-            border: 1px solid var(--border-cream);
-        }
-
-        .monthly-chart-container h3 {
-            color: var(--brand-terracotta);
-            font-size: 1.4em;
-            margin-bottom: var(--space-md);
-        }
-
-        .monthly-chart-wrapper {
-            position: relative;
-            height: 350px;
-        }
-
-        .highlight-moments {
-            background: var(--bg-card);
-            border-radius: var(--radius-lg);
-            padding: var(--space-lg);
-            border: 1px solid var(--border-cream);
-        }
-
-        .highlight-moments h3 {
-            color: var(--brand-terracotta);
-            font-size: 1.5em;
-            margin-bottom: var(--space-md);
-        }
-
-        .highlight-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: var(--space-md);
-        }
-
-        .highlight-item {
-            background: var(--bg-primary);
-            border-radius: var(--radius-md);
-            padding: var(--space-md);
-            text-align: center;
-            border: 1px solid var(--border-cream);
-        }
-
-        .highlight-item .icon {
-            font-size: 2em;
-            margin-bottom: var(--space-xs);
-        }
-
-        .highlight-item .title {
-            color: var(--text-secondary);
-            font-size: 0.9em;
-            margin-bottom: var(--space-xs);
-        }
-
-        .highlight-item .value {
-            font-family: var(--font-serif);
-            color: var(--brand-terracotta);
-            font-size: 1.8em;
-            font-weight: 500;
-        }
-
-        .status-connected {
-            background: #5a8a5a;
-        }
-
-        .status-disconnected {
-            background: #c44536;
-        }
-
-        .format-help {
-            background: #fff8e6;
-            border: 1px solid var(--border-cream);
-            border-radius: var(--radius-sm);
-            padding: var(--space-sm);
-            margin-bottom: var(--space-md);
-            font-size: 0.85em;
-        }
-
-        .format-help code {
-            background: var(--btn-warm-sand);
-            padding: 2px 6px;
-            border-radius: 4px;
-            font-family: monospace;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2027年跑步数据统计 · ITCCC 15号跑团</title>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<style>
+  :root {
+    --lime: #D8FF2A;
+    --lime-dim: rgba(216, 255, 42, 0.16);
+    --red: #F23B26;
+    --blue: #1338FF;
+    --blue-dark: #0A1B7A;
+    --ink: #0E0E0E;
+    --surface: #141416;
+    --surface-2: #1C1C20;
+    --page-bg: #08080A;
+    --white: #FFFFFF;
+    --radius: 22px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--page-bg);
+    color: var(--white);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    font-variant-numeric: tabular-nums;
+    padding: 20px 16px 64px;
+  }
+
+  .shell {
+    max-width: 1140px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  /* 顶部导航栏 */
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 12px 18px;
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+  }
+
+  .topbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-pill {
+    background: var(--lime);
+    color: var(--ink);
+    font-weight: 900;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    padding: 4px 10px;
+    border-radius: 6px;
+  }
+  .brand-title {
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .year-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.06);
+    padding: 4px;
+    border-radius: 10px;
+  }
+  .nav-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 12px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    color: rgba(255,255,255,0.72);
+    transition: all 0.15s ease;
+  }
+  .nav-btn:hover {
+    color: var(--white);
+    background: rgba(255,255,255,0.1);
+  }
+  .nav-btn.active {
+    background: var(--lime);
+    color: var(--ink);
+  }
+
+  .action-btn {
+    border: 1px solid rgba(255,255,255,0.2);
+    background: transparent;
+    color: var(--white);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 8px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .action-btn:hover {
+    background: var(--white);
+    color: var(--ink);
+    border-color: var(--white);
+  }
+
+  /* 通用海报卡片结构 */
+  .bento-2 {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 18px;
+    align-items: stretch;
+  }
+  .bento-2-alt {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 18px;
+    align-items: stretch;
+  }
+
+  .poster {
+    border-radius: var(--radius);
+    padding: 22px 22px 20px;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .poster-lime { background: var(--lime); color: var(--ink); }
+  .poster-red  { background: var(--red);  color: var(--white); }
+  .poster-blue { background: var(--blue); color: var(--white); }
+  .poster-dark { background: var(--surface); color: var(--white); border: 1px solid rgba(255,255,255,0.1); }
+
+  .poster-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .poster-top .idx { font-family: var(--font-mono); opacity: 0.65; }
+
+  .progress-segs {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 4px;
+    margin-bottom: 18px;
+  }
+  .progress-segs span { height: 2px; border-radius: 2px; }
+
+  .poster-lime .progress-segs span { background: rgba(14,14,14,0.18); }
+  .poster-lime .progress-segs span.active { background: var(--ink); }
+
+  .poster-red .progress-segs span { background: rgba(255,255,255,0.28); }
+  .poster-red .progress-segs span.active { background: var(--white); }
+
+  .poster-blue .progress-segs span { background: rgba(255,255,255,0.25); }
+  .poster-blue .progress-segs span.active { background: var(--lime); }
+
+  .poster-dark .progress-segs span { background: rgba(255,255,255,0.16); }
+  .poster-dark .progress-segs span.active { background: var(--lime); }
+
+  .poster-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+  }
+  .poster-lime .poster-head { border-bottom: 1px solid rgba(14,14,14,0.16); }
+  .poster-red .poster-head  { border-bottom: 1px solid rgba(255,255,255,0.22); }
+  .poster-blue .poster-head { border-bottom: 1px solid rgba(255,255,255,0.22); }
+  .poster-dark .poster-head { border-bottom: 1px solid rgba(255,255,255,0.12); }
+
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+    opacity: 0.72;
+  }
+  .poster-dark .eyebrow { color: var(--lime); opacity: 1; }
+  .poster-blue .eyebrow { color: var(--lime); opacity: 1; }
+
+  .poster-title {
+    font-size: 24px;
+    font-weight: 900;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+  }
+  .poster-sub {
+    font-size: 12px;
+    opacity: 0.72;
+    margin-top: 4px;
+  }
+
+  /* ============== 01 Hero 点阵里程山脉 ============== */
+  .hero-meta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    opacity: 0.8;
+  }
+  .hero-lead {
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    margin-bottom: 8px;
+  }
+  .hero-number-row {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .hero-big {
+    font-size: clamp(54px, 7vw, 82px);
+    font-weight: 900;
+    line-height: 0.96;
+    letter-spacing: -0.04em;
+  }
+  .hero-unit {
+    font-size: 22px;
+    font-weight: 800;
+  }
+
+  .hero-kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    padding: 12px 0;
+    border-top: 1px solid rgba(14,14,14,0.16);
+    margin-bottom: 14px;
+  }
+  .hero-kpi-item .kv {
+    font-size: 20px;
+    font-weight: 900;
+    line-height: 1.1;
+  }
+  .hero-kpi-item .kl {
+    font-size: 11px;
+    font-weight: 600;
+    opacity: 0.68;
+    margin-top: 2px;
+  }
+
+  .dot-stage {
+    background: var(--ink);
+    color: var(--white);
+    border-radius: 16px;
+    padding: 14px 16px 12px;
+    margin-top: auto;
+  }
+  .dot-stage-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: rgba(255,255,255,0.72);
+    margin-bottom: 10px;
+    font-family: var(--font-mono);
+  }
+  .dot-stage-top .dot-legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .dot-stage-top .dot-legend i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--lime);
+    display: inline-block;
+  }
+  .dot-svg {
+    width: 100%;
+    height: 146px;
+    display: block;
+  }
+  .dot-stage-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: rgba(255,255,255,0.55);
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255,255,255,0.12);
+  }
+  .dot-stage-foot strong { color: var(--lime); font-weight: 700; }
+
+  /* ============== 02 领跑者海报卡 + 横向总榜 ============== */
+  .tab-group {
+    display: inline-flex;
+    background: rgba(0,0,0,0.18);
+    padding: 3px;
+    border-radius: 8px;
+    gap: 3px;
+  }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: rgba(255,255,255,0.8);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .tab-btn.active {
+    background: var(--white);
+    color: var(--red);
+  }
+
+  .leader-spotlight {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.22);
+  }
+  .leader-left { min-width: 0; }
+  .leader-label {
+    font-size: 11px;
+    font-weight: 700;
+    opacity: 0.85;
+    margin-bottom: 4px;
+  }
+  .leader-name {
+    font-size: clamp(36px, 5vw, 52px);
+    font-weight: 900;
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    margin-bottom: 6px;
+  }
+  .leader-val-row {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .leader-val {
+    font-size: 32px;
+    font-weight: 900;
+    line-height: 1;
+  }
+  .leader-unit {
+    font-size: 13px;
+    font-weight: 700;
+    opacity: 0.88;
+  }
+  .sticker-badge {
+    display: inline-block;
+    background: var(--white);
+    color: var(--red);
+    font-size: 11px;
+    font-weight: 900;
+    padding: 3px 9px;
+    border-radius: 4px;
+    transform: rotate(-3deg);
+    margin-top: 8px;
+  }
+  .leader-tri {
+    width: 84px;
+    height: 84px;
+    flex-shrink: 0;
+    opacity: 0.92;
+  }
+
+  .rank-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+  }
+  .rank-row {
+    display: grid;
+    grid-template-columns: 26px 68px 1fr auto;
+    align-items: center;
+    gap: 10px;
+  }
+  .rank-num {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    opacity: 0.72;
+  }
+  .rank-name {
+    font-size: 13px;
+    font-weight: 800;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .rank-bar-track {
+    height: 10px;
+    background: rgba(0,0,0,0.18);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .rank-bar-fill {
+    height: 100%;
+    background: var(--white);
+    border-radius: 3px;
+    transition: width 0.3s ease;
+  }
+  .rank-row.is-first .rank-bar-fill { background: var(--lime); }
+  .rank-val {
+    font-size: 13px;
+    font-weight: 900;
+    font-family: var(--font-mono);
+    text-align: right;
+    min-width: 62px;
+  }
+
+  /* ============== 03 每周里程高亮柱图 (Klein Blue) ============== */
+  .pill-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .filter-pill {
+    border: 1px solid rgba(255,255,255,0.28);
+    background: rgba(255,255,255,0.08);
+    color: rgba(255,255,255,0.86);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .filter-pill:hover { background: rgba(255,255,255,0.18); }
+  .filter-pill.active {
+    background: var(--lime);
+    color: var(--ink);
+    border-color: var(--lime);
+  }
+
+  .weekly-stage {
+    background: rgba(8, 18, 84, 0.42);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 16px;
+    padding: 16px 16px 12px;
+  }
+  .weekly-readout {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+    font-size: 12px;
+  }
+  .readout-badge {
+    background: var(--lime);
+    color: var(--ink);
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+  }
+  .readout-detail {
+    color: rgba(255,255,255,0.82);
+    font-size: 12px;
+  }
+  .weekly-svg-wrap {
+    width: 100%;
+    overflow-x: auto;
+  }
+  .weekly-svg {
+    width: 100%;
+    min-width: 320px;
+    height: 196px;
+    display: block;
+  }
+
+  /* ============== 04 每周个人波形墙 (方案 A Sparklines) ============== */
+  .mode-switch {
+    display: inline-flex;
+    background: rgba(255,255,255,0.08);
+    border-radius: 8px;
+    padding: 3px;
+    gap: 3px;
+  }
+  .mode-btn {
+    border: none;
+    background: transparent;
+    color: rgba(255,255,255,0.68);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .mode-btn.active {
+    background: var(--lime);
+    color: var(--ink);
+  }
+
+  .detail-strip {
+    background: var(--lime);
+    color: var(--ink);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .detail-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .detail-name { font-size: 20px; font-weight: 900; letter-spacing: -0.02em; }
+  .detail-tag {
+    font-size: 11px;
+    font-weight: 800;
+    background: var(--ink);
+    color: var(--lime);
+    padding: 2px 8px;
+    border-radius: 4px;
+    transform: rotate(-2deg);
+    display: inline-block;
+  }
+  .detail-metrics {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+  .detail-metrics .m-val { font-size: 16px; font-weight: 900; display: block; line-height: 1.1; }
+  .detail-metrics .m-lbl { font-size: 10px; opacity: 0.72; }
+
+  .spark-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 10px;
+  }
+  .spark-card {
+    background: var(--surface-2);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 14px;
+    padding: 13px 13px 11px;
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+  }
+  .spark-card:hover {
+    border-color: rgba(216,255,42,0.55);
+    transform: translateY(-2px);
+  }
+  .spark-card.selected {
+    background: #1F2509;
+    border-color: var(--lime);
+    box-shadow: 0 0 0 1px var(--lime);
+  }
+  .spark-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .spark-name { font-size: 14px; font-weight: 800; }
+  .spark-rank { font-size: 10px; font-family: var(--font-mono); color: rgba(255,255,255,0.45); }
+  .spark-card.selected .spark-rank { color: var(--lime); font-weight: 700; }
+  .spark-total {
+    font-size: 24px;
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    margin-bottom: 2px;
+  }
+  .spark-total span { font-size: 11px; font-weight: 600; opacity: 0.55; margin-left: 2px; }
+  .spark-sub {
+    font-size: 10px;
+    color: rgba(255,255,255,0.52);
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .spark-sub .peak { color: var(--lime); font-weight: 700; }
+  .spark-svg { width: 100%; height: 46px; display: block; overflow: visible; }
+  .spark-axis {
+    display: flex;
+    justify-content: space-between;
+    font-size: 9px;
+    font-family: var(--font-mono);
+    color: rgba(255,255,255,0.35);
+    margin-top: 4px;
+  }
+
+  /* 方案 B：同图焦点对比视图 */
+  .view-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .focus-selector {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .focus-hint {
+    font-size: 11px;
+    color: rgba(255,255,255,0.55);
+    margin-right: 4px;
+  }
+  .focus-pill {
+    border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.06);
+    color: rgba(255,255,255,0.82);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+  }
+  .focus-pill:hover { background: rgba(255,255,255,0.14); }
+  .focus-pill .f-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.3);
+  }
+  .focus-pill.slot-0 { background: var(--lime); color: var(--ink); border-color: var(--lime); }
+  .focus-pill.slot-0 .f-dot { background: var(--ink); }
+  .focus-pill.slot-1 { background: var(--white); color: var(--ink); border-color: var(--white); }
+  .focus-pill.slot-1 .f-dot { background: var(--ink); }
+  .focus-pill.slot-2 { background: var(--red); color: var(--white); border-color: var(--red); }
+  .focus-pill.slot-2 .f-dot { background: var(--white); }
+
+  .focus-compare-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .focus-compare-item {
+    background: var(--surface-2);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .focus-compare-item .fc-name {
+    font-size: 13px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .focus-compare-item .fc-swatch {
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+  .focus-compare-item .fc-val {
+    font-size: 18px;
+    font-weight: 900;
+    font-family: var(--font-mono);
+  }
+  .focus-compare-item .fc-val small { font-size: 10px; opacity: 0.6; margin-left: 2px; }
+
+  .focus-stage {
+    background: #0D0D10;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 14px;
+    padding: 14px 14px 10px;
+  }
+  .focus-stage-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 11px;
+    color: rgba(255,255,255,0.58);
+    margin-bottom: 8px;
+  }
+  .focus-readout {
+    background: var(--lime);
+    color: var(--ink);
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 5px;
+    font-size: 11px;
+  }
+  .focus-svg {
+    width: 100%;
+    height: 220px;
+    display: block;
+    overflow: visible;
+  }
+
+  /* ============== 05 每周达标点阵墙 ============== */
+  .goal-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 11px;
+    color: rgba(255,255,255,0.68);
+    margin-bottom: 14px;
+  }
+  .goal-legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .cell-swatch {
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+  .sw-none  { background: rgba(255,255,255,0.12); border-radius: 50%; transform: scale(0.55); }
+  .sw-under { background: transparent; border: 1.5px solid rgba(255,255,255,0.75); }
+  .sw-goal  { background: var(--lime); }
+  .sw-super { background: var(--red); }
+
+  .matrix-wrap {
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .matrix-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 6px;
+    min-width: 300px;
+  }
+  .matrix-table th {
+    font-size: 10px;
+    font-family: var(--font-mono);
+    color: rgba(255,255,255,0.45);
+    font-weight: 600;
+    padding: 0 3px 6px;
+    text-align: center;
+  }
+  .matrix-table th:first-child { text-align: left; }
+  .matrix-table th:last-child { text-align: right; }
+
+  .matrix-name {
+    font-size: 13px;
+    font-weight: 800;
+    padding-right: 10px;
+    white-space: nowrap;
+  }
+  .matrix-cell { text-align: center; padding: 2px 3px; }
+  .m-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    font-weight: 800;
+    cursor: default;
+    transition: transform 0.12s ease;
+  }
+  .m-dot:hover { transform: scale(1.18); }
+  .m-dot.none  { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.16); }
+  .m-dot.under { border: 1.5px solid rgba(255,255,255,0.75); color: rgba(255,255,255,0.85); }
+  .m-dot.goal  { background: var(--lime); color: var(--ink); }
+  .m-dot.super { background: var(--red); color: var(--white); }
+
+  .matrix-stat {
+    text-align: right;
+    padding-left: 10px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--lime);
+    white-space: nowrap;
+  }
+
+  .goal-tip {
+    margin-top: 10px;
+    font-size: 11px;
+    color: rgba(255,255,255,0.52);
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* ============== 06 月度排行与奖牌总榜 ============== */
+  .month-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .month-card {
+    background: rgba(8, 18, 84, 0.45);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 14px;
+    padding: 13px 14px;
+  }
+  .month-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255,255,255,0.14);
+  }
+  .month-code {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 900;
+    color: var(--lime);
+    letter-spacing: 0.05em;
+  }
+  .month-total {
+    font-size: 11px;
+    opacity: 0.78;
+    font-family: var(--font-mono);
+  }
+  .month-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .month-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+  }
+  .month-row-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+  }
+  .medal-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 5px;
+    font-size: 10px;
+    font-weight: 900;
+    font-family: var(--font-mono);
+  }
+  .medal-1 { background: var(--lime); color: var(--ink); }
+  .medal-2 { background: var(--white); color: var(--blue); }
+  .medal-3 { background: #FF8C42; color: var(--ink); }
+  .medal-n { background: rgba(255,255,255,0.16); color: var(--white); }
+
+  .month-row-val {
+    font-family: var(--font-mono);
+    font-weight: 800;
+    font-size: 13px;
+  }
+
+  .medal-summary-box {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255,255,255,0.2);
+  }
+  .medal-summary-title {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: var(--lime);
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+  .medal-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .medal-pill {
+    background: rgba(8, 18, 84, 0.55);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 10px;
+    padding: 7px 11px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .medal-counts {
+    display: inline-flex;
+    gap: 5px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+  .mc-g { color: var(--lime); }
+  .mc-s { color: var(--white); }
+  .mc-b { color: #FF9F5A; }
+
+  /* ============== 完整数据记录（可折叠） ============== */
+  .table-card {
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: var(--radius);
+    padding: 18px 22px;
+  }
+  .collapse-trigger {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+  .collapse-trigger h2 {
+    font-size: 16px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .count-chip {
+    background: rgba(255,255,255,0.1);
+    color: var(--lime);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .toggle-arrow {
+    font-size: 12px;
+    color: rgba(255,255,255,0.55);
+    transition: transform 0.2s ease;
+  }
+  .collapse-trigger.open .toggle-arrow { transform: rotate(180deg); color: var(--lime); }
+
+  .collapse-body {
+    display: none;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+  }
+  .collapse-body.open { display: block; }
+
+  .table-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .t-pill {
+    border: 1px solid rgba(255,255,255,0.16);
+    background: transparent;
+    color: rgba(255,255,255,0.72);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .t-pill.active {
+    background: var(--lime);
+    color: var(--ink);
+    border-color: var(--lime);
+  }
+
+  .data-table-wrap { overflow-x: auto; margin-top: 10px; }
+  table.records {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  table.records th, table.records td {
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  table.records th {
+    font-size: 11px;
+    color: rgba(255,255,255,0.5);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  table.records tr:hover td { background: rgba(255,255,255,0.04); }
+  .dist-cell { font-family: var(--font-mono); font-weight: 800; color: var(--lime); }
+  .tag-high {
+    display: inline-block;
+    background: var(--red);
+    color: var(--white);
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  .poster-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    opacity: 0.62;
+    margin-top: 14px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255,255,255,0.14);
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .site-footer {
+    text-align: center;
+    font-size: 12px;
+    color: rgba(255,255,255,0.38);
+    padding-top: 8px;
+  }
+
+  @media (max-width: 860px) {
+    .bento-2, .bento-2-alt { grid-template-columns: 1fr; }
+    .hero-kpi-strip { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  }
+  @media (max-width: 520px) {
+    body { padding: 12px 10px 48px; }
+    .poster { padding: 18px 16px 16px; border-radius: 18px; }
+    .poster-title { font-size: 21px; }
+    .spark-grid { grid-template-columns: repeat(2, 1fr); }
+    .rank-row { grid-template-columns: 22px 58px 1fr auto; gap: 8px; }
+  }
+</style>
 </head>
 <body>
-    <div class="container" id="mainContainer">
-        <div class="year-nav">
-            <a href="2025.html" class="nav-btn">📅 查看往年数据</a>
+<div class="shell" id="mainContainer">
+
+  <!-- 顶部导航 -->
+  <header class="topbar">
+    <div class="topbar-brand">
+      <span class="brand-pill">ITCCC 15号跑团</span>
+      <span class="brand-title">2027 年度跑步看板</span>
+    </div>
+    <div class="topbar-actions">
+      <nav class="year-nav">
+        <a href="index.html" class="nav-btn active">2027</a>
+        <a href="2026.html" class="nav-btn">2026 归档</a>
+        <a href="2025.html" class="nav-btn">2025 归档</a>
+      </nav>
+      <button class="action-btn" onclick="exportToImage()">导出长图</button>
+    </div>
+  </header>
+
+  <!-- 顶部双列 Bento：01 点阵里程山脉 + 02 领跑者总榜 -->
+  <section class="bento-2">
+    <!-- 01 / 06 Hero KPI & Dot-Matrix -->
+    <article class="poster poster-lime">
+      <div class="poster-top">
+        <span>ITCCC 2027</span>
+        <span class="idx">01 / 06</span>
+      </div>
+      <div class="progress-segs">
+        <span class="active"></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div class="hero-meta-row">
+        <span>全年里程实时累计</span>
+        <span id="latestDateBadge">更新中</span>
+      </div>
+      <div class="hero-lead">2027，把脚步交给风。</div>
+      <div class="hero-number-row">
+        <span class="hero-big" id="heroTotalDist">0</span>
+        <span class="hero-unit">公里</span>
+      </div>
+      <div class="hero-kpi-strip" id="heroKpiStrip"></div>
+
+      <div class="dot-stage">
+        <div class="dot-stage-top">
+          <span class="dot-legend"><i></i> <span id="dotUnitLabel">一个点 = 0.5 公里</span></span>
+          <span id="dotCountLabel">0 个点</span>
         </div>
-        <h1>🏃 2026年跑步数据统计</h1>
-
-        <div class="stats-summary" id="statsSummary"></div>
-
-        <div class="chart-full-width">
-            <h2>📅 每周跑步里程统计（堆积图）</h2>
-            <div id="stackedFilter" class="filter-container"></div>
-            <div class="chart-wrapper">
-                <canvas id="weeklyStackedChart"></canvas>
-            </div>
+        <svg class="dot-svg" id="dotMountainSvg" viewBox="0 0 460 146" preserveAspectRatio="xMidYMax meet"></svg>
+        <div class="dot-stage-foot">
+          <span id="dotFootLeft">每周里程点阵累积</span>
+          <span id="dotFootRight">W01</span>
         </div>
+      </div>
+    </article>
 
-        <div class="weekly-goal-section">
-            <h2>🎯 每周达标统计（周目标: 3km+）</h2>
-            <div class="goal-grid" id="weeklyGoalStats"></div>
+    <!-- 02 / 06 Leader Spotlight & Horizontal Ranking -->
+    <article class="poster poster-red">
+      <div class="poster-top">
+        <span>ITCCC 2027</span>
+        <span class="idx">02 / 06</span>
+      </div>
+      <div class="progress-segs">
+        <span></span><span class="active"></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div class="poster-head">
+        <div>
+          <div class="eyebrow">LEADERBOARD</div>
+          <div class="poster-title">个人排行榜</div>
         </div>
-
-        <div class="medal-section">
-            <h2>🏆 月度里程排行榜</h2>
-            <div class="medal-grid" id="monthlyMedals"></div>
-            <h3 style="margin-top: 25px; color: var(--text-primary); border-bottom: 1px solid var(--border-cream); padding-bottom: 10px;">奖牌总榜</h3>
-            <div class="medal-summary" id="medalSummary"></div>
+        <div class="tab-group">
+          <button class="tab-btn active" data-rank-tab="distance" onclick="setRankTab('distance')">总里程</button>
+          <button class="tab-btn" data-rank-tab="runs" onclick="setRankTab('runs')">次数</button>
+          <button class="tab-btn" data-rank-tab="avg" onclick="setRankTab('avg')">均距</button>
         </div>
+      </div>
 
-        <div class="chart-full-width">
-            <h2>📈 每周个人跑步距离变化</h2>
-            <div id="trendFilter" class="filter-container"></div>
-            <div class="chart-wrapper">
-                <canvas id="weeklyTrendChart"></canvas>
-            </div>
-        </div>
+      <div class="leader-spotlight" id="leaderSpotlight"></div>
+      <div class="rank-list" id="rankList"></div>
+    </article>
+  </section>
 
-        <div class="charts-grid">
-            <div class="chart-container">
-                <h2>📊 个人总里程 Top6</h2>
-                <div class="chart-wrapper">
-                    <canvas id="totalDistanceChart"></canvas>
-                </div>
-            </div>
-
-            <div class="chart-container">
-                <h2>🎯 个人跑步次数</h2>
-                <div class="chart-wrapper">
-                    <canvas id="runCountChart"></canvas>
-                </div>
-            </div>
-        </div>
-
-        <!-- 2026年终总结模块 -->
-        <div class="year-summary-section" id="yearSummarySection">
-            <h1>🎊 ITCCC跑团 2026年终总结 🎊</h1>
-            <div class="subtitle">回顾这一年的坚持与突破，每一步都值得骄傲！</div>
-
-            <div class="person-selector-container">
-                <select id="yearSummarySelector" onchange="showYearSummary()">
-                    <option value="">🏃 选择你的名字，查看专属年终报告 🏃</option>
-                </select>
-            </div>
-
-            <div id="yearSummaryContent" class="year-summary-content">
-                <!-- 分享海报 -->
-                <div id="sharePoster" class="share-poster">
-                    <div class="poster-top"><span>15号跑团</span><span>2026 年度报告</span></div>
-                    <div class="poster-name-row">
-                        <div class="poster-name" id="posterName">-</div>
-                        <div class="poster-title" id="posterTitle"></div>
-                    </div>
-                    <div class="poster-hero"><span id="posterDistance">0</span><span class="poster-hero-unit">公里</span></div>
-                    <div class="poster-hook" id="posterHook"></div>
-                    <div class="poster-stats">
-                        <div><div class="poster-stat-value" id="posterRuns">0</div><div class="poster-stat-label">跑步次数</div></div>
-                        <div><div class="poster-stat-value" id="posterMonths">0</div><div class="poster-stat-label">活跃月份</div></div>
-                        <div><div class="poster-stat-value" id="posterMax">0</div><div class="poster-stat-label">单次最长 km</div></div>
-                        <div><div class="poster-stat-value" id="posterAvg">0</div><div class="poster-stat-label">平均每次 km</div></div>
-                    </div>
-                    <div class="poster-bars" id="posterBars"></div>
-                    <div class="poster-messages" id="posterMessages"></div>
-                    <div class="poster-footer">跑过的路，都算数 · 2027，接龙见</div>
-                </div>
-                <!-- 里程碑对比 -->
-                <div class="milestone-section">
-                    <h3>🗺️ 你的跑步旅程</h3>
-                    <div class="landmark-comparison">
-                        <div class="distance-highlight" id="landmarkDistance">0 公里</div>
-                        <div class="comparison-text" id="landmarkText">加载中...</div>
-                    </div>
-
-                    <!-- 地球周长进度 -->
-                    <div class="earth-progress-container">
-                        <h4>🌍 环球梦想进度</h4>
-                        <div class="progress-ring">
-                            <svg width="200" height="200">
-                                <circle class="progress-ring-circle" cx="100" cy="100" r="85"></circle>
-                                <circle class="progress-ring-progress" id="earthProgressCircle" cx="100" cy="100" r="85"></circle>
-                            </svg>
-                            <div class="progress-text">
-                                <div class="percentage" id="earthPercentage">0%</div>
-                                <div class="label">已完成</div>
-                            </div>
-                        </div>
-                        <div class="earth-stats">
-                            地球赤道周长 40,075 公里<br>
-                            按此速度，再跑 <span id="yearsToEarth">-</span> 年可绕地球一圈！
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 月度趋势图 -->
-                <div class="monthly-chart-container">
-                    <h3>📊 你的月度里程变化</h3>
-                    <div class="monthly-chart-wrapper">
-                        <canvas id="personalMonthlyChart"></canvas>
-                    </div>
-                </div>
-
-                <!-- 高光时刻 -->
-                <div class="highlight-moments" id="highlightMoments">
-                    <h3>✨ 高光时刻回顾</h3>
-                    <div class="highlight-grid">
-                        <div class="highlight-item" id="highlightMedal">
-                            <div class="icon">🎖️</div>
-                            <div class="title">获得奖牌</div>
-                            <div class="value" id="medalCount">0</div>
-                        </div>
-                        <div class="highlight-item" id="highlightGoalWeeks">
-                            <div class="icon">🎯</div>
-                            <div class="title">达标周数</div>
-                            <div class="value" id="goalWeeks">0</div>
-                        </div>
-                        <div class="highlight-item" id="highlightBestMonth">
-                            <div class="icon">📈</div>
-                            <div class="title">最佳月份</div>
-                            <div class="value" id="bestMonth">-</div>
-                        </div>
-                        <div class="highlight-item" id="highlightMostActive">
-                            <div class="icon">🔥</div>
-                            <div class="title">最活跃月</div>
-                            <div class="value" id="mostActiveMonth">-</div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 导出按钮 -->
-                <div style="text-align: center; margin-top: 30px;">
-                    <button onclick="exportYearSummary()" style="
-                        background: var(--brand-terracotta);
-                        color: white;
-                        border: none;
-                        padding: 14px 36px;
-                        border-radius: 50px;
-                        font-size: 1.1em;
-                        font-weight: 500;
-                        cursor: pointer;
-                        box-shadow: 0 4px 12px rgba(201, 100, 66, 0.3);
-                        transition: all 0.2s ease;
-                    " onmouseover="this.style.background='var(--brand-coral)';this.style.transform='translateY(-2px)'" onmouseout="this.style.background='var(--brand-terracotta)';this.style.transform='translateY(0)'">
-                        📸 生成分享海报
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <div class="data-table">
-            <div class="collapsible-header collapsed" onclick="toggleDataTable()">
-                <h2>📋 完整数据记录</h2>
-                <span class="toggle-icon">▼</span>
-            </div>
-            <div class="collapsible-content collapsed" id="dataTableContent">
-                <div style="border-top: 1px solid var(--border-cream); margin-top: 10px; padding-top: var(--space-md);">
-                    <div id="monthFilter" class="month-filter"></div>
-                    <div id="personFilter" class="person-filter"></div>
-                    <table id="dataTable">
-                        <thead>
-                            <tr>
-                                <th>序号</th>
-                                <th>姓名</th>
-                                <th>日期</th>
-                                <th>距离 (km)</th>
-                                <th>备注</th>
-                            </tr>
-                        </thead>
-                        <tbody></tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-        <button class="export-btn" onclick="exportToImage()">📷 导出图片</button>
+  <!-- 03 / 06 每周里程高亮柱状图 -->
+  <section class="poster poster-blue">
+    <div class="poster-top">
+      <span>ITCCC 2027</span>
+      <span class="idx">03 / 06</span>
+    </div>
+    <div class="progress-segs">
+      <span></span><span></span><span class="active"></span><span></span><span></span><span></span>
+    </div>
+    <div class="poster-head">
+      <div>
+        <div class="eyebrow">WEEKLY VOLUME</div>
+        <div class="poster-title">每周跑步里程</div>
+        <div class="poster-sub">荧光绿高亮峰值周；点选跑友可查看个人在每周总里程中的占比</div>
+      </div>
     </div>
 
-    
-    <script>
-        // ============== 本地数据 - 2026年 ==============
-        const localData = [
-            // 2026年1月
-            { id: 1, name: '陈德琴', date: '0101', distance: 6.6, unit: 'km' },
-            { id: 2, name: '方文', date: '0102', distance: 5.0, unit: 'km' },
-            { id: 3, name: '徐岚', date: '0103', distance: 8.26, unit: 'km' },
-            { id: 4, name: '李文涛', date: '0104', distance: 10.0, unit: 'km' },
-            { id: 5, name: '陈峥嵘', date: '0104', distance: 3.0, unit: 'km' },
-            { id: 6, name: '徐岚', date: '0107', distance: 3.2, unit: 'km' },
-            { id: 7, name: '徐岚', date: '0108', distance: 5.0, unit: 'km' },
-            { id: 8, name: '徐岚', date: '0109', distance: 5.0, unit: 'km' },
-            { id: 9, name: '徐岚', date: '0111', distance: 8.3, unit: 'km' },
-            { id: 10, name: '陈峥嵘', date: '0111', distance: 5.2, unit: 'km' },
-            { id: 11, name: '徐岚', date: '0113', distance: 5.16, unit: 'km' },
-            { id: 12, name: '陈峥嵘', date: '0115', distance: 2.5, unit: 'km' },
-            { id: 13, name: '徐岚', date: '0117', distance: 5.0, unit: 'km' },
-            { id: 14, name: '徐岚', date: '0118', distance: 5.0, unit: 'km' },
-            { id: 15, name: '梁晨', date: '0118', distance: 5.0, unit: 'km' },
-            { id: 16, name: '梁晨', date: '0111', distance: 5.0, unit: 'km' },
-            { id: 17, name: '徐岚', date: '0120', distance: 5.0, unit: 'km' },
-            { id: 18, name: '徐岚', date: '0123', distance: 5.0, unit: 'km' },
-            { id: 19, name: '方文', date: '0124', distance: 5.0, unit: 'km' },
-            { id: 20, name: '徐岚', date: '0125', distance: 8.08, unit: 'km' },
-            { id: 21, name: '陈峥嵘', date: '0125', distance: 3.0, unit: 'km' },
-            { id: 22, name: '徐岚', date: '0127', distance: 5.0, unit: 'km' },
-            { id: 23, name: '徐岚', date: '0129', distance: 5.0, unit: 'km' },
-            { id: 24, name: '徐岚', date: '0131', distance: 5.5, unit: 'km' },
-            { id: 25, name: '陈峥嵘', date: '0131', distance: 3.1, unit: 'km' },
-            // 2026年2月
-            { id: 26, name: '陈峥嵘', date: '0201', distance: 3.0, unit: 'km' },
-            { id: 27, name: '徐岚', date: '0203', distance: 5.0, unit: 'km' },
-            { id: 28, name: '陈峥嵘', date: '0205', distance: 3.2, unit: 'km' },
-            { id: 29, name: '徐岚', date: '0206', distance: 5.3, unit: 'km' },
-            { id: 30, name: '徐岚', date: '0207', distance: 6.0, unit: 'km' },
-            { id: 31, name: '陈阳', date: '0207', distance: 5.0, unit: 'km' },
-            { id: 32, name: '徐岚', date: '0208', distance: 10.26, unit: 'km' },
-            { id: 33, name: '张媛媛', date: '0208', distance: 5.2, unit: 'km' },
-            { id: 34, name: '徐岚', date: '0210', distance: 5.15, unit: 'km' },
-            { id: 35, name: '徐岚', date: '0212', distance: 6.0, unit: 'km' },
-            { id: 36, name: '徐岚', date: '0214', distance: 5.0, unit: 'km' },
-            { id: 37, name: '徐岚', date: '0215', distance: 10.2, unit: 'km' },
-            { id: 38, name: '梁晨', date: '0215', distance: 5.0, unit: 'km' },
-            { id: 39, name: '陈峥嵘', date: '0216', distance: 4.0, unit: 'km' },
-            { id: 40, name: '张媛媛', date: '0218', distance: 5.48, unit: 'km' },
-            { id: 41, name: '方文', date: '0218', distance: 5.0, unit: 'km' },
-            { id: 42, name: '徐岚', date: '0217', distance: 2.0, unit: 'km' },
-            { id: 43, name: '徐岚', date: '0220', distance: 6.0, unit: 'km' },
-            { id: 44, name: '徐岚', date: '0222', distance: 10.0, unit: 'km' },
-            { id: 45, name: '陈峥嵘', date: '0218', distance: 3.0, unit: 'km' },
-            { id: 46, name: '陈峥嵘', date: '0222', distance: 1.8, unit: 'km' },
-            { id: 47, name: '徐岚', date: '0225', distance: 5.0, unit: 'km' },
-            // 2026年3月
-            { id: 48, name: '徐岚', date: '0301', distance: 10.0, unit: 'km' },
-            { id: 49, name: '徐岚', date: '0304', distance: 5.0, unit: 'km' },
-            { id: 50, name: '徐岚', date: '0306', distance: 5.0, unit: 'km' },
-            { id: 51, name: '陈德琴', date: '0312', distance: 4.13, unit: 'km' },
-            { id: 52, name: '方文', date: '0315', distance: 5.0, unit: 'km' },
-            { id: 53, name: '张媛媛', date: '0315', distance: 5.0, unit: 'km' },
-            { id: 54, name: '陈峥嵘', date: '0308', distance: 3.0, unit: 'km' },
-            { id: 55, name: '陈峥嵘', date: '0315', distance: 3.0, unit: 'km' },
-            { id: 56, name: '徐岚', date: '0315', distance: 8.0, unit: 'km' },
-            { id: 57, name: '徐岚', date: '0317', distance: 2.0, unit: 'km' },
-            { id: 58, name: '方文', date: '0317', distance: 5.0, unit: 'km' },
-            { id: 59, name: '陈德琴', date: '0318', distance: 5.0, unit: 'km' },
-            { id: 60, name: '方文', date: '0319', distance: 4.0, unit: 'km' },
-            { id: 61, name: '徐岚', date: '0320', distance: 5.0, unit: 'km' },
-            { id: 62, name: '安迪公主', date: '0320', distance: 1.0, unit: 'km' },
-            { id: 63, name: '陈德琴', date: '0322', distance: 4.25, unit: 'km' },
-            { id: 64, name: '梁晨', date: '0322', distance: 5.0, unit: 'km' },
-            { id: 65, name: '安迪公主', date: '0323', distance: 1.0, unit: 'km' },
-            { id: 66, name: '方文', date: '0324', distance: 5.0, unit: 'km' },
-            { id: 67, name: '陈德琴', date: '0325', distance: 4.24, unit: 'km' },
-            { id: 68, name: '安迪公主', date: '0325', distance: 1.0, unit: 'km' },
-            { id: 69, name: '安迪公主', date: '0326', distance: 2.0, unit: 'km' },
-            { id: 70, name: '方文', date: '0326', distance: 4.0, unit: 'km' },
-            { id: 71, name: '方文', date: '0328', distance: 10.0, unit: 'km' },
-            { id: 72, name: '陈峥嵘', date: '0325', distance: 2.8, unit: 'km' },
-            { id: 73, name: '陈峥嵘', date: '0327', distance: 2.8, unit: 'km' },
-            { id: 74, name: '徐岚', date: '0327', distance: 5.0, unit: 'km' },
-            { id: 75, name: '徐岚', date: '0329', distance: 6.0, unit: 'km' },
-            { id: 76, name: '徐岚', date: '0331', distance: 5.0, unit: 'km' },
-            // 2026年4月
-            { id: 77, name: '陈德琴', date: '0401', distance: 4.34, unit: 'km' },
-            // 2026年4月（续）
-            { id: 78, name: '徐岚', date: '0403', distance: 5.7, unit: 'km' },
-            { id: 79, name: '李文涛', date: '0403', distance: 3.0, unit: 'km' },
-            { id: 80, name: '徐岚', date: '0407', distance: 5.0, unit: 'km' },
-            { id: 81, name: '徐岚', date: '0410', distance: 5.0, unit: 'km' },
-            { id: 82, name: '徐岚', date: '0405', distance: 5.0, unit: 'km' },
-            { id: 83, name: '安迪公主', date: '0410', distance: 2.0, unit: 'km' },
-            { id: 84, name: '陈峥嵘', date: '0328', distance: 2.2, unit: 'km' },
-            { id: 85, name: '陈峥嵘', date: '0330', distance: 6.0, unit: 'km' },
-            { id: 86, name: '陈峥嵘', date: '0407', distance: 2.9, unit: 'km' },
-            { id: 87, name: '陈峥嵘', date: '0411', distance: 4.0, unit: 'km' },
-            { id: 88, name: '陈阳', date: '0411', distance: 3.0, unit: 'km' },
-            { id: 89, name: '徐岚', date: '0411', distance: 5.0, unit: 'km' },
-            { id: 90, name: '杨靖', date: '0202', distance: 12.42, unit: 'km' },
-            { id: 91, name: '杨靖', date: '0411', distance: 8.22, unit: 'km' },
-            { id: 92, name: '徐岚', date: '0414', distance: 7.3, unit: 'km' },
-            { id: 93, name: '方文', date: '0414', distance: 5.0, unit: 'km' },
-            { id: 94, name: '安迪公主', date: '0414', distance: 1.4, unit: 'km' },
-            { id: 95, name: '徐岚', date: '0417', distance: 5.0, unit: 'km' },
-            { id: 96, name: '陈峥嵘', date: '0418', distance: 2.7, unit: 'km' },
-            { id: 97, name: '陈阳', date: '0419', distance: 3.0, unit: 'km' },
-            { id: 98, name: '徐岚', date: '0420', distance: 4.0, unit: 'km' },
-            { id: 99, name: '徐岚', date: '0421', distance: 5.0, unit: 'km' },
-            { id: 100, name: '安迪公主', date: '0421', distance: 1.5, unit: 'km' },
-            { id: 101, name: '徐岚', date: '0423', distance: 5.12, unit: 'km' },
-            { id: 102, name: '陈德琴', date: '0426', distance: 5.0, unit: 'km' },
-            { id: 103, name: '陈阳', date: '0426', distance: 3.0, unit: 'km' },
-            { id: 104, name: '陈峥嵘', date: '0426', distance: 4.0, unit: 'km' },
-            { id: 105, name: '徐岚', date: '0427', distance: 5.0, unit: 'km' },
-            { id: 106, name: '徐岚', date: '0428', distance: 5.0, unit: 'km' },
-            { id: 107, name: '杨靖', date: '0428', distance: 5.0, unit: 'km' },
-            { id: 108, name: '陈德琴', date: '0429', distance: 4.2, unit: 'km' },
-            { id: 109, name: '徐岚', date: '0430', distance: 6.59, unit: 'km' },
-            { id: 110, name: '杨靖', date: '0501', distance: 5, unit: 'km' },
-            { id: 111, name: '徐岚', date: '0501', distance: 8.6, unit: 'km' },
-            { id: 112, name: '杨靖', date: '0502', distance: 5, unit: 'km' },
-            // 2026年5月
-            { id: 113, name: '徐岚', date: '0503', distance: 5, unit: 'km' },
-            { id: 114, name: '陈阳', date: '0503', distance: 3, unit: 'km' },
-            { id: 115, name: '徐岚', date: '0504', distance: 5.3, unit: 'km' },
-            { id: 116, name: '杨靖', date: '0504', distance: 5, unit: 'km' },
-            { id: 117, name: '梁晨', date: '0505', distance: 5, unit: 'km' },
-            { id: 118, name: '徐岚', date: '0506', distance: 5, unit: 'km' },
-            { id: 119, name: '徐岚', date: '0507', distance: 5.5, unit: 'km' },
-            { id: 120, name: '徐岚', date: '0508', distance: 5, unit: 'km' },
-            { id: 121, name: '徐岚', date: '0510', distance: 5.1, unit: 'km' },
-            { id: 122, name: '杨靖', date: '0510', distance: 5, unit: 'km' },
-            { id: 123, name: '徐岚', date: '0512', distance: 6.66, unit: 'km' },
-            { id: 124, name: '杨靖', date: '0512', distance: 5, unit: 'km' },
-            { id: 125, name: '陈峥嵘', date: '0503', distance: 1.8, unit: 'km' },
-            { id: 126, name: '陈峥嵘', date: '0505', distance: 3.3, unit: 'km' },
-            { id: 127, name: '陈峥嵘', date: '0510', distance: 0.9, unit: 'km' },
-            { id: 128, name: '安迪公主', date: '0512', distance: 1.0, unit: 'km' },
-            { id: 129, name: '方文', date: '0512', distance: 5, unit: 'km' },
-            { id: 130, name: '徐岚', date: '0514', distance: 5.58, unit: 'km' },
-            { id: 131, name: '徐岚', date: '0515', distance: 6, unit: 'km' },
-            { id: 132, name: '徐岚', date: '0519', distance: 7.3, unit: 'km' },
-            { id: 133, name: '陈峥嵘', date: '0519', distance: 7.6, unit: 'km' },
-            { id: 134, name: '杨靖', date: '0520', distance: 5, unit: 'km' },
-            { id: 135, name: '安迪公主', date: '0521', distance: 2, unit: 'km' },
-            { id: 136, name: '陈峥嵘', date: '0523', distance: 6, unit: 'km' },
-            { id: 137, name: '徐岚', date: '0525', distance: 5, unit: 'km' },
-            { id: 138, name: '陈峥嵘', date: '0526', distance: 6, unit: 'km' },
-            { id: 139, name: '徐岚', date: '0526', distance: 5.8, unit: 'km' },
-            { id: 140, name: '徐岚', date: '0528', distance: 5.9, unit: 'km' },
-            { id: 141, name: '杨靖', date: '0528', distance: 7, unit: 'km' },
-            { id: 142, name: '陈峥嵘', date: '0528', distance: 3, unit: 'km' },
-            { id: 143, name: '徐岚', date: '0531', distance: 5.6, unit: 'km' },
-            { id: 144, name: '梁晨', date: '0531', distance: 5, unit: 'km' },
-            // 2026年6月
-            { id: 145, name: '陈峥嵘', date: '0601', distance: 3, unit: 'km' },
-            { id: 146, name: '徐岚', date: '0602', distance: 7.2, unit: 'km' },
-            { id: 147, name: '李文涛', date: '0603', distance: 5.2, unit: 'km' },
-            { id: 148, name: '杨靖', date: '0603', distance: 3.5, unit: 'km' },
-            { id: 149, name: '李文涛', date: '0604', distance: 3, unit: 'km' },
-            { id: 150, name: '徐岚', date: '0604', distance: 7, unit: 'km' },
-            { id: 151, name: '徐岚', date: '0605', distance: 5.6, unit: 'km' },
-            { id: 152, name: '陈峥嵘', date: '0604', distance: 5, unit: 'km' },
-            { id: 153, name: '陈峥嵘', date: '0606', distance: 5, unit: 'km' },
-            { id: 154, name: '李文涛', date: '0606', distance: 6, unit: 'km' },
-            { id: 155, name: '陈峥嵘', date: '0606', distance: 5, unit: 'km' },
-            { id: 156, name: '徐岚', date: '0607', distance: 10, unit: 'km' },
-            { id: 157, name: '李文涛', date: '0609', distance: 2, unit: 'km' },
-            { id: 158, name: '李文涛', date: '0610', distance: 5, unit: 'km' },
-            { id: 159, name: '徐岚', date: '0610', distance: 3, unit: 'km' },
-            { id: 160, name: '徐岚', date: '0611', distance: 6, unit: 'km' },
-            { id: 161, name: '陈峥嵘', date: '0611', distance: 5.2, unit: 'km' },
-            { id: 162, name: '徐岚', date: '0612', distance: 5.6, unit: 'km' },
-            { id: 163, name: '陈峥嵘', date: '0612', distance: 2.5, unit: 'km' },
-            { id: 164, name: '陈峥嵘', date: '0613', distance: 2.6, unit: 'km' },
-            { id: 165, name: '徐岚', date: '0614', distance: 8.2, unit: 'km' },
-            { id: 166, name: '陈峥嵘', date: '0614', distance: 1.7, unit: 'km' },
-            { id: 167, name: '徐岚', date: '0616', distance: 5.4, unit: 'km' },
-            { id: 168, name: '陈峥嵘', date: '0616', distance: 7.7, unit: 'km' },
-            { id: 169, name: '徐岚', date: '0618', distance: 6.8, unit: 'km' },
-            { id: 170, name: '徐岚', date: '0620', distance: 5.6, unit: 'km' },
-            { id: 171, name: '陈峥嵘', date: '0620', distance: 3.3, unit: 'km' },
-            { id: 172, name: '徐岚', date: '0621', distance: 8, unit: 'km' },
-            { id: 173, name: '陈峥嵘', date: '0622', distance: 3.1, unit: 'km' },
-            { id: 174, name: '徐岚', date: '0623', distance: 6.5, unit: 'km' },
-            { id: 175, name: '方文', date: '0623', distance: 5, unit: 'km' },
-            { id: 176, name: '陈峥嵘', date: '0624', distance: 9.2, unit: 'km' },
-            { id: 177, name: '徐岚', date: '0625', distance: 7, unit: 'km' },
-            { id: 178, name: '安迪公主', date: '0625', distance: 1.8, unit: 'km' },
-            { id: 179, name: '方文', date: '0625', distance: 2, unit: 'km' },
-            { id: 180, name: '陈峥嵘', date: '0625', distance: 5.3, unit: 'km' },
-            { id: 181, name: '陈峥嵘', date: '0626', distance: 3.5, unit: 'km' },
-            { id: 182, name: '陈峥嵘', date: '0627', distance: 2.4, unit: 'km' },
-            { id: 183, name: '徐岚', date: '0628', distance: 5.3, unit: 'km' },
-            { id: 184, name: '方文', date: '0628', distance: 5, unit: 'km' },
-            { id: 185, name: '陈峥嵘', date: '0629', distance: 7.3, unit: 'km' },
-            { id: 186, name: '徐岚', date: '0630', distance: 6.58, unit: 'km' },
-            { id: 187, name: '方文', date: '0630', distance: 6.3, unit: 'km' },
-            { id: 188, name: '陈峥嵘', date: '0701', distance: 4.5, unit: 'km' },
-            { id: 189, name: '徐岚', date: '0702', distance: 6.27, unit: 'km' },
-            { id: 190, name: '方文', date: '0702', distance: 4, unit: 'km' },
-            { id: 191, name: '徐岚', date: '0703', distance: 6.6, unit: 'km' },
-            { id: 192, name: '方文', date: '0704', distance: 7, unit: 'km' },
-            { id: 193, name: '徐岚', date: '0705', distance: 8.17, unit: 'km' },
-            { id: 194, name: '陈峥嵘', date: '0705', distance: 3.5, unit: 'km' },
-            { id: 195, name: '安迪公主', date: '0705', distance: 1.5, unit: 'km' },
-            { id: 196, name: '徐岚', date: '0707', distance: 6.6, unit: 'km' },
-            { id: 197, name: '方文', date: '0707', distance: 10, unit: 'km' },
-            { id: 198, name: '徐岚', date: '0709', distance: 6.16, unit: 'km' },
-            { id: 199, name: '方文', date: '0709', distance: 4, unit: 'km' },
-            { id: 200, name: '陈峥嵘', date: '0706', distance: 4.1, unit: 'km' },
-            { id: 201, name: '陈峥嵘', date: '0709', distance: 4.5, unit: 'km' },
-            { id: 202, name: '陈峥嵘', date: '0712', distance: 3.5, unit: 'km' },
-            { id: 203, name: '陈阳', date: '0713', distance: 3, unit: 'km' },
-            { id: 204, name: '徐岚', date: '0714', distance: 3.3, unit: 'km' },
-            { id: 205, name: '杨靖', date: '0714', distance: 5, unit: 'km' },
-            { id: 206, name: '李文涛', date: '0714', distance: 5, unit: 'km' },
-            { id: 207, name: '陈峥嵘', date: '0713', distance: 3.2, unit: 'km' },
-            { id: 208, name: '方文', date: '0714', distance: 5, unit: 'km' },
-            { id: 209, name: '陈峥嵘', date: '0715', distance: 3.4, unit: 'km' },
-            { id: 210, name: '徐岚', date: '0716', distance: 6.4, unit: 'km' },
-            { id: 211, name: '陈峥嵘', date: '0716', distance: 3, unit: 'km' },
-            { id: 212, name: '梁晨', date: '0716', distance: 5, unit: 'km' },
-            { id: 213, name: '徐岚', date: '0717', distance: 6.3, unit: 'km' },
-            { id: 214, name: '陈峥嵘', date: '0717', distance: 3.4, unit: 'km' },
-            { id: 215, name: '徐岚', date: '0719', distance: 7.9, unit: 'km' },
-            { id: 216, name: '陈峥嵘', date: '0718', distance: 3.1, unit: 'km' },
+    <div class="pill-bar" id="weeklyFilterBar"></div>
 
-            { id: 217, name: '徐岚', date: '0710', distance: 6, unit: 'km' },
-            { id: 218, name: '杨靖', date: '0711', distance: 5, unit: 'km' },
-            { id: 219, name: '方文', date: '0711', distance: 5, unit: 'km' },
-            { id: 220, name: '杨靖', date: '0712', distance: 5, unit: 'km' },
-            { id: 221, name: '梁晨', date: '0711', distance: 1, unit: 'km' },
-            { id: 222, name: '梁晨', date: '0712', distance: 4, unit: 'km' },
-            { id: 223, name: '徐岚', date: '0712', distance: 8, unit: 'km' },
-            { id: 224, name: '方文', date: '0719', distance: 5, unit: 'km' },
-            { id: 225, name: '徐岚', date: '0721', distance: 6.6, unit: 'km' },
-            { id: 226, name: '徐岚', date: '0723', distance: 5.2, unit: 'km' },
-            { id: 227, name: '陈峥嵘', date: '0723', distance: 3.2, unit: 'km' },
-            { id: 228, name: '徐岚', date: '0724', distance: 5.7, unit: 'km' },
-            { id: 229, name: '徐岚', date: '0726', distance: 10.1, unit: 'km' },
-            { id: 230, name: '陈德琴', date: '0727', distance: 3.3, unit: 'km' },
-            { id: 231, name: '徐岚', date: '0728', distance: 6, unit: 'km' },
-            { id: 232, name: '徐岚', date: '0730', distance: 6, unit: 'km' },
-            { id: 233, name: '杨靖', date: '0730', distance: 5, unit: 'km' },
-            { id: 234, name: '杨靖', date: '0801', distance: 4.6, unit: 'km' },
-            { id: 235, name: '徐岚', date: '0802', distance: 7.7, unit: 'km' },
-            { id: 236, name: '陈峥嵘', date: '0802', distance: 4.7, unit: 'km' },
-            { id: 237, name: '陈峥嵘', date: '0803', distance: 3.7, unit: 'km' },
-            { id: 238, name: '杨靖', date: '0804', distance: 5, unit: 'km' },
-            { id: 239, name: '徐岚', date: '0804', distance: 6.5, unit: 'km' },
-            { id: 240, name: '杨靖', date: '0805', distance: 4.3, unit: 'km' },
-            { id: 241, name: '徐岚', date: '0806', distance: 2, unit: 'km' },
-            { id: 242, name: '杨靖', date: '0806', distance: 4.2, unit: 'km' },
-            { id: 243, name: '徐岚', date: '0807', distance: 5.2, unit: 'km' },
-            { id: 244, name: '徐岚', date: '0808', distance: 10, unit: 'km' },
-            { id: 245, name: '方文', date: '0808', distance: 10, unit: 'km' },
-            { id: 246, name: '陈德琴', date: '0810', distance: 4.1, unit: 'km' },
-            { id: 247, name: '徐岚', date: '0810', distance: 4.2, unit: 'km' },
-            { id: 248, name: '徐岚', date: '0816', distance: 6, unit: 'km' },
-            { id: 249, name: '陈峥嵘', date: '0816', distance: 3.1, unit: 'km' },
-            { id: 250, name: '陈峥嵘', date: '0817', distance: 3, unit: 'km' },
-            { id: 251, name: '徐岚', date: '0818', distance: 6.6, unit: 'km' },
-            { id: 252, name: '陈峥嵘', date: '0818', distance: 5.8, unit: 'km' },
-            { id: 253, name: '徐岚', date: '0820', distance: 6.1, unit: 'km' },
-            { id: 254, name: '陈峥嵘', date: '0824', distance: 4, unit: 'km' },
-            { id: 255, name: '徐岚', date: '0825', distance: 6.3, unit: 'km' },
-            { id: 256, name: '陈峥嵘', date: '0825', distance: 4.7, unit: 'km' },
-            { id: 257, name: '徐岚', date: '0827', distance: 6, unit: 'km' },
-            { id: 258, name: '杨靖', date: '0827', distance: 5, unit: 'km' },
-            { id: 259, name: '徐岚', date: '0830', distance: 10, unit: 'km' },
-            { id: 260, name: '陈阳', date: '0830', distance: 3, unit: 'km' },
-            { id: 261, name: '徐岚', date: '0901', distance: 6.4, unit: 'km' },
-            { id: 262, name: '徐岚', date: '0903', distance: 6.2, unit: 'km' },
-            { id: 263, name: '徐岚', date: '0904', distance: 3.7, unit: 'km' },
-            { id: 264, name: '方文', date: '0905', distance: 10, unit: 'km' },
-            { id: 265, name: '徐岚', date: '0906', distance: 10, unit: 'km' },
-            { id: 266, name: '陈阳', date: '0906', distance: 3, unit: 'km' },
-            { id: 267, name: '陈峥嵘', date: '0905', distance: 3.3, unit: 'km' },
-            { id: 268, name: '陈峥嵘', date: '0906', distance: 2.2, unit: 'km' },
-            { id: 269, name: '徐岚', date: '0908', distance: 6.2, unit: 'km' },
-            { id: 270, name: '徐岚', date: '0910', distance: 6, unit: 'km' },
-            { id: 271, name: '徐岚', date: '0911', distance: 3.6, unit: 'km' },
-            { id: 272, name: '徐岚', date: '0913', distance: 10, unit: 'km' },
-            { id: 273, name: '陈阳', date: '0913', distance: 3.3, unit: 'km' },
-            { id: 274, name: '徐岚', date: '0915', distance: 6.2, unit: 'km' },
-            { id: 275, name: '徐岚', date: '0918', distance: 5.5, unit: 'km' },
-            { id: 276, name: '陈峥嵘', date: '0910', distance: 3.4, unit: 'km' },
-            { id: 277, name: '陈峥嵘', date: '0912', distance: 3.1, unit: 'km' },
-            { id: 278, name: '陈峥嵘', date: '0913', distance: 3.5, unit: 'km' },
-            { id: 279, name: '陈峥嵘', date: '0918', distance: 3.8, unit: 'km' },
-            { id: 280, name: '陈峥嵘', date: '0921', distance: 4, unit: 'km' },
-            { id: 281, name: '徐岚', date: '0922', distance: 6.3, unit: 'km' },
-            { id: 282, name: '陈峥嵘', date: '0922', distance: 7.3, unit: 'km' },
-{ id: 283, name: '陈峥嵘', date: '0923', distance: 2, unit: 'km' },
-            { id: 284, name: '徐岚', date: '0925', distance: 6.2, unit: 'km' },
-            { id: 285, name: '陈峥嵘', date: '0926', distance: 4.2, unit: 'km' },
-{ id: 286, name: '梁晨', date: '0926', distance: 5, unit: 'km' },
-            { id: 287, name: '徐岚', date: '0927', distance: 10.2, unit: 'km' },
-            { id: 288, name: '徐岚', date: '0929', distance: 6.1, unit: 'km' },
-            { id: 289, name: '陈峥嵘', date: '0927', distance: 3.7, unit: 'km' },
-            { id: 290, name: '陈峥嵘', date: '0928', distance: 2.2, unit: 'km' },
-            { id: 291, name: '方文', date: '0929', distance: 12, unit: 'km' },
-            { id: 292, name: '陈峥嵘', date: '0929', distance: 2.2, unit: 'km' },
-            { id: 293, name: '梁晨', date: '0930', distance: 5, unit: 'km' },
-            { id: 294, name: '徐岚', date: '1001', distance: 5.8, unit: 'km' },
-            { id: 295, name: '徐岚', date: '1002', distance: 4, unit: 'km' },
-            { id: 296, name: '徐岚', date: '1005', distance: 8.5, unit: 'km' },
-            { id: 297, name: '方文', date: '1007', distance: 10, unit: 'km' },
-            { id: 298, name: '徐岚', date: '1008', distance: 5.8, unit: 'km' },
-            { id: 299, name: '陈峥嵘', date: '1002', distance: 1.3, unit: 'km' },
-            { id: 300, name: '陈峥嵘', date: '1004', distance: 5.8, unit: 'km' },
-            { id: 301, name: '陈峥嵘', date: '1008', distance: 4.9, unit: 'km' },
-            { id: 302, name: '徐岚', date: '1009', distance: 4.1, unit: 'km' },
-            { id: 303, name: '梁晨', date: '1006', distance: 5, unit: 'km' },
-            { id: 304, name: '梁晨', date: '1010', distance: 6, unit: 'km' },
-            { id: 305, name: '陈阳', date: '1011', distance: 3, unit: 'km' },
-            { id: 306, name: '陈峥嵘', date: '1013', distance: 5.7, unit: 'km' },
-            { id: 307, name: '徐岚', date: '1014', distance: 5, unit: 'km' },
-            { id: 308, name: '徐岚', date: '1016', distance: 5.1, unit: 'km' },
-            { id: 309, name: '梁晨', date: '1016', distance: 4, unit: 'km' },
-            { id: 310, name: '梁晨', date: '1017', distance: 5.5, unit: 'km' },
-            { id: 311, name: '陈峥嵘', date: '1014', distance: 5.4, unit: 'km' },
-            { id: 312, name: '陈峥嵘', date: '1015', distance: 7, unit: 'km' },
-            { id: 313, name: '徐岚', date: '1018', distance: 5, unit: 'km' },
-            { id: 314, name: '徐岚', date: '1022', distance: 5.6, unit: 'km' },
-            { id: 315, name: '方文', date: '1024', distance: 5, unit: 'km' },
-            { id: 316, name: '徐岚', date: '1027', distance: 6.2, unit: 'km' },
-            { id: 317, name: '徐岚', date: '1029', distance: 5.8, unit: 'km' },
-            { id: 318, name: '徐岚', date: '1101', distance: 10, unit: 'km' },
-            { id: 319, name: '梁晨', date: '1101', distance: 6.5, unit: 'km' },
-            { id: 320, name: '徐岚', date: '1103', distance: 6.3, unit: 'km' },
-            { id: 321, name: '陈峥嵘', date: '1101', distance: 6.1, unit: 'km' },
-            { id: 322, name: '陈峥嵘', date: '1102', distance: 6.2, unit: 'km' },
-            { id: 323, name: '徐岚', date: '1105', distance: 6, unit: 'km' },
-            { id: 324, name: '徐岚', date: '1106', distance: 4, unit: 'km' },
-            { id: 325, name: '徐岚', date: '1108', distance: 8.2, unit: 'km' },
-            { id: 326, name: '徐岚', date: '1110', distance: 6.2, unit: 'km' },
-            { id: 327, name: '方文', date: '1114', distance: 5, unit: 'km' },
-            { id: 328, name: '梁晨', date: '1114', distance: 5, unit: 'km' },
-            { id: 329, name: '陈峥嵘', date: '1115', distance: 3.8, unit: 'km' },
-            { id: 330, name: '陈峥嵘', date: '1116', distance: 2.4, unit: 'km' },
-            { id: 331, name: '徐岚', date: '1117', distance: 6.8, unit: 'km' },
-            { id: 332, name: '徐岚', date: '1120', distance: 4, unit: 'km' },
-            { id: 333, name: '陈峥嵘', date: '1120', distance: 3.7, unit: 'km' },
-            { id: 334, name: '徐岚', date: '1124', distance: 6, unit: 'km' },
-            { id: 335, name: '陈峥嵘', date: '1125', distance: 2, unit: 'km' },
-            { id: 336, name: '徐岚', date: '1126', distance: 5.8, unit: 'km' },
-            { id: 337, name: '徐岚', date: '1127', distance: 4, unit: 'km' },
-            { id: 338, name: '陈峥嵘', date: '1126', distance: 7.5, unit: 'km' },
-            { id: 339, name: '陈峥嵘', date: '1127', distance: 6, unit: 'km' },
-            { id: 340, name: '徐岚', date: '1129', distance: 10, unit: 'km' },
-            { id: 341, name: '徐岚', date: '1201', distance: 6.2, unit: 'km' },
-            { id: 342, name: '徐岚', date: '1205', distance: 5.12, unit: 'km' },
-            { id: 343, name: '徐岚', date: '1208', distance: 6.28, unit: 'km' },
-            { id: 344, name: '徐岚', date: '1210', distance: 6, unit: 'km' },
-            { id: 345, name: '徐岚', date: '1211', distance: 4.1, unit: 'km' },
-            { id: 346, name: '徐岚', date: '1213', distance: 10.2, unit: 'km' },
-            { id: 347, name: '徐岚', date: '1215', distance: 6.2, unit: 'km' },
-            { id: 348, name: '徐岚', date: '1217', distance: 5.9, unit: 'km' },
-            { id: 349, name: '徐岚', date: '1220', distance: 8.5, unit: 'km' },
-            { id: 350, name: '徐岚', date: '1222', distance: 6.3, unit: 'km' },
-            { id: 351, name: '徐岚', date: '1224', distance: 4, unit: 'km' },
-            { id: 352, name: '徐岚', date: '1225', distance: 4.1, unit: 'km' },
-            { id: 353, name: '徐岚', date: '1227', distance: 9.2, unit: 'km' },
-            { id: 354, name: '徐岚', date: '1231', distance: 5.86, unit: 'km' },
-            { id: 355, name: '陈峥嵘', date: '1204', distance: 4.5, unit: 'km' },
-            { id: 356, name: '陈峥嵘', date: '1204', distance: 1, unit: 'km' },
-            { id: 357, name: '陈峥嵘', date: '1204', distance: 0.6, unit: 'km' },
-            { id: 358, name: '陈峥嵘', date: '1220', distance: 3.1, unit: 'km' },
-            { id: 359, name: '陈峥嵘', date: '1226', distance: 1.2, unit: 'km' },
-        ];
+    <div class="weekly-stage">
+      <div class="weekly-readout">
+        <span class="readout-badge" id="weeklyReadoutBadge">-</span>
+        <span class="readout-detail" id="weeklyReadoutDetail">点击任意柱子查看当周跑友贡献</span>
+      </div>
+      <div class="weekly-svg-wrap">
+        <svg class="weekly-svg" id="weeklyBarSvg"></svg>
+      </div>
+    </div>
+  </section>
 
-        // ============== 本地数据 - 2027年 ==============
-        const localData2027 = [
-            { id: 1, name: '陈峥嵘', date: '0101', distance: 2.6, unit: 'km' },
-            { id: 2, name: '徐岚', date: '0101', distance: 5.29, unit: 'km' },
-        ];
-        let rawData = [];
+  <!-- 04 / 06 每周个人趋势（波形墙 / 同图对比 一键切换） -->
+  <section class="poster poster-dark">
+    <div class="poster-top">
+      <span style="color: var(--lime);">ITCCC 2027</span>
+      <span class="idx">04 / 06</span>
+    </div>
+    <div class="progress-segs">
+      <span></span><span></span><span></span><span class="active"></span><span></span><span></span>
+    </div>
+    <div class="poster-head">
+      <div>
+        <div class="eyebrow">WEEKLY PERSONAL RHYTHM</div>
+        <div class="poster-title" id="personalSectionTitle">每周个人波形墙</div>
+        <div class="poster-sub" id="personalSectionSub">每人一张独立走势卡，点击卡片在顶部点亮周度统计</div>
+      </div>
+      <div class="view-controls">
+        <div class="mode-switch">
+          <button class="mode-btn active" id="viewSparkBtn" onclick="setPersonalView('spark')">波形墙</button>
+          <button class="mode-btn" id="viewCompareBtn" onclick="setPersonalView('compare')">同图对比</button>
+        </div>
+        <div class="mode-switch" id="sparkSubSwitch">
+          <button class="mode-btn active" id="sparkModeLine" onclick="setSparkMode('line')">折线</button>
+          <button class="mode-btn" id="sparkModeBar" onclick="setSparkMode('bar')">柱阵</button>
+        </div>
+      </div>
+    </div>
 
-        // ============== 初始化 ==============
-        function initApp() {
-            rawData = [...localData];
-            renderAll();
+    <!-- 视图 A：波形墙 -->
+    <div id="personalViewSpark">
+      <div class="detail-strip" id="sparkDetailStrip"></div>
+      <div class="spark-grid" id="sparkGrid"></div>
+    </div>
+
+    <!-- 视图 B：同图焦点对比 -->
+    <div id="personalViewCompare" style="display:none;">
+      <div class="focus-selector" id="focusSelectorRow"></div>
+      <div class="focus-compare-bar" id="focusCompareBar"></div>
+      <div class="focus-stage">
+        <div class="focus-stage-head">
+          <span>悬停或点击任意周次查看数值对比</span>
+          <span class="focus-readout" id="focusWeekReadout">-</span>
+        </div>
+        <svg class="focus-svg" id="focusLineSvg" viewBox="0 0 640 220" preserveAspectRatio="none"></svg>
+      </div>
+    </div>
+
+    <div class="poster-footer">
+      <span id="personalFooterLegend">荧光绿圆点/高亮柱 = 个人最高周 · 虚线 = 3km 周达标线</span>
+      <span id="sparkWeekRange">W01</span>
+    </div>
+  </section>
+
+  <!-- 底部双列 Bento：05 达标点阵墙 + 06 月度排行与奖牌总榜 -->
+  <section class="bento-2-alt">
+    <!-- 05 / 06 每周达标点阵墙 -->
+    <article class="poster poster-dark">
+      <div class="poster-top">
+        <span style="color: var(--lime);">ITCCC 2027</span>
+        <span class="idx">05 / 06</span>
+      </div>
+      <div class="progress-segs">
+        <span></span><span></span><span></span><span></span><span class="active"></span><span></span>
+      </div>
+      <div class="poster-head">
+        <div>
+          <div class="eyebrow">WEEKLY GOAL · 3KM+</div>
+          <div class="poster-title">每周达标点阵墙</div>
+          <div class="poster-sub">单周累计满 3km 即点亮荧光绿，满 10km 点亮信号红</div>
+        </div>
+      </div>
+
+      <div class="goal-legend">
+        <span><i class="cell-swatch sw-none"></i> 未打卡</span>
+        <span><i class="cell-swatch sw-under"></i> 已跑 &lt;3km</span>
+        <span><i class="cell-swatch sw-goal"></i> 达标 3km+</span>
+        <span><i class="cell-swatch sw-super"></i> 突破 10km+</span>
+      </div>
+
+      <div class="matrix-wrap" id="goalMatrixWrap"></div>
+      <div class="goal-tip">
+        <span id="goalCellTip">悬停或点击任意色块查看当周里程</span>
+        <span id="goalTeamSummary"></span>
+      </div>
+    </article>
+
+    <!-- 06 / 06 月度里程排行榜 & 奖牌总榜 -->
+    <article class="poster poster-blue">
+      <div class="poster-top">
+        <span>ITCCC 2027</span>
+        <span class="idx">06 / 06</span>
+      </div>
+      <div class="progress-segs">
+        <span></span><span></span><span></span><span></span><span></span><span class="active"></span>
+      </div>
+      <div class="poster-head">
+        <div>
+          <div class="eyebrow">MONTHLY PODIUM & MEDALS</div>
+          <div class="poster-title">月度榜与奖牌总榜</div>
+          <div class="poster-sub">每月展示前 6 名，前三名计入奖牌榜</div>
+        </div>
+      </div>
+
+      <div class="month-list" id="monthlyPodiumList"></div>
+
+      <div class="medal-summary-box">
+        <div class="medal-summary-title">奖牌总榜 (金 / 银 / 铜)</div>
+        <div class="medal-grid" id="medalSummaryGrid"></div>
+      </div>
+    </article>
+  </section>
+
+  <!-- 完整数据记录（默认折叠） -->
+  <section class="table-card">
+    <div class="collapse-trigger" id="tableToggle" onclick="toggleDataTable()">
+      <h2>完整数据记录 <span class="count-chip" id="recordCountChip">0 条</span></h2>
+      <span class="toggle-arrow">▼</span>
+    </div>
+    <div class="collapse-body" id="dataTableContent">
+      <div class="table-filters" id="monthFilter"></div>
+      <div class="table-filters" id="personFilter"></div>
+      <div class="data-table-wrap">
+        <table class="records" id="dataTable">
+          <thead>
+            <tr>
+              <th>序号</th>
+              <th>姓名</th>
+              <th>日期</th>
+              <th>距离 (km)</th>
+              <th>备注</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    ITCCC 15号跑团 · 2027 · 跑过的路，都算数
+  </footer>
+</div>
+
+<script>
+// ============== 本地数据 - 2027年 ==============
+const localData = [
+    // 2027年1月
+    { id: 1, name: '陈峥嵘', date: '0101', distance: 2.6, unit: 'km' },
+    { id: 2, name: '徐岚', date: '0101', distance: 5.29, unit: 'km' },
+];
+
+// 保留人员色表以兼容日常接龙更新流程
+const personColors = {
+    '徐岚': '#d66030',      // 陶土橙 (色相20°)
+    '方文': '#288868',      // 深青绿 (色相160°)
+    '陈德琴': '#c89820',    // 金黄 (色相45°)
+    '李文涛': '#2868b8',    // 钴蓝 (色相220°)
+    '梁晨': '#9058a8',      // 紫藤 (色相285°)
+    '陈峥嵘': '#4a4a4a',    // 深灰
+    'chuchu': '#38a068',    // 翠绿 (色相145°)
+    '史孟丽': '#d84878',    // 玫瑰粉 (色相340°)
+    '安迪': '#4888c8',      // 天蓝 (色相210°)
+    '安迪公主': '#c87830',  // 铜橙 (色相30°)
+    '杨靖': '#289088',      // 湖青 (色相175°)
+    '张媛媛': '#a88838',    // 橄榄金 (色相40°)
+    '马文雅': '#b84888',    // 梅红 (色相330°)
+    '陈阳': '#589098'       // 青灰 (色相185°)
+};
+
+const YEAR = 2027;
+const MONTH_EN = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+
+// ============== 状态 ==============
+const state = {
+    rankTab: 'distance',        // distance | runs | avg
+    weeklyPerson: 'ALL',        // 'ALL' 或 姓名
+    activeWeekIdx: -1,          // 选中的周索引
+    sparkMode: 'line',          // line | bar
+    sparkSelectedName: null,    // 波形墙选中的人
+    personalView: 'spark',      // spark | compare
+    focusNames: [],             // 同图对比选中的 1~3 人
+    focusHoverWeek: -1,         // 同图对比悬停周索引
+    tableMonth: 'ALL',
+    tablePerson: 'ALL',
+};
+
+// ============== 日期与周次计算 (2027年) ==============
+function formatDateCN(dateStr) {
+    const m = parseInt(dateStr.substring(0, 2), 10);
+    const d = parseInt(dateStr.substring(2, 4), 10);
+    return `${m}月${d}日`;
+}
+
+function getWeekInfo(dateStr) {
+    const month = parseInt(dateStr.substring(0, 2), 10);
+    const day = parseInt(dateStr.substring(2, 4), 10);
+    const date = new Date(YEAR, month - 1, day);
+    // 2027年1月1日是星期五，第一个星期一是2027年1月4日
+    const firstMonday = new Date(YEAR, 0, 4);
+    let weekNum, startDate, endDate;
+
+    if (date < firstMonday) {
+        weekNum = 1;
+        startDate = new Date(YEAR, 0, 1);
+        endDate = new Date(YEAR, 0, 3);
+    } else {
+        const diffDays = Math.floor((date - firstMonday) / (1000 * 60 * 60 * 24));
+        weekNum = Math.floor(diffDays / 7) + 2;
+        startDate = new Date(firstMonday);
+        startDate.setDate(firstMonday.getDate() + (weekNum - 2) * 7);
+        endDate = new Date(startDate);
+        endDate.setDate(startDate.getDate() + 6);
+        const yearEnd = new Date(YEAR, 11, 31);
+        if (endDate > yearEnd) endDate = yearEnd;
+    }
+
+    const fmt = d => `${d.getMonth() + 1}/${d.getDate()}`;
+    return {
+        weekNum,
+        code: `W${String(weekNum).padStart(2, '0')}`,
+        range: `${fmt(startDate)}-${fmt(endDate)}`,
+    };
+}
+
+// ============== 数据聚合 ==============
+function buildModel() {
+    const totalDist = localData.reduce((s, r) => s + r.distance, 0);
+    const totalRuns = localData.length;
+    const maxRun = totalRuns ? Math.max(...localData.map(r => r.distance)) : 0;
+    const avgRun = totalRuns ? totalDist / totalRuns : 0;
+    const latestDate = totalRuns ? [...localData].sort((a, b) => b.date.localeCompare(a.date))[0].date : '';
+
+    // 个人统计
+    const personMap = new Map();
+    // 周次统计
+    const weekMap = new Map();
+    // 月度统计
+    const monthMap = new Map();
+
+    localData.forEach(item => {
+        const wInfo = getWeekInfo(item.date);
+        const mKey = item.date.substring(0, 2);
+
+        if (!personMap.has(item.name)) {
+            personMap.set(item.name, { name: item.name, distance: 0, runs: 0, max: 0, weeks: {} });
         }
+        const p = personMap.get(item.name);
+        p.distance += item.distance;
+        p.runs += 1;
+        if (item.distance > p.max) p.max = item.distance;
+        p.weeks[wInfo.weekNum] = (p.weeks[wInfo.weekNum] || 0) + item.distance;
 
-        // ============== 图表和统计 ==============
-        let weeklyStackedChart = null;
-        let weeklyTrendChart = null;
-        let totalDistanceChart = null;
-        let runCountChart = null;
+        if (!weekMap.has(wInfo.weekNum)) {
+            weekMap.set(wInfo.weekNum, { ...wInfo, total: 0, byPerson: {} });
+        }
+        const w = weekMap.get(wInfo.weekNum);
+        w.total += item.distance;
+        w.byPerson[item.name] = (w.byPerson[item.name] || 0) + item.distance;
 
-        const filterState = {
-            stacked: {},
-            trend: {}
+        if (!monthMap.has(mKey)) {
+            monthMap.set(mKey, { month: mKey, total: 0, byPerson: {} });
+        }
+        const m = monthMap.get(mKey);
+        m.total += item.distance;
+        m.byPerson[item.name] = (m.byPerson[item.name] || 0) + item.distance;
+    });
+
+    // 补齐从 W01 到最新一周的连续周序列
+    const maxWeekNum = weekMap.size ? Math.max(...weekMap.keys()) : 1;
+    const weeks = [];
+    for (let wn = 1; wn <= maxWeekNum; wn++) {
+        if (weekMap.has(wn)) {
+            weeks.push(weekMap.get(wn));
+        } else {
+            const firstMonday = new Date(YEAR, 0, 4);
+            const start = wn === 1 ? new Date(YEAR, 0, 1) : new Date(YEAR, 0, 4 + (wn - 2) * 7);
+            const end = wn === 1 ? new Date(YEAR, 0, 3) : new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
+            const fmt = d => `${d.getMonth() + 1}/${d.getDate()}`;
+            weeks.push({
+                weekNum: wn,
+                code: `W${String(wn).padStart(2, '0')}`,
+                range: `${fmt(start)}-${fmt(end)}`,
+                total: 0,
+                byPerson: {},
+            });
+        }
+    }
+
+    const runners = [...personMap.values()].map(p => {
+        const series = weeks.map(w => +(p.weeks[w.weekNum] || 0).toFixed(2));
+        const goalWeeks = series.filter(v => v >= 3).length;
+        const peak = Math.max(...series, 0);
+        const peakWeekIdx = series.indexOf(peak);
+        return {
+            ...p,
+            distance: +p.distance.toFixed(2),
+            avg: +(p.distance / p.runs).toFixed(2),
+            series,
+            goalWeeks,
+            peak,
+            peakWeekCode: weeks[peakWeekIdx] ? weeks[peakWeekIdx].code : 'W01',
         };
+    }).sort((a, b) => b.distance - a.distance);
 
-        function formatDate(dateStr) {
-            const month = dateStr.substring(0, 2);
-            const day = dateStr.substring(2, 4);
-            return `${parseInt(month)}月${parseInt(day)}日`;
+    const months = [...monthMap.values()].sort((a, b) => a.month.localeCompare(b.month));
+
+    return { totalDist, totalRuns, maxRun, avgRun, latestDate, runners, weeks, months };
+}
+
+let model = buildModel();
+
+function getRunnerTag(r, rankIdx) {
+    if (rankIdx === 0) return '年度领跑';
+    if (r.goalWeeks === model.weeks.length && model.weeks.length >= 2) return '全勤达标';
+    if (r.avg >= 8) return '长距拉练';
+    if (r.peak >= 10) return '单周破十';
+    if (r.goalWeeks >= 1) return '稳步打卡';
+    return '元气开跑';
+}
+
+// ============== 01 渲染 Hero & 点阵山脉 ==============
+function renderHero() {
+    document.getElementById('heroTotalDist').textContent = model.totalDist.toFixed(2);
+    document.getElementById('latestDateBadge').textContent = model.latestDate
+        ? `更新至 2027年${formatDateCN(model.latestDate)}`
+        : '等待首跑打卡';
+
+    document.getElementById('heroKpiStrip').innerHTML = `
+        <div class="hero-kpi-item"><div class="kv">${model.totalRuns}</div><div class="kl">总打卡次数</div></div>
+        <div class="hero-kpi-item"><div class="kv">${model.runners.length}</div><div class="kl">参与跑友</div></div>
+        <div class="hero-kpi-item"><div class="kv">${model.avgRun.toFixed(2)}</div><div class="kl">均距 (km)</div></div>
+        <div class="hero-kpi-item"><div class="kv">${model.maxRun.toFixed(2)}</div><div class="kl">单次最长 (km)</div></div>
+    `;
+
+    // 动态决定每个点代表的公里数，保证年初与年末视觉饱满
+    let kmPerDot = 0.5;
+    if (model.totalDist > 80) kmPerDot = 1;
+    if (model.totalDist > 250) kmPerDot = 2;
+    if (model.totalDist > 700) kmPerDot = 5;
+
+    const svg = document.getElementById('dotMountainSvg');
+    const W = 460, H = 146;
+    const cols = 44;
+    const rows = 14;
+    const dx = W / cols;
+    const dy = (H - 8) / rows;
+
+    // 把周累计里程平滑映射到 44 列山脉轮廓（年初周数少时自动铺展成上升山势）
+    let cum = 0;
+    const cumWeeks = model.weeks.map(w => { cum += w.total; return cum; });
+    const maxCum = Math.max(cum, 1);
+
+    let activeDots = 0;
+    const circles = [];
+    for (let c = 0; c < cols; c++) {
+        const t = c / (cols - 1);
+        let ratio;
+        if (cumWeeks.length === 1) {
+            // 仅第1周时，用优雅的微坡度展示初始累计感
+            ratio = 0.25 + 0.55 * Math.pow(t, 0.85);
+        } else {
+            const pos = t * (cumWeeks.length - 1);
+            const lo = Math.floor(pos);
+            const hi = Math.min(cumWeeks.length - 1, lo + 1);
+            const frac = pos - lo;
+            const val = cumWeeks[lo] + (cumWeeks[hi] - cumWeeks[lo]) * frac;
+            ratio = 0.12 + 0.88 * (val / maxCum);
         }
-
-        // 基于HSL色相环均匀分布，确保相邻颜色区分清晰
-        const personColors = {
-            '徐岚': '#d66030',      // 陶土橙 (色相20°)
-            '方文': '#288868',      // 深青绿 (色相160°)
-            '陈德琴': '#c89820',    // 金黄 (色相45°)
-            '李文涛': '#2868b8',    // 钴蓝 (色相220°)
-            '梁晨': '#9058a8',      // 紫藤 (色相285°)
-            '陈峥嵘': '#4a4a4a',    // 深灰 (与橙色形成强对比)
-            'chuchu': '#38a068',    // 翠绿 (色相145°)
-            '史孟丽': '#d84878',    // 玫瑰粉 (色相340°)
-            '安迪': '#4888c8',      // 天蓝 (色相210°)
-            '安迪公主': '#c87830',  // 铜橙 (色相30°)
-            '杨靖': '#289088',      // 湖青 (色相175°)
-            '张媛媛': '#a88838',    // 橄榄金 (色相40°)
-            '马文雅': '#b84888',    // 梅红 (色相330°)
-            '陈阳': '#589098'       // 青灰 (色相185°)
-        };
-
-        function getPersonColor(name) {
-            return personColors[name] || '#87867f';
+        const colRows = Math.max(1, Math.round(ratio * rows));
+        for (let r = 0; r < rows; r++) {
+            const cx = dx * c + dx / 2;
+            const cy = H - 4 - r * dy - dy / 2;
+            const lit = r < colRows;
+            if (lit) activeDots++;
+            const fill = lit ? (r >= colRows - 2 ? '#D8FF2A' : 'rgba(216,255,42,0.72)') : 'rgba(255,255,255,0.08)';
+            const radius = lit ? 2.2 : 1.3;
+            circles.push(`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${radius}" fill="${fill}"/>`);
         }
+    }
+    svg.innerHTML = circles.join('');
 
-        function calculateStats() {
-            if (rawData.length === 0) return { totalDistance: 0, totalRuns: 0, uniqueRunners: 0, avgDistance: 0, maxDistance: 0 };
+    const exactDots = Math.max(1, Math.round(model.totalDist / kmPerDot));
+    document.getElementById('dotUnitLabel').textContent = `一个点 ≈ ${kmPerDot} 公里`;
+    document.getElementById('dotCountLabel').textContent = `${exactDots} 个里程点`;
+    const peakWeek = [...model.weeks].sort((a, b) => b.total - a.total)[0];
+    document.getElementById('dotFootLeft').innerHTML = peakWeek
+        ? `最高周：<strong>${peakWeek.code} (${peakWeek.total.toFixed(1)} km)</strong>`
+        : '等待首周数据';
+    document.getElementById('dotFootRight').textContent = model.weeks.length > 1
+        ? `W01 — ${model.weeks[model.weeks.length - 1].code}`
+        : 'W01 起跑';
+}
 
-            const totalDistance = rawData.reduce((sum, item) => sum + item.distance, 0);
-            const totalRuns = rawData.length;
-            const uniqueRunners = [...new Set(rawData.map(item => item.name))].length;
-            const avgDistance = totalDistance / totalRuns;
-            const maxDistance = Math.max(...rawData.map(item => item.distance));
+// ============== 02 渲染领跑者与横向总榜 ==============
+function setRankTab(tab) {
+    state.rankTab = tab;
+    document.querySelectorAll('[data-rank-tab]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.rankTab === tab);
+    });
+    renderLeaderboard();
+}
 
-            return { totalDistance, totalRuns, uniqueRunners, avgDistance, maxDistance };
+function buildDotTriangleSVG() {
+    const dots = [];
+    const cols = 9;
+    for (let c = 0; c < cols; c++) {
+        const count = cols - c;
+        const x = 10 + c * 8;
+        const startY = 42 - ((count - 1) * 8) / 2;
+        for (let r = 0; r < count; r++) {
+            const y = startY + r * 8;
+            dots.push(`<circle cx="${x}" cy="${y}" r="2.2" fill="rgba(255,255,255,0.88)"/>`);
         }
+    }
+    return `<svg class="leader-tri" viewBox="0 0 84 84">${dots.join('')}</svg>`;
+}
 
-        function renderStatsSummary() {
-            const stats = calculateStats();
-            const container = document.getElementById('statsSummary');
+function renderLeaderboard() {
+    const tab = state.rankTab;
+    const sorted = [...model.runners].sort((a, b) => b[tab] - a[tab]);
+    if (!sorted.length) return;
 
-            container.innerHTML = `
-                <div class="stat-card">
-                    <h3>总里程</h3>
-                    <div class="value">${stats.totalDistance.toFixed(2)}</div>
-                    <div class="unit">公里</div>
-                </div>
-                <div class="stat-card">
-                    <h3>跑步次数</h3>
-                    <div class="value">${stats.totalRuns}</div>
-                    <div class="unit">次</div>
-                </div>
-                <div class="stat-card">
-                    <h3>参与人数</h3>
-                    <div class="value">${stats.uniqueRunners}</div>
-                    <div class="unit">人</div>
-                </div>
-                <div class="stat-card">
-                    <h3>平均每次</h3>
-                    <div class="value">${stats.avgDistance.toFixed(2)}</div>
-                    <div class="unit">公里</div>
-                </div>
-                <div class="stat-card">
-                    <h3>单次最长</h3>
-                    <div class="value">${stats.maxDistance}</div>
-                    <div class="unit">公里</div>
-                </div>
+    const unitMap = { distance: 'km', runs: '次', avg: 'km/次' };
+    const labelMap = { distance: '年度里程第 1 名', runs: '打卡次数第 1 名', avg: '单次均距第 1 名' };
+    const fmt = v => tab === 'runs' ? `${v}` : v.toFixed(2);
+
+    const top = sorted[0];
+    const maxVal = Math.max(top[tab], 0.01);
+    const sharePct = tab === 'distance' && model.totalDist > 0
+        ? `占全团 ${Math.round((top.distance / model.totalDist) * 100)}%`
+        : `${top.runs} 次打卡 · 均距 ${top.avg} km`;
+
+    document.getElementById('leaderSpotlight').innerHTML = `
+        <div class="leader-left">
+            <div class="leader-label">${labelMap[tab]}</div>
+            <div class="leader-name">${top.name}</div>
+            <div class="leader-val-row">
+                <span class="leader-val">${fmt(top[tab])}</span>
+                <span class="leader-unit">${unitMap[tab]}</span>
+            </div>
+            <span class="sticker-badge">${sharePct}</span>
+        </div>
+        ${buildDotTriangleSVG()}
+    `;
+
+    document.getElementById('rankList').innerHTML = sorted.map((r, i) => {
+        const pct = Math.max(4, (r[tab] / maxVal) * 100);
+        return `
+            <div class="rank-row ${i === 0 ? 'is-first' : ''}">
+                <span class="rank-num">#${String(i + 1).padStart(2, '0')}</span>
+                <span class="rank-name" title="${r.name}">${r.name}</span>
+                <div class="rank-bar-track"><div class="rank-bar-fill" style="width:${pct.toFixed(1)}%"></div></div>
+                <span class="rank-val">${fmt(r[tab])} ${tab === 'runs' ? '次' : 'km'}</span>
+            </div>
+        `;
+    }).join('');
+}
+
+// ============== 03 渲染每周里程高亮柱图 ==============
+function setWeeklyPerson(name) {
+    state.weeklyPerson = name;
+    renderWeeklySection();
+}
+
+function selectWeek(idx) {
+    state.activeWeekIdx = idx;
+    renderWeeklyChart();
+}
+
+function renderWeeklySection() {
+    const bar = document.getElementById('weeklyFilterBar');
+    const names = ['ALL', ...model.runners.map(r => r.name)];
+    bar.innerHTML = names.map(n => `
+        <button class="filter-pill ${state.weeklyPerson === n ? 'active' : ''}" onclick="setWeeklyPerson('${n.replace(/'/g, "\\'")}')">
+            ${n === 'ALL' ? '全部跑团' : n}
+        </button>
+    `).join('');
+
+    if (state.activeWeekIdx < 0 || state.activeWeekIdx >= model.weeks.length) {
+        // 默认选中最新一周
+        state.activeWeekIdx = model.weeks.length - 1;
+    }
+    renderWeeklyChart();
+}
+
+function renderWeeklyChart() {
+    const svg = document.getElementById('weeklyBarSvg');
+    const weeks = model.weeks;
+    const minCols = Math.max(weeks.length, 12); // 至少展示12周槽位，视觉稳重不虚胖
+    const W = Math.max(640, minCols * 36);
+    const H = 196;
+    const padL = 10, padR = 10, padT = 22, padB = 30;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+    const maxTotal = Math.max(...weeks.map(w => w.total), 10);
+    const peakTotal = Math.max(...weeks.map(w => w.total), 0);
+    const slotW = plotW / minCols;
+    const barW = Math.min(34, Math.max(10, slotW * 0.62));
+
+    const elements = [];
+
+    for (let i = 0; i < minCols; i++) {
+        const cx = padL + i * slotW + slotW / 2;
+        const x = cx - barW / 2;
+
+        if (i < weeks.length) {
+            const w = weeks[i];
+            const totalH = w.total > 0 ? Math.max(6, (w.total / maxTotal) * plotH) : 3;
+            const totalY = padT + plotH - totalH;
+            const isSelected = i === state.activeWeekIdx;
+            const isPeak = w.total === peakTotal && w.total > 0;
+
+            if (state.weeklyPerson === 'ALL') {
+                const fill = isPeak ? '#D8FF2A' : (isSelected ? '#FFFFFF' : 'rgba(255,255,255,0.34)');
+                elements.push(`
+                    <rect x="${x.toFixed(1)}" y="${totalY.toFixed(1)}" width="${barW.toFixed(1)}" height="${totalH.toFixed(1)}" rx="4" fill="${fill}" style="cursor:pointer" onclick="selectWeek(${i})"/>
+                    ${(isSelected || isPeak) ? `<text x="${cx.toFixed(1)}" y="${(totalY - 6).toFixed(1)}" text-anchor="middle" fill="#D8FF2A" font-size="11" font-weight="800" font-family="ui-monospace, monospace">${w.total.toFixed(1)}</text>` : ''}
+                `);
+            } else {
+                const pVal = w.byPerson[state.weeklyPerson] || 0;
+                const pH = pVal > 0 ? Math.max(4, (pVal / maxTotal) * plotH) : 0;
+                const pY = padT + plotH - pH;
+                elements.push(`
+                    <rect x="${x.toFixed(1)}" y="${totalY.toFixed(1)}" width="${barW.toFixed(1)}" height="${totalH.toFixed(1)}" rx="4" fill="rgba(255,255,255,0.22)" style="cursor:pointer" onclick="selectWeek(${i})"/>
+                    ${pH > 0 ? `<rect x="${x.toFixed(1)}" y="${pY.toFixed(1)}" width="${barW.toFixed(1)}" height="${pH.toFixed(1)}" rx="4" fill="#D8FF2A" style="cursor:pointer" onclick="selectWeek(${i})"/>` : ''}
+                    ${(isSelected && pVal > 0) ? `<text x="${cx.toFixed(1)}" y="${(totalY - 6).toFixed(1)}" text-anchor="middle" fill="#D8FF2A" font-size="11" font-weight="800" font-family="ui-monospace, monospace">${pVal.toFixed(1)}</text>` : ''}
+                `);
+            }
+
+            elements.push(`
+                <text x="${cx.toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="${isSelected ? '#D8FF2A' : 'rgba(255,255,255,0.68)'}" font-size="10" font-weight="${isSelected ? '800' : '600'}" font-family="ui-monospace, monospace" style="cursor:pointer" onclick="selectWeek(${i})">${w.code}</text>
+            `);
+        } else {
+            // 未来周占位虚影
+            const ph = 4;
+            const py = padT + plotH - ph;
+            elements.push(`
+                <rect x="${x.toFixed(1)}" y="${py}" width="${barW.toFixed(1)}" height="${ph}" rx="2" fill="rgba(255,255,255,0.08)"/>
+                <text x="${cx.toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="rgba(255,255,255,0.22)" font-size="10" font-family="ui-monospace, monospace">W${String(i + 1).padStart(2, '0')}</text>
+            `);
+        }
+    }
+
+    svg.innerHTML = elements.join('');
+
+    const w = weeks[state.activeWeekIdx];
+    if (w) {
+        if (state.weeklyPerson === 'ALL') {
+            document.getElementById('weeklyReadoutBadge').textContent = `${w.code} (${w.range}) · 总计 ${w.total.toFixed(2)} km`;
+            const parts = Object.entries(w.byPerson)
+                .sort((a, b) => b[1] - a[1])
+                .map(([n, d]) => `${n} ${d.toFixed(2)}km`)
+                .join(' · ');
+            document.getElementById('weeklyReadoutDetail').textContent = parts || '本周暂无打卡';
+        } else {
+            const pVal = w.byPerson[state.weeklyPerson] || 0;
+            const pct = w.total > 0 ? Math.round((pVal / w.total) * 100) : 0;
+            document.getElementById('weeklyReadoutBadge').textContent = `${w.code} · ${state.weeklyPerson} ${pVal.toFixed(2)} km`;
+            document.getElementById('weeklyReadoutDetail').textContent = `占当周跑团总里程 (${w.total.toFixed(2)} km) 的 ${pct}%`;
+        }
+    }
+}
+
+// ============== 04 渲染每周个人趋势（波形墙 / 同图对比 一键切换） ==============
+const FOCUS_COLORS = ['#D8FF2A', '#FFFFFF', '#F23B26'];
+
+function setPersonalView(view) {
+    state.personalView = view;
+    const isSpark = view === 'spark';
+    document.getElementById('viewSparkBtn').classList.toggle('active', isSpark);
+    document.getElementById('viewCompareBtn').classList.toggle('active', !isSpark);
+    document.getElementById('sparkSubSwitch').style.display = isSpark ? 'inline-flex' : 'none';
+    document.getElementById('personalViewSpark').style.display = isSpark ? 'block' : 'none';
+    document.getElementById('personalViewCompare').style.display = isSpark ? 'none' : 'block';
+    document.getElementById('personalSectionTitle').textContent = isSpark ? '每周个人波形墙' : '焦点对比折线图';
+    document.getElementById('personalSectionSub').textContent = isSpark
+        ? '每人一张独立走势卡，点击卡片在顶部点亮周度统计'
+        : '以跑团周均值为虚线基线，任选 1–3 位跑友同图对比';
+    document.getElementById('personalFooterLegend').textContent = isSpark
+        ? '荧光绿圆点/高亮柱 = 个人最高周 · 虚线 = 3km 周达标线'
+        : '白色虚线 = 跑团当周人均里程 · 最多同时高亮 3 人';
+
+    if (isSpark) renderSparklines();
+    else renderFocusCompare();
+}
+
+function toggleFocusRunner(name) {
+    const idx = state.focusNames.indexOf(name);
+    if (idx >= 0) {
+        if (state.focusNames.length > 1) state.focusNames.splice(idx, 1);
+    } else {
+        if (state.focusNames.length >= 3) state.focusNames.shift();
+        state.focusNames.push(name);
+    }
+    renderFocusCompare();
+}
+
+function setFocusHoverWeek(wIdx) {
+    state.focusHoverWeek = wIdx;
+    renderFocusChart();
+}
+
+function renderFocusCompare() {
+    if (!model.runners.length) return;
+    state.focusNames = state.focusNames.filter(n => model.runners.some(r => r.name === n));
+    if (!state.focusNames.length) {
+        state.focusNames = model.runners.slice(0, Math.min(2, model.runners.length)).map(r => r.name);
+    }
+    if (state.focusHoverWeek < 0 || state.focusHoverWeek >= model.weeks.length) {
+        state.focusHoverWeek = model.weeks.length - 1;
+    }
+
+    document.getElementById('focusSelectorRow').innerHTML =
+        `<span class="focus-hint">对比跑友 (1–3人):</span>` +
+        model.runners.map(r => {
+            const slot = state.focusNames.indexOf(r.name);
+            const cls = slot >= 0 ? `slot-${slot}` : '';
+            return `<button class="focus-pill ${cls}" onclick="toggleFocusRunner('${r.name.replace(/'/g, "\\'")}')"><span class="f-dot"></span>${r.name}</button>`;
+        }).join('');
+
+    document.getElementById('focusCompareBar').innerHTML = state.focusNames.map((name, slot) => {
+        const r = model.runners.find(item => item.name === name);
+        return `
+            <div class="focus-compare-item">
+                <span class="fc-name"><span class="fc-swatch" style="background:${FOCUS_COLORS[slot]}"></span>${r.name}</span>
+                <span class="fc-val">${r.distance.toFixed(2)}<small>km</small></span>
+            </div>
+        `;
+    }).join('');
+
+    renderFocusChart();
+}
+
+function renderFocusChart() {
+    const svg = document.getElementById('focusLineSvg');
+    const weeks = model.weeks;
+    const n = weeks.length;
+    const W = 640, H = 220;
+    const padL = 36, padR = 18, padT = 18, padB = 28;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+
+    const teamAvg = weeks.map(w => +(w.total / Math.max(model.runners.length, 1)).toFixed(2));
+    const selectedRunners = state.focusNames.map(name => model.runners.find(r => r.name === name)).filter(Boolean);
+    const allVals = [...teamAvg, ...selectedRunners.flatMap(r => r.series)];
+    const maxVal = Math.max(5, Math.ceil(Math.max(...allVals, 5) / 5) * 5);
+
+    const xOf = i => n === 1 ? padL + plotW / 2 : padL + (i / (n - 1)) * plotW;
+    const yOf = v => padT + plotH - (v / maxVal) * plotH;
+
+    const ticks = [0, +(maxVal / 2).toFixed(1), maxVal];
+    const gridHtml = ticks.map(t => {
+        const y = yOf(t);
+        return `
+            <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+            <text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="rgba(255,255,255,0.45)" font-size="10" font-family="ui-monospace, monospace">${t}</text>
+        `;
+    }).join('');
+
+    const xLabels = weeks.map((w, i) => {
+        const x = xOf(i);
+        const isHov = i === state.focusHoverWeek;
+        return `<text x="${x}" y="${H - 6}" text-anchor="middle" fill="${isHov ? '#D8FF2A' : 'rgba(255,255,255,0.52)'}" font-weight="${isHov ? '800' : '500'}" font-size="10" font-family="ui-monospace, monospace">${w.code}</text>`;
+    }).join('');
+
+    const hx = xOf(state.focusHoverWeek);
+    const hoverGuide = `<line x1="${hx}" y1="${padT}" x2="${hx}" y2="${padT + plotH}" stroke="rgba(216,255,42,0.4)" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+
+    let avgHtml = '';
+    if (n === 1) {
+        avgHtml = `<line x1="${padL}" y1="${yOf(teamAvg[0])}" x2="${W - padR}" y2="${yOf(teamAvg[0])}" stroke="rgba(255,255,255,0.38)" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+    } else {
+        const avgPts = teamAvg.map((v, i) => `${xOf(i).toFixed(1)},${yOf(v).toFixed(1)}`).join(' ');
+        avgHtml = `<polyline points="${avgPts}" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.8" stroke-dasharray="5 4"/>`;
+    }
+
+    const linesHtml = selectedRunners.map((r, slot) => {
+        const color = FOCUS_COLORS[slot];
+        const hy = yOf(r.series[state.focusHoverWeek]);
+        if (n === 1) {
+            return `
+                <circle cx="${hx}" cy="${hy}" r="7" fill="${color}" stroke="#0D0D10" stroke-width="2.2"/>
+                <text x="${hx + 12}" y="${hy + 4}" fill="${color}" font-size="12" font-weight="800" font-family="ui-monospace, monospace">${r.name} ${r.series[0]}km</text>
             `;
         }
+        const pts = r.series.map((v, i) => `${xOf(i).toFixed(1)},${yOf(v).toFixed(1)}`).join(' ');
+        const area = slot === 0
+            ? `<polygon points="${xOf(0)},${yOf(0)} ${pts} ${xOf(n - 1)},${yOf(0)}" fill="rgba(216,255,42,0.1)"/>`
+            : '';
+        return `
+            ${area}
+            <polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="${hx}" cy="${hy}" r="5" fill="${color}" stroke="#0D0D10" stroke-width="2"/>
+        `;
+    }).join('');
 
-        function getPersonalTotals() {
-            const totals = {};
-            rawData.forEach(item => {
-                if (!totals[item.name]) totals[item.name] = 0;
-                totals[item.name] += item.distance;
-            });
-            return Object.entries(totals)
-                .sort((a, b) => b[1] - a[1])
-                .map(([name, distance]) => ({ name, distance }));
-        }
+    const step = n === 1 ? plotW : plotW / (n - 1);
+    const hitZones = weeks.map((_, i) => {
+        const x = n === 1 ? padL : xOf(i) - step / 2;
+        return `<rect x="${x}" y="${padT}" width="${step}" height="${plotH + 22}" fill="transparent" style="cursor:pointer" onmouseenter="setFocusHoverWeek(${i})" onclick="setFocusHoverWeek(${i})"/>`;
+    }).join('');
 
-        function getRunCounts() {
-            const counts = {};
-            rawData.forEach(item => {
-                if (!counts[item.name]) counts[item.name] = 0;
-                counts[item.name]++;
-            });
-            return Object.entries(counts)
-                .sort((a, b) => b[1] - a[1])
-                .map(([name, count]) => ({ name, count }));
-        }
+    svg.innerHTML = gridHtml + hoverGuide + avgHtml + linesHtml + xLabels + hitZones;
 
-        function getWeekNumber(dateStr) {
-            const month = parseInt(dateStr.substring(0, 2));
-            const day = parseInt(dateStr.substring(2, 4));
-            const date = new Date(2026, month - 1, day);
+    const w = weeks[state.focusHoverWeek];
+    if (w) {
+        const parts = selectedRunners.map(r => `${r.name} ${r.series[state.focusHoverWeek]}km`).join(' · ');
+        document.getElementById('focusWeekReadout').textContent = `${w.code} · ${parts} · 均 ${teamAvg[state.focusHoverWeek]}km`;
+    }
+}
 
-            // 2026年1月1日是星期四
-            const yearStart = new Date(2026, 0, 1);
+function setSparkMode(mode) {
+    state.sparkMode = mode;
+    document.getElementById('sparkModeLine').classList.toggle('active', mode === 'line');
+    document.getElementById('sparkModeBar').classList.toggle('active', mode === 'bar');
+    renderSparklines();
+}
 
-            // 找到第一个星期一：2026年1月5日
-            const firstMonday = new Date(2026, 0, 5);
+function selectSparkRunner(name) {
+    state.sparkSelectedName = name;
+    renderSparklines();
+}
 
-            // 1月1日到1月4日算作第1周
-            if (date < firstMonday) {
-                return 1;
+function buildSparkSVG(series, isSelected) {
+    const w = 150, h = 46, padTop = 7, padBot = 3;
+    const maxVal = Math.max(...series, 6);
+    const usableH = h - padTop - padBot;
+    const goalY = h - padBot - (3 / maxVal) * usableH;
+    const peakVal = Math.max(...series);
+    const peakIdx = series.indexOf(peakVal);
+    const n = series.length;
+
+    if (state.sparkMode === 'bar' || n === 1) {
+        const displayCount = Math.max(n, 6);
+        const gap = 4;
+        const barW = (w - gap * (displayCount - 1)) / displayCount;
+        const bars = Array.from({ length: displayCount }, (_, i) => {
+            const x = i * (barW + gap);
+            if (i >= n) {
+                return `<rect x="${x.toFixed(1)}" y="${(h - padBot - 2).toFixed(1)}" width="${barW.toFixed(1)}" height="2" rx="1" fill="rgba(255,255,255,0.08)"/>`;
             }
+            const v = series[i];
+            const bh = v === 0 ? 2 : Math.max(4, (v / maxVal) * usableH);
+            const y = h - padBot - bh;
+            const isPeak = i === peakIdx && v > 0;
+            const fill = isPeak ? '#D8FF2A' : (v >= 3 ? (isSelected ? 'rgba(216,255,42,0.58)' : 'rgba(255,255,255,0.5)') : 'rgba(255,255,255,0.2)');
+            return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="2" fill="${fill}"/>`;
+        }).join('');
+        return `
+            <svg class="spark-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+                <line x1="0" y1="${goalY.toFixed(1)}" x2="${w}" y2="${goalY.toFixed(1)}" stroke="rgba(255,255,255,0.18)" stroke-dasharray="2 2" stroke-width="1"/>
+                ${bars}
+            </svg>`;
+    }
 
-            // 从第一个完整周（1月5日开始）开始计算
-            const daysSinceFirstMonday = Math.floor((date - firstMonday) / 86400000);
-            return Math.floor(daysSinceFirstMonday / 7) + 2;
-        }
+    const pts = series.map((v, i) => [
+        (i / (n - 1)) * w,
+        h - padBot - (v / maxVal) * usableH
+    ]);
+    const poly = pts.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+    const area = `0,${h - padBot} ${poly} ${w},${h - padBot}`;
+    const stroke = isSelected ? '#D8FF2A' : 'rgba(255,255,255,0.8)';
+    const fill = isSelected ? 'rgba(216,255,42,0.16)' : 'rgba(255,255,255,0.06)';
+    const pk = pts[peakIdx];
 
-        function getWeeklyDataByPerson() {
-            const weeklyData = {};
-            const allPersons = [...new Set(rawData.map(item => item.name))];
+    return `
+        <svg class="spark-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+            <line x1="0" y1="${goalY.toFixed(1)}" x2="${w}" y2="${goalY.toFixed(1)}" stroke="rgba(255,255,255,0.18)" stroke-dasharray="2 2" stroke-width="1"/>
+            <polygon points="${area}" fill="${fill}"/>
+            <polyline points="${poly}" fill="none" stroke="${stroke}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+            ${peakVal > 0 ? `<circle cx="${pk[0].toFixed(1)}" cy="${pk[1].toFixed(1)}" r="3.4" fill="#D8FF2A" stroke="#0E0E0E" stroke-width="1.2"/>` : ''}
+        </svg>`;
+}
 
-            const personTotals = {};
-            allPersons.forEach(person => personTotals[person] = 0);
-            rawData.forEach(item => personTotals[item.name] += item.distance);
+function renderSparklines() {
+    if (!model.runners.length) return;
+    if (!state.sparkSelectedName || !model.runners.some(r => r.name === state.sparkSelectedName)) {
+        state.sparkSelectedName = model.runners[0].name;
+    }
 
-            const sortedPersons = allPersons.sort((a, b) => personTotals[b] - personTotals[a]);
+    const selIdx = model.runners.findIndex(r => r.name === state.sparkSelectedName);
+    const sel = model.runners[selIdx];
+    const weeklyAvg = sel.distance / model.weeks.length;
 
-            rawData.forEach(item => {
-                const weekNum = getWeekNumber(item.date);
-                const weekLabel = `第${weekNum}周`;
+    document.getElementById('sparkDetailStrip').innerHTML = `
+        <div class="detail-left">
+            <span class="detail-name">${sel.name}</span>
+            <span class="detail-tag">${getRunnerTag(sel, selIdx)}</span>
+        </div>
+        <div class="detail-metrics">
+            <div><span class="m-val">${sel.distance.toFixed(2)} km</span><span class="m-lbl">年度累计</span></div>
+            <div><span class="m-val">${sel.peak.toFixed(2)} km</span><span class="m-lbl">峰值 (${sel.peakWeekCode})</span></div>
+            <div><span class="m-val">${sel.goalWeeks} / ${model.weeks.length}</span><span class="m-lbl">达标周数</span></div>
+            <div><span class="m-val">${weeklyAvg.toFixed(2)} km</span><span class="m-lbl">周均里程</span></div>
+        </div>
+    `;
 
-                if (!weeklyData[weekLabel]) {
-                    weeklyData[weekLabel] = {};
-                    sortedPersons.forEach(person => weeklyData[weekLabel][person] = 0);
-                }
-                weeklyData[weekLabel][item.name] += item.distance;
-            });
+    const lastCode = model.weeks[model.weeks.length - 1].code;
+    document.getElementById('sparkWeekRange').textContent = model.weeks.length > 1 ? `W01 — ${lastCode}` : 'W01';
 
-            const sortedWeeks = Object.keys(weeklyData).sort((a, b) => {
-                const numA = parseInt(a.match(/\d+/)[0]);
-                const numB = parseInt(b.match(/\d+/)[0]);
-                return numA - numB;
-            });
+    document.getElementById('sparkGrid').innerHTML = model.runners.map((r, idx) => {
+        const isSel = r.name === state.sparkSelectedName;
+        return `
+            <div class="spark-card ${isSel ? 'selected' : ''}" onclick="selectSparkRunner('${r.name.replace(/'/g, "\\'")}')">
+                <div class="spark-card-top">
+                    <span class="spark-name">${r.name}</span>
+                    <span class="spark-rank">#${String(idx + 1).padStart(2, '0')}</span>
+                </div>
+                <div class="spark-total">${r.distance.toFixed(2)}<span>km</span></div>
+                <div class="spark-sub">
+                    <span>${getRunnerTag(r, idx)}</span>
+                    <span class="peak">峰值 ${r.peak.toFixed(1)}</span>
+                </div>
+                ${buildSparkSVG(r.series, isSel)}
+                <div class="spark-axis"><span>W01</span><span>${model.weeks.length > 1 ? lastCode : '起跑周'}</span></div>
+            </div>
+        `;
+    }).join('');
+}
 
-            return { weeks: sortedWeeks, data: weeklyData, persons: sortedPersons };
-        }
+// ============== 05 渲染每周达标点阵墙 ==============
+function showGoalTip(text) {
+    document.getElementById('goalCellTip').textContent = text;
+}
 
-        function createFilter(containerId, filterType, persons) {
-            const container = document.getElementById(containerId);
+function renderGoalMatrix() {
+    const weeks = model.weeks;
+    const sorted = [...model.runners].sort((a, b) => b.goalWeeks - a.goalWeeks || b.distance - a.distance);
+    const totalGoalHits = sorted.reduce((s, r) => s + r.goalWeeks, 0);
 
-            persons.forEach(person => {
-                if (filterState[filterType][person] === undefined) {
-                    filterState[filterType][person] = true;
-                }
-            });
+    const headerCols = weeks.map(w => `<th>${w.code}</th>`).join('');
+    const rowsHtml = sorted.map(r => {
+        const cells = weeks.map((w, i) => {
+            const val = r.series[i];
+            let cls = 'none', label = '';
+            if (val >= 10) { cls = 'super'; label = '★'; }
+            else if (val >= 3) { cls = 'goal'; label = '✓'; }
+            else if (val > 0) { cls = 'under'; label = '·'; }
+            const tip = `${r.name} · ${w.code} (${w.range})：${val > 0 ? val.toFixed(2) + ' km' : '未打卡'}`;
+            return `<td class="matrix-cell"><span class="m-dot ${cls}" title="${tip}" onmouseenter="showGoalTip('${tip}')" onclick="showGoalTip('${tip}')">${label}</span></td>`;
+        }).join('');
 
-            let html = '';
-            persons.forEach(person => {
-                const checked = filterState[filterType][person] ? 'checked' : '';
-                const color = getPersonColor(person);
-                html += `
-                    <label>
-                        <input type="checkbox" data-person="${person}" data-type="${filterType}" ${checked}>
-                        <span class="color-dot" style="background: ${color}"></span>
-                        ${person}
-                    </label>
-                `;
-            });
+        return `
+            <tr>
+                <td class="matrix-name">${r.name}</td>
+                ${cells}
+                <td class="matrix-stat">${r.goalWeeks}/${weeks.length}</td>
+            </tr>
+        `;
+    }).join('');
 
-            html += `
-                <div class="filter-actions">
-                    <button class="btn-all" data-type="${filterType}">全选</button>
-                    <button class="btn-none" data-type="${filterType}">清空</button>
+    document.getElementById('goalMatrixWrap').innerHTML = `
+        <table class="matrix-table">
+            <thead>
+                <tr>
+                    <th>跑友</th>
+                    ${headerCols}
+                    <th>达标</th>
+                </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+        </table>
+    `;
+    document.getElementById('goalTeamSummary').textContent = `累计达标 ${totalGoalHits} 人次`;
+}
+
+// ============== 06 渲染月度榜与奖牌总榜 ==============
+function renderMonthlyAndMedals() {
+    const medalTotals = new Map();
+
+    const monthsHtml = model.months.map(m => {
+        const mNum = parseInt(m.month, 10);
+        const ranked = Object.entries(m.byPerson)
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 6);
+
+        ranked.forEach(([name], idx) => {
+            if (idx > 2) return;
+            if (!medalTotals.has(name)) medalTotals.set(name, { name, gold: 0, silver: 0, bronze: 0 });
+            const t = medalTotals.get(name);
+            if (idx === 0) t.gold++;
+            else if (idx === 1) t.silver++;
+            else if (idx === 2) t.bronze++;
+        });
+
+        const rows = ranked.map(([name, dist], idx) => {
+            const cls = idx === 0 ? 'medal-1' : idx === 1 ? 'medal-2' : idx === 2 ? 'medal-3' : 'medal-n';
+            return `
+                <div class="month-row">
+                    <span class="month-row-left"><span class="medal-chip ${cls}">${idx + 1}</span>${name}</span>
+                    <span class="month-row-val">${dist.toFixed(2)} km</span>
                 </div>
             `;
+        }).join('');
 
-            container.innerHTML = html;
-
-            container.querySelectorAll('input[type="checkbox"]').forEach(cb => {
-                cb.addEventListener('change', (e) => {
-                    filterState[e.target.dataset.type][e.target.dataset.person] = e.target.checked;
-                    updateChart(e.target.dataset.type);
-                });
-            });
-
-            container.querySelector('.btn-all').addEventListener('click', () => {
-                persons.forEach(p => filterState[filterType][p] = true);
-                container.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = true);
-                updateChart(filterType);
-            });
-
-            container.querySelector('.btn-none').addEventListener('click', () => {
-                persons.forEach(p => filterState[filterType][p] = false);
-                container.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
-                updateChart(filterType);
-            });
-        }
-
-        function updateChart(type) {
-            if (type === 'stacked') renderWeeklyStackedChart();
-            else if (type === 'trend') renderWeeklyTrendChart();
-        }
-
-        function renderWeeklyStackedChart() {
-            if (rawData.length === 0) return;
-
-            const { weeks, data, persons } = getWeeklyDataByPerson();
-
-            if (!document.querySelector('#stackedFilter input')) {
-                createFilter('stackedFilter', 'stacked', persons);
-            }
-
-            const filteredPersons = persons.filter(p => filterState.stacked[p]);
-            const ctx = document.getElementById('weeklyStackedChart').getContext('2d');
-
-            if (weeklyStackedChart) weeklyStackedChart.destroy();
-
-            const datasets = filteredPersons.map(person => ({
-                label: person,
-                data: weeks.map(week => data[week][person]),
-                backgroundColor: getPersonColor(person),
-                borderColor: getPersonColor(person),
-                borderWidth: 1,
-                borderRadius: 4
-            }));
-
-            weeklyStackedChart = new Chart(ctx, {
-                type: 'bar',
-                data: { labels: weeks, datasets },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    interaction: { mode: 'index', intersect: false },
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: {
-                            callbacks: {
-                                label: ctx => ctx.raw === 0 ? null : `${ctx.dataset.label}: ${ctx.raw.toFixed(2)} km`,
-                                footer: items => `本周总计: ${items.reduce((s, i) => s + i.raw, 0).toFixed(2)} km`
-                            }
-                        }
-                    },
-                    scales: {
-                        x: { stacked: true, title: { display: true, text: '周次' } },
-                        y: { stacked: true, beginAtZero: true, title: { display: true, text: '公里 (km)' } }
-                    }
-                }
-            });
-        }
-
-        function renderTotalDistanceChart() {
-            if (rawData.length === 0) return;
-
-            const data = getPersonalTotals().slice(0, 6);  // 只取Top6
-            const ctx = document.getElementById('totalDistanceChart').getContext('2d');
-
-            if (totalDistanceChart) totalDistanceChart.destroy();
-
-            totalDistanceChart = new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels: data.map(d => d.name),
-                    datasets: [{
-                        label: '总里程 (km)',
-                        data: data.map(d => d.distance),
-                        backgroundColor: data.map(d => getPersonColor(d.name)),
-                        borderRadius: 8,
-                        borderSkipped: false
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
-                    scales: { y: { beginAtZero: true, title: { display: true, text: '公里 (km)' } } }
-                }
-            });
-        }
-
-        function renderRunCountChart() {
-            if (rawData.length === 0) return;
-
-            const data = getRunCounts();
-            const ctx = document.getElementById('runCountChart').getContext('2d');
-
-            if (runCountChart) runCountChart.destroy();
-
-            runCountChart = new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels: data.map(d => d.name),
-                    datasets: [{
-                        label: '跑步次数',
-                        data: data.map(d => d.count),
-                        backgroundColor: data.map(d => getPersonColor(d.name) + '99'),
-                        borderColor: data.map(d => getPersonColor(d.name)),
-                        borderWidth: 2,
-                        borderRadius: 8
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    indexAxis: 'y',
-                    plugins: { legend: { display: false } },
-                    scales: { x: { beginAtZero: true, ticks: { stepSize: 1 }, title: { display: true, text: '次数' } } }
-                }
-            });
-        }
-
-        function renderWeeklyTrendChart() {
-            if (rawData.length === 0) return;
-
-            const { weeks, data, persons } = getWeeklyDataByPerson();
-
-            if (!document.querySelector('#trendFilter input')) {
-                createFilter('trendFilter', 'trend', persons);
-            }
-
-            const filteredPersons = persons.filter(p => filterState.trend[p]);
-            const ctx = document.getElementById('weeklyTrendChart').getContext('2d');
-
-            if (weeklyTrendChart) weeklyTrendChart.destroy();
-
-            const datasets = filteredPersons.map(person => ({
-                label: person,
-                data: weeks.map(week => data[week][person] || 0),
-                borderColor: getPersonColor(person),
-                backgroundColor: getPersonColor(person) + '33',
-                fill: false,
-                tension: 0.3,
-                pointRadius: 6,
-                pointHoverRadius: 8,
-                pointBackgroundColor: getPersonColor(person),
-                borderWidth: 3
-            }));
-
-            weeklyTrendChart = new Chart(ctx, {
-                type: 'line',
-                data: { labels: weeks, datasets },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    interaction: { mode: 'index', intersect: false },
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: {
-                            callbacks: {
-                                label: ctx => ctx.raw === 0 ? `${ctx.dataset.label}: 未跑步` : `${ctx.dataset.label}: ${ctx.raw.toFixed(2)} km`
-                            }
-                        }
-                    },
-                    scales: {
-                        x: { title: { display: true, text: '周次' } },
-                        y: { beginAtZero: true, title: { display: true, text: '公里 (km)' } }
-                    }
-                }
-            });
-        }
-
-        // ============== 数据表格和筛选 ==============
-        let currentMonthFilter = 'all';
-        let currentPersonFilter = 'all';
-
-        function getMonthName(monthNum) {
-            const months = { '01': '1月', '02': '2月', '03': '3月', '04': '4月', '05': '5月', '06': '6月', '07': '7月', '08': '8月', '09': '9月', '10': '10月', '11': '11月', '12': '12月' };
-            return months[monthNum] || monthNum + '月';
-        }
-
-        function createMonthFilter() {
-            const container = document.getElementById('monthFilter');
-            const months = [...new Set(rawData.map(item => item.date.substring(0, 2)))].sort();
-
-            let html = '<button class="active" data-month="all">全部</button>';
-            months.forEach(month => html += `<button data-month="${month}">${getMonthName(month)}</button>`);
-
-            container.innerHTML = html;
-
-            container.querySelectorAll('button').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    container.querySelectorAll('button').forEach(b => b.classList.remove('active'));
-                    e.target.classList.add('active');
-                    currentMonthFilter = e.target.dataset.month;
-                    renderDataTable();
-                });
-            });
-        }
-
-        function createPersonFilter() {
-            const container = document.getElementById('personFilter');
-            const persons = [...new Set(rawData.map(item => item.name))].sort();
-
-            let html = '<button class="active" data-person="all">全部成员</button>';
-            persons.forEach(person => html += `<button data-person="${person}">${person}</button>`);
-
-            container.innerHTML = html;
-
-            container.querySelectorAll('button').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    container.querySelectorAll('button').forEach(b => b.classList.remove('active'));
-                    e.target.classList.add('active');
-                    currentPersonFilter = e.target.dataset.person;
-                    renderDataTable();
-                });
-            });
-        }
-
-        function renderDataTable() {
-            const tbody = document.querySelector('#dataTable tbody');
-            tbody.innerHTML = '';
-
-            let filteredData = rawData;
-            if (currentMonthFilter !== 'all') {
-                filteredData = filteredData.filter(item => item.date.substring(0, 2) === currentMonthFilter);
-            }
-            if (currentPersonFilter !== 'all') {
-                filteredData = filteredData.filter(item => item.name === currentPersonFilter);
-            }
-
-            filteredData.forEach(item => {
-                const row = document.createElement('tr');
-                if (item.note) row.classList.add('highlight');
-                row.innerHTML = `
-                    <td>${item.id}</td>
-                    <td>${item.name}</td>
-                    <td>2026年${formatDate(item.date)}</td>
-                    <td>${item.distance.toFixed(2)}</td>
-                    <td>${item.note || '-'}</td>
-                `;
-                tbody.appendChild(row);
-            });
-        }
-
-        // ============== 目标和奖牌统计 ==============
-        function getWeeklyGoalStats() {
-            const { weeks, data, persons } = getWeeklyDataByPerson();
-            const goalCounts = {};
-
-            persons.forEach(person => {
-                goalCounts[person] = 0;
-                weeks.forEach(week => {
-                    if (data[week][person] >= 3) goalCounts[person]++;
-                });
-            });
-
-            return Object.entries(goalCounts)
-                .filter(([name, count]) => count > 0)
-                .sort((a, b) => b[1] - a[1])
-                .map(([name, count]) => ({ name, count }));
-        }
-
-        function renderWeeklyGoalStats() {
-            const data = getWeeklyGoalStats();
-            document.getElementById('weeklyGoalStats').innerHTML = data.map(d => `
-                <div class="goal-card">
-                    <div class="name">${d.name}</div>
-                    <div class="count">${d.count}</div>
-                    <div class="label">周达标</div>
+        return `
+            <div class="month-card">
+                <div class="month-card-head">
+                    <span class="month-code">${m.month} / ${MONTH_EN[mNum - 1]}</span>
+                    <span class="month-total">月累计 ${m.total.toFixed(2)} km</span>
                 </div>
-            `).join('');
-        }
+                <div class="month-rows">${rows}</div>
+            </div>
+        `;
+    }).join('');
 
-        const MONTHLY_RANKING_LIMIT = 6;
-        const MONTHLY_MEDAL_LIMIT = 3;
+    document.getElementById('monthlyPodiumList').innerHTML = monthsHtml || '<div style="opacity:0.7;font-size:13px;">暂无月度数据</div>';
 
-        function getMonthlyMedals() {
-            const monthlyData = {};
-            const months = [...new Set(rawData.map(item => item.date.substring(0, 2)))].sort();
+    const medals = [...medalTotals.values()].sort((a, b) => b.gold - a.gold || b.silver - a.silver || b.bronze - a.bronze);
+    document.getElementById('medalSummaryGrid').innerHTML = medals.map(m => `
+        <div class="medal-pill">
+            <span>${m.name}</span>
+            <span class="medal-counts">
+                ${m.gold ? `<span class="mc-g">金${m.gold}</span>` : ''}
+                ${m.silver ? `<span class="mc-s">银${m.silver}</span>` : ''}
+                ${m.bronze ? `<span class="mc-b">铜${m.bronze}</span>` : ''}
+            </span>
+        </div>
+    `).join('');
+}
 
-            months.forEach(month => monthlyData[month] = {});
+// ============== 完整数据记录表 ==============
+function toggleDataTable() {
+    document.getElementById('tableToggle').classList.toggle('open');
+    document.getElementById('dataTableContent').classList.toggle('open');
+}
 
-            rawData.forEach(item => {
-                const month = item.date.substring(0, 2);
-                if (!monthlyData[month][item.name]) monthlyData[month][item.name] = 0;
-                monthlyData[month][item.name] += item.distance;
-            });
+function setTableMonth(m) {
+    state.tableMonth = m;
+    renderDataTable();
+}
 
-            const monthlyRankings = {};
-            months.forEach(month => {
-                monthlyRankings[month] = Object.entries(monthlyData[month])
-                    .sort((a, b) => b[1] - a[1])
-                    .slice(0, MONTHLY_RANKING_LIMIT)
-                    .map(([name, distance], index) => ({
-                        name,
-                        distance,
-                        medal: index === 0 ? '🏅' : index === 1 ? '🥈' : index === 2 ? '🥉' : `#${index + 1}`,
-                        isMedal: index < MONTHLY_MEDAL_LIMIT
-                    }));
-            });
+function setTablePerson(p) {
+    state.tablePerson = p;
+    renderDataTable();
+}
 
-            return { months, rankings: monthlyRankings };
-        }
+function renderDataTable() {
+    document.getElementById('recordCountChip').textContent = `${localData.length} 条`;
 
-        function getMedalSummary() {
-            const { months, rankings } = getMonthlyMedals();
-            const medalCounts = {};
+    const months = ['ALL', ...model.months.map(m => m.month)];
+    document.getElementById('monthFilter').innerHTML = months.map(m => `
+        <button class="t-pill ${state.tableMonth === m ? 'active' : ''}" onclick="setTableMonth('${m}')">
+            ${m === 'ALL' ? '全部月份' : `${parseInt(m, 10)}月`}
+        </button>
+    `).join('');
 
-            months.forEach(month => {
-                rankings[month].slice(0, MONTHLY_MEDAL_LIMIT).forEach((entry, index) => {
-                    if (!medalCounts[entry.name]) medalCounts[entry.name] = { gold: 0, silver: 0, bronze: 0 };
-                    if (index === 0) medalCounts[entry.name].gold++;
-                    else if (index === 1) medalCounts[entry.name].silver++;
-                    else if (index === 2) medalCounts[entry.name].bronze++;
-                });
-            });
+    const persons = ['ALL', ...model.runners.map(r => r.name)];
+    document.getElementById('personFilter').innerHTML = persons.map(p => `
+        <button class="t-pill ${state.tablePerson === p ? 'active' : ''}" onclick="setTablePerson('${p.replace(/'/g, "\\'")}')">
+            ${p === 'ALL' ? '全部跑友' : p}
+        </button>
+    `).join('');
 
-            return Object.entries(medalCounts)
-                .map(([name, medals]) => ({
-                    name,
-                    ...medals,
-                    total: medals.gold * 3 + medals.silver * 2 + medals.bronze
-                }))
-                .sort((a, b) => b.total - a.total || b.gold - a.gold || b.silver - a.silver);
-        }
+    const filtered = localData.filter(item => {
+        if (state.tableMonth !== 'ALL' && item.date.substring(0, 2) !== state.tableMonth) return false;
+        if (state.tablePerson !== 'ALL' && item.name !== state.tablePerson) return false;
+        return true;
+    }).slice().reverse();
 
-        function renderMonthlyMedals() {
-            const { months, rankings } = getMonthlyMedals();
-            document.getElementById('monthlyMedals').innerHTML = months.map(month => `
-                <div class="month-medal-card">
-                    <h3>${getMonthName(month)}</h3>
-                    ${rankings[month].map(entry => `
-                        <div class="medal-row">
-                            <span class="medal-icon ${entry.isMedal ? '' : 'rank-number'}">${entry.medal}</span>
-                            <span class="medal-name">${entry.name}</span>
-                            <span class="medal-distance">${entry.distance.toFixed(2)} km</span>
-                        </div>
-                    `).join('')}
-                </div>
-            `).join('');
-        }
+    const tbody = document.querySelector('#dataTable tbody');
+    tbody.innerHTML = filtered.map(item => `
+        <tr>
+            <td style="font-family:var(--font-mono);opacity:0.6;">#${item.id}</td>
+            <td style="font-weight:700;">${item.name}</td>
+            <td>2027年${formatDateCN(item.date)}</td>
+            <td class="dist-cell">${item.distance.toFixed(2)}</td>
+            <td>${item.distance >= 10 ? '<span class="tag-high">10km+</span>' : (item.distance >= 5 ? '<span style="opacity:0.75;font-size:11px;">5km+</span>' : '')}</td>
+        </tr>
+    `).join('');
+}
 
-        function renderMedalSummary() {
-            const data = getMedalSummary();
-            document.getElementById('medalSummary').innerHTML = data.map(d => `
-                <div class="medal-summary-card">
-                    <div class="name">${d.name}</div>
-                    <div class="medals">${'🏅'.repeat(d.gold)}${'🥈'.repeat(d.silver)}${'🥉'.repeat(d.bronze)}</div>
-                    <div class="total">${d.gold}金 ${d.silver}银 ${d.bronze}铜</div>
-                </div>
-            `).join('');
-        }
+// ============== 导出长图 ==============
+async function exportToImage() {
+    const btn = document.querySelector('.action-btn');
+    const orig = btn.textContent;
+    btn.textContent = '生成中...';
+    btn.disabled = true;
+    try {
+        const canvas = await html2canvas(document.getElementById('mainContainer'), {
+            backgroundColor: '#08080A',
+            scale: 2,
+            useCORS: true,
+        });
+        const link = document.createElement('a');
+        link.download = `ITCCC_2027_跑步数据看板.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+    } catch (err) {
+        alert('导出失败：' + err.message);
+    } finally {
+        btn.textContent = orig;
+        btn.disabled = false;
+    }
+}
 
-        // ============== 其他功能 ==============
-        function toggleDataTable() {
-            const header = document.querySelector('.collapsible-header');
-            const content = document.getElementById('dataTableContent');
+// ============== 初始化渲染 ==============
+function renderAll() {
+    model = buildModel();
+    renderHero();
+    renderLeaderboard();
+    renderWeeklySection();
+    renderSparklines();
+    renderFocusCompare();
+    renderGoalMatrix();
+    renderMonthlyAndMedals();
+    renderDataTable();
+}
 
-            header.classList.toggle('collapsed');
-            content.classList.toggle('collapsed');
-
-            if (!content.classList.contains('collapsed')) {
-                content.style.maxHeight = content.scrollHeight + 'px';
-            } else {
-                content.style.maxHeight = '0';
-            }
-        }
-
-        function exportToImage() {
-            const btn = document.querySelector('.export-btn');
-            const originalText = btn.innerHTML;
-            btn.innerHTML = '⏳ 导出中...';
-            btn.disabled = true;
-            btn.style.display = 'none';
-
-            html2canvas(document.getElementById('mainContainer'), {
-                backgroundColor: '#f5f4ed',
-                scale: 2,
-                useCORS: true,
-                logging: false
-            }).then(canvas => {
-                const link = document.createElement('a');
-                link.download = `跑步数据统计_${new Date().toLocaleDateString('zh-CN').replace(/\//g, '-')}.png`;
-                link.href = canvas.toDataURL('image/png');
-                link.click();
-
-                btn.style.display = 'block';
-                btn.innerHTML = originalText;
-                btn.disabled = false;
-            }).catch(err => {
-                console.error('导出失败:', err);
-                alert('导出失败，请重试');
-                btn.style.display = 'block';
-                btn.innerHTML = originalText;
-                btn.disabled = false;
-            });
-        }
-
-        // ============== 年终总结功能 ==============
-        let personalMonthlyChart = null;
-
-        // 计算个人年度统计
-        function getPersonalYearSummary(name) {
-            const personData = rawData.filter(item => item.name === name);
-
-            if (personData.length === 0) {
-                return null;
-            }
-
-            const totalDistance = personData.reduce((sum, item) => sum + item.distance, 0);
-            const totalRuns = personData.length;
-            const avgDistance = totalDistance / totalRuns;
-            const maxDistance = Math.max(...personData.map(item => item.distance));
-
-            // 活跃月份数
-            const activeMonths = [...new Set(personData.map(item => item.date.substring(0, 2)))].length;
-
-            // 月度数据
-            const monthlyData = {};
-            personData.forEach(item => {
-                const month = item.date.substring(0, 2);
-                if (!monthlyData[month]) monthlyData[month] = { distance: 0, count: 0 };
-                monthlyData[month].distance += item.distance;
-                monthlyData[month].count++;
-            });
-
-            // 最佳月份（里程最多）
-            let bestMonth = '';
-            let maxMonthDistance = 0;
-            Object.entries(monthlyData).forEach(([month, data]) => {
-                if (data.distance > maxMonthDistance) {
-                    maxMonthDistance = data.distance;
-                    bestMonth = month;
-                }
-            });
-
-            // 最活跃月份（次数最多）
-            let mostActiveMonth = '';
-            let maxMonthCount = 0;
-            Object.entries(monthlyData).forEach(([month, data]) => {
-                if (data.count > maxMonthCount) {
-                    maxMonthCount = data.count;
-                    mostActiveMonth = month;
-                }
-            });
-
-            // 奖牌数统计
-            const { months, rankings } = getMonthlyMedals();
-            let medalCount = 0;
-            months.forEach(month => {
-                rankings[month].slice(0, MONTHLY_MEDAL_LIMIT).forEach(entry => {
-                    if (entry.name === name) medalCount++;
-                });
-            });
-
-            // 达标周数
-            const { weeks, data } = getWeeklyDataByPerson();
-            let goalWeeks = 0;
-            weeks.forEach(week => {
-                if (data[week][name] >= 3) goalWeeks++;
-            });
-
-            return {
-                totalDistance,
-                totalRuns,
-                avgDistance,
-                maxDistance,
-                activeMonths,
-                monthlyData,
-                bestMonth,
-                mostActiveMonth,
-                medalCount,
-                goalWeeks
-            };
-        }
-
-        // 地标对比数据库
-        const landmarks = [
-            { distance: 10, text: '这相当于在西湖边跑了一圈，感受到了湖光山色！' },
-            { distance: 21, text: '哇！你已经跑完了一个半程马拉松的距离！' },
-            { distance: 42, text: '全程马拉松！你的耐力已经达到了专业水平！' },
-            { distance: 50, text: '相当于从杭州西湖跑到钱塘江往返，这毅力让人佩服！' },
-            { distance: 100, text: '相当于从北京天安门跑到天津，你简直是超人！' },
-            { distance: 150, text: '相当于从上海人民广场跑到苏州，这已经是一场城际旅行了！' },
-            { distance: 200, text: '相当于从上海跑到杭州，你的足迹跨越了城市！' },
-            { distance: 300, text: '相当于从北京跑到济南，这距离足以让任何人惊叹！' },
-            { distance: 500, text: '相当于从北京跑到南京，你已经征服了大半个中国！' },
-            { distance: 800, text: '相当于从上海跑到武汉，长江都为你的坚持鼓掌！' },
-            { distance: 1000, text: '相当于从哈尔滨跑到上海，你跨越了整个中国！' },
-            { distance: 1500, text: '相当于从北京跑到广州再返回郑州，这是史诗级的成就！' },
-            { distance: 2000, text: '相当于从北京跑到广州再往返，你简直是跑步传奇！' },
-            { distance: 3000, text: '相当于横跨中国三个来回，你的毅力无人能及！' },
-            { distance: 5000, text: '这个距离可以从北京跑到拉萨再返回，你是真正的跑者！' }
-        ];
-
-        // 获取地标对比
-        function getMilestoneLandmark(distance) {
-            for (let i = landmarks.length - 1; i >= 0; i--) {
-                if (distance >= landmarks[i].distance) {
-                    return landmarks[i].text;
-                }
-            }
-            return '刚刚开始你的跑步旅程，继续加油！';
-        }
-
-        // 计算地球周长进度
-        function getEarthProgress(distance) {
-            const earthCircumference = 40075; // 地球赤道周长（公里）
-            const percentage = (distance / earthCircumference * 100).toFixed(2);
-            const yearsToComplete = distance > 0 ? (earthCircumference / distance).toFixed(1) : '-';
-
-            return {
-                percentage,
-                yearsToComplete,
-                circumference: earthCircumference
-            };
-        }
-
-        // 2026年专属报告（称号 + 钩子 + 寄语，基于全年数据逐人定制）
-        const personalReports = {
-            '徐岚': {
-                title: '跑团首席大股东',
-                hook: `全团2026年跑了1837.08公里，你一个人就占了<span class="highlight">971.9公里</span>——妥妥的<span class="highlight">52.9%</span>绝对控股，名副其实的“一个人撑起半壁江山”。`,
-                lines: [
-                    `1月3日开跑、12月31日收官，<span class="highlight">12个月全勤</span>、<span class="highlight">159次</span>打卡、最长只歇过<span class="highlight">9天</span>，连6月（103.78 km）和7月（111.30 km）的酷暑都被你跑成了连胜月，太阳公公看了都得甘拜下风。`,
-                    `至于离1000公里差的这<span class="highlight">28.1公里</span>，别当成遗憾，那是你给2027年1月留好的“开门红彩蛋”。谢谢你一整年的稳定输出，有你在榜首发光，全团就一直有方向。`
-                ]
-            },
-            '陈峥嵘': {
-                title: '最酷的“0.6公里主义者”',
-                hook: `<span class="highlight">93次</span>出门、<span class="highlight">357.1公里</span>、12个月在线，你的账本里藏着跑者最稀缺的坦诚：23次没跑满3公里，最短的一次只有<span class="highlight">0.6公里</span>，你照样大大方方记了下来。`,
-                lines: [
-                    `其实晒10公里谁都会，能在不想动弹的日子里依然换鞋下楼、哪怕只跑<span class="highlight">600米</span>也绝不敷衍自己，才最见真功夫。`,
-                    `还有那个突然爆发的6月（16次、<span class="highlight">71.8公里</span>），跑鞋替你保密，我们只负责鼓掌。单次最长已经来到<span class="highlight">9.2公里</span>，2027年就差操场两圈的距离，等你把<span class="highlight">10公里</span>稳稳收进账本！`
-                ]
-            },
-            '方文': {
-                title: '不鸣则已的“六公里先生”',
-                hook: `全年出场<span class="highlight">28次</span>，横跨<span class="highlight">11个月</span>，你完美演绎了什么叫“话不多，但一出手就是狠活”。`,
-                lines: [
-                    `均次<span class="highlight">6.01公里</span>直接看齐第一梯队，6次轻松破10公里；9月29日那场<span class="highlight">12公里</span>的长距离，离全团年度最长纪录（12.42公里）只差<span class="highlight">420米</span>——差不多就是一个红绿灯路口的距离。`,
-                    `忙的时候每月露一面报平安，状态来了就拉个大的，不退场、不掉队，2027年要不顺脚多跑过一个路口？`
-                ]
-            },
-            '杨靖': {
-                title: '挂机十个月的“纪录守门员”',
-                hook: `2月2日随手甩出一记<span class="highlight">12.42公里</span>，直接把全团年度最长纪录钉在了墙上——后面<span class="highlight">十个月</span>，全团愣是没人摘下来。`,
-                lines: [
-                    `更绝的是你的节奏感：20次打卡里有<span class="highlight">13次</span>精准落在<span class="highlight">5公里</span>，像拿激光尺量过一样丝滑；5月更是火力全开跑了<span class="highlight">37公里</span>。`,
-                    `8月27日之后你开启了“隐身模式”，只留着纪录在榜上替你站岗。2027年，江湖召唤你本人回归，亲自来守擂！`
-                ]
-            },
-            '梁晨': {
-                title: '最具松弛感的周末跑者',
-                hook: `17次跑步有<span class="highlight">12次</span>献给了周末，11次稳稳跑出标志性的<span class="highlight">5公里</span>——工作日认真生活，周末把时间还给风和跑道，你的边界感让人羡慕。`,
-                lines: [
-                    `更神奇的是全年总里程正好定格在<span class="highlight">82.00公里</span>，小数点后两位清零，强迫症看了当场舒适。`,
-                    `别人入秋开始“冬眠”，你却在10月（<span class="highlight">20.5公里</span>）跑出全年高光。不焦虑、不内卷，跑出自己的舒服节奏，就是最好的长跑。`
-                ]
-            },
-            '陈德琴': {
-                title: '2026年的鸣枪第一人',
-                hook: `2026年<span class="highlight">1月1日</span>，全团第一条打卡记录写着你的名字——别人还在和被窝谈判，你已经迎着新年晨光跑完了<span class="highlight">6.6公里</span>，替大家拉开了这一年的序幕。`,
-                lines: [
-                    `全年10次打卡，单次最短也有3.3公里，尤其在3、4月的春天里连跑7次，不知不觉就攒出了<span class="highlight">45.16公里</span>——稳稳超过了一场<span class="highlight">全程马拉松</span>。`,
-                    `2027年已经开跑，开年第一棒的专属跑道，依然给你留着！`
-                ]
-            },
-            '李文涛': {
-                title: '自带高能开关的“六月限定”',
-                hook: `别人还在慢热，你1月4日新年首跑就直接干了个<span class="highlight">10公里</span>，一开局就把实力亮明白了。`,
-                lines: [
-                    `到了夏天，当大家都在吐槽太热不想动时，你却在6月一口气上线<span class="highlight">5次</span>、拿下<span class="highlight">21.2公里</span>，堪称跑团最硬核的“夏日限定皮肤”。`,
-                    `全年8次、<span class="highlight">39.2公里</span>，每一脚都踩得很扎实。底子这么好，2027年全团联名请愿：把“春秋赛季”也一并解锁了吧！`
-                ]
-            },
-            '陈阳': {
-                title: '反内卷的周末节拍器',
-                hook: `你的数据里藏着一个特别厉害的“隐形满分”：全年10次跑步，<span class="highlight">9次在周末</span>，每次都在3.0到5.0公里之间，10次打卡换来<span class="highlight">10周达标</span>，周达标率<span class="highlight">100%</span>，横跨整整7个月从没断过线。`,
-                lines: [
-                    `不拼猛冲、不搞突击，像节拍器一样，到点就出门跑个恰到好处的距离。`,
-                    `在“三分钟热度”遍地走的年代，能用最轻盈的方式细水长流，本身就是一种超能力。`
-                ]
-            },
-            '安迪公主': {
-                title: '让大人佩服的“五个月连胜”',
-                hook: `<span class="highlight">11次</span>打卡，从3月一直坚持到7月，<span class="highlight">连续5个月</span>没有断档！`,
-                lines: [
-                    `每次1到2公里看起来不长，加起来却有<span class="highlight">16.2公里</span>——整整绕标准操场跑了<span class="highlight">40圈半</span>。`,
-                    `多少大人买了最贵的跑鞋，也未必能连续5个月稳稳坚持下来，但你做到了，而且一次都没糊弄。公主殿下，你迈出的每一小步都和榜首一样闪闪发光，2027年继续迎着风快乐奔跑吧，全团都是你的啦啦队！`
-                ]
-            },
-            '张媛媛': {
-                title: '高配出场的“SSR跑者”',
-                hook: `2026年你虽然只出现了<span class="highlight">3次</span>，但每一次都是妥妥的“高配登场”：次次<span class="highlight">5公里起步</span>（最短5.00 km，最长5.48 km），均次<span class="highlight">5.23公里</span>，单次含金量直接跑进全团前列。`,
-                lines: [
-                    `就像游戏里的<span class="highlight">SSR</span>稀有卡，平时深藏不露，一亮相就是高质量输出。`,
-                    `生活忙碌很正常，跑团的大门和接龙永远为你留着灯——2027年哪天想吹吹风了，随时回来，我们都在。`
-                ]
-            }
-        };
-
-        // 生成彩虹屁文案
-        function generateEncouragingText(name, stats) {
-            if (personalReports[name]) {
-                return personalReports[name].lines;
-            }
-            const texts = [];
-
-            // 根据总里程生成文案
-            if (stats.totalDistance > 1000) {
-                texts.push(`哇！<span class="highlight">${stats.totalDistance.toFixed(2)}公里</span>！你是真正的跑步达人！这一年的坚持足以让任何人惊叹，你已经超越了99%的人！`);
-            } else if (stats.totalDistance > 500) {
-                texts.push(`太棒了！<span class="highlight">${stats.totalDistance.toFixed(2)}公里</span>的总里程，相当于从北京跑到了南京！你的毅力令人钦佩！`);
-            } else if (stats.totalDistance > 300) {
-                texts.push(`<span class="highlight">${stats.totalDistance.toFixed(2)}公里</span>！这个成绩已经超过了大多数人，你的坚持值得所有掌声！`);
-            } else if (stats.totalDistance > 100) {
-                texts.push(`<span class="highlight">${stats.totalDistance.toFixed(2)}公里</span>的成绩非常棒！每一步都是对自己的突破！`);
-            } else {
-                texts.push(`<span class="highlight">${stats.totalDistance.toFixed(2)}公里</span>是一个很好的开始！坚持下去，明年会更好！`);
-            }
-
-            // 根据活跃月份生成文案
-            if (stats.activeMonths >= 10) {
-                texts.push(`全年<span class="highlight">${stats.activeMonths}个月</span>都在坚持，你的自律程度已经达到了顶级水平！这样的毅力，未来一定无限可能！`);
-            } else if (stats.activeMonths >= 6) {
-                texts.push(`<span class="highlight">${stats.activeMonths}个月</span>的坚持，说明跑步已经成为你生活的一部分！继续保持这份热爱！`);
-            }
-
-            // 根据单次最长距离生成文案
-            if (stats.maxDistance >= 42) {
-                texts.push(`单次<span class="highlight">${stats.maxDistance}公里</span>！全马级别！你的耐力和意志力已经达到了令人敬佩的高度！`);
-            } else if (stats.maxDistance >= 21) {
-                texts.push(`单次<span class="highlight">${stats.maxDistance}公里</span>！半马级别！这个距离足以证明你的实力！`);
-            } else if (stats.maxDistance >= 10) {
-                texts.push(`单次<span class="highlight">${stats.maxDistance}公里</span>！突破10公里大关，你已经是中长跑高手了！`);
-            }
-
-            // 根据奖牌数生成文案
-            if (stats.medalCount > 5) {
-                texts.push(`获得了<span class="highlight">${stats.medalCount}枚</span>月度奖牌！你简直是跑团的中流砥柱！`);
-            } else if (stats.medalCount > 0) {
-                texts.push(`获得了<span class="highlight">${stats.medalCount}枚</span>月度奖牌！每一枚都是汗水与坚持的见证！`);
-            }
-
-            // 根据跑步次数生成文案
-            if (stats.totalRuns > 100) {
-                texts.push(`全年<span class="highlight">${stats.totalRuns}次</span>跑步！平均每3天就跑一次，这份规律让人赞叹！`);
-            } else if (stats.totalRuns > 50) {
-                texts.push(`<span class="highlight">${stats.totalRuns}次</span>跑步记录，说明你真正热爱这项运动！`);
-            }
-
-            // 总结性文案
-            texts.push(`2026年，你用<span class="highlight">${stats.totalRuns}次</span>奔跑，书写了属于自己的精彩！每一滴汗水都不会白流，每一步都在让你变得更好。2027年，让我们一起跑得更远、更快、更强！💪`);
-
-            return texts;
-        }
-
-        // 渲染个人月度里程图表
-        function renderPersonalMonthlyChart(name) {
-            const stats = getPersonalYearSummary(name);
-            if (!stats) return;
-
-            const ctx = document.getElementById('personalMonthlyChart').getContext('2d');
-
-            if (personalMonthlyChart) personalMonthlyChart.destroy();
-
-            // 准备数据
-            const months = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
-            const monthNames = months.map(m => getMonthName(m));
-            const distances = months.map(m => stats.monthlyData[m]?.distance || 0);
-
-            personalMonthlyChart = new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels: monthNames,
-                    datasets: [{
-                        label: '月度里程 (km)',
-                        data: distances,
-                        borderColor: '#c96442',
-                        backgroundColor: 'rgba(201, 100, 66, 0.1)',
-                        fill: true,
-                        tension: 0.4,
-                        pointRadius: 6,
-                        pointHoverRadius: 8,
-                        pointBackgroundColor: '#c96442',
-                        pointBorderColor: '#faf9f5',
-                        pointBorderWidth: 2,
-                        borderWidth: 3
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: {
-                            callbacks: {
-                                label: (ctx) => `里程: ${ctx.raw.toFixed(2)} km`
-                            }
-                        }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            title: { display: true, text: '公里 (km)' },
-                            grid: {
-                                color: 'rgba(0, 0, 0, 0.05)'
-                            }
-                        },
-                        x: {
-                            grid: {
-                                display: false
-                            }
-                        }
-                    }
-                }
-            });
-        }
-
-        // 显示年终总结
-        function showYearSummary() {
-            const selector = document.getElementById('yearSummarySelector');
-            const name = selector.value;
-
-            if (!name) {
-                document.getElementById('yearSummaryContent').classList.remove('active');
-                return;
-            }
-
-            const stats = getPersonalYearSummary(name);
-            if (!stats) {
-                alert('未找到该成员的数据');
-                return;
-            }
-
-            // 显示内容区域
-            document.getElementById('yearSummaryContent').classList.add('active');
-
-            // 填充分享海报
-            const report = personalReports[name] || { title: '跑团一员', hook: '', lines: generateEncouragingText(name, stats) };
-            document.getElementById('posterName').textContent = name;
-            document.getElementById('posterTitle').textContent = report.title;
-            document.getElementById('posterDistance').textContent = stats.totalDistance.toFixed(1);
-            document.getElementById('posterHook').innerHTML = report.hook;
-            document.getElementById('posterRuns').textContent = stats.totalRuns;
-            document.getElementById('posterMonths').textContent = stats.activeMonths;
-            document.getElementById('posterMax').textContent = stats.maxDistance.toFixed(1);
-            document.getElementById('posterAvg').textContent = stats.avgDistance.toFixed(1);
-            document.getElementById('posterMessages').innerHTML = report.lines
-                .map(text => `<div>${text}</div>`).join('');
-            // 月度柱状图（CSS柱，最佳月份高亮）
-            const monthKeys = ['01','02','03','04','05','06','07','08','09','10','11','12'];
-            const monthDistances = monthKeys.map(m => stats.monthlyData[m]?.distance || 0);
-            const maxMonthDistance = Math.max(...monthDistances, 1);
-            document.getElementById('posterBars').innerHTML = monthKeys.map((m, i) => {
-                const h = Math.max(monthDistances[i] / maxMonthDistance * 100, 2);
-                const best = m === stats.bestMonth && monthDistances[i] > 0 ? ' best' : '';
-                return `<div class="poster-bar-col"><div class="poster-bar${best}" style="height:${h}%" title="${i + 1}月 ${monthDistances[i].toFixed(1)}km"></div><div class="poster-bar-label">${i + 1}月</div></div>`;
-            }).join('');
-
-            // 更新地标对比
-            document.getElementById('landmarkDistance').textContent = `${stats.totalDistance.toFixed(2)} 公里`;
-            document.getElementById('landmarkText').textContent = getMilestoneLandmark(stats.totalDistance);
-
-            // 更新地球进度
-            const earthProgress = getEarthProgress(stats.totalDistance);
-            document.getElementById('earthPercentage').textContent = earthProgress.percentage + '%';
-            document.getElementById('yearsToEarth').textContent = earthProgress.yearsToComplete;
-
-            // 绘制进度环
-            const circle = document.getElementById('earthProgressCircle');
-            const radius = 85;
-            const circumference = 2 * Math.PI * radius;
-            const offset = circumference - (parseFloat(earthProgress.percentage) / 100 * circumference);
-            circle.style.strokeDasharray = `${circumference} ${circumference}`;
-            circle.style.strokeDashoffset = offset;
-
-            // 更新高光时刻（为0的项不展示，全部为0时整块隐藏）
-            document.getElementById('medalCount').textContent = stats.medalCount;
-            document.getElementById('goalWeeks').textContent = stats.goalWeeks;
-            document.getElementById('bestMonth').textContent = getMonthName(stats.bestMonth);
-            document.getElementById('mostActiveMonth').textContent = getMonthName(stats.mostActiveMonth);
-            const highlightVisibility = {
-                highlightMedal: stats.medalCount > 0,
-                highlightGoalWeeks: stats.goalWeeks > 0,
-                highlightBestMonth: !!stats.bestMonth,
-                highlightMostActive: !!stats.mostActiveMonth
-            };
-            let anyHighlight = false;
-            Object.entries(highlightVisibility).forEach(([id, visible]) => {
-                document.getElementById(id).style.display = visible ? '' : 'none';
-                if (visible) anyHighlight = true;
-            });
-            document.getElementById('highlightMoments').style.display = anyHighlight ? '' : 'none';
-
-            // 渲染月度图表
-            renderPersonalMonthlyChart(name);
-
-            // 滚动到年终总结区域
-            document.querySelector('.year-summary-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-
-        // 初始化年终总结选择器
-        function initYearSummarySelector() {
-            const selector = document.getElementById('yearSummarySelector');
-            const persons = [...new Set(rawData.map(item => item.name))].sort();
-
-            selector.innerHTML = '<option value="">🏃 选择你的名字，查看专属年终报告 🏃</option>';
-            persons.forEach(person => {
-                selector.innerHTML += `<option value="${person}">${person}</option>`;
-            });
-        }
-
-        // 导出分享海报为图片（手机上直接调起系统分享）
-        function exportYearSummary() {
-            const name = document.getElementById('yearSummarySelector').value;
-            if (!name) {
-                alert('请先选择你的名字查看年终报告');
-                return;
-            }
-            const poster = document.getElementById('sharePoster');
-            html2canvas(poster, {
-                backgroundColor: '#faf9f5',
-                scale: 3,
-                useCORS: true,
-                logging: false
-            }).then(canvas => {
-                canvas.toBlob(async blob => {
-                    if (!blob) { alert('生成海报失败，请重试'); return; }
-                    const file = new File([blob], `${name}_2026跑团年度报告.png`, { type: 'image/png' });
-                    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                        try {
-                            await navigator.share({ files: [file], title: `${name}的2026跑团年度报告` });
-                            return;
-                        } catch (e) {
-                            if (e && e.name === 'AbortError') return;
-                        }
-                    }
-                    const link = document.createElement('a');
-                    link.download = file.name;
-                    link.href = URL.createObjectURL(blob);
-                    link.click();
-                    setTimeout(() => URL.revokeObjectURL(link.href), 4000);
-                }, 'image/png');
-            }).catch(err => {
-                console.error('导出失败:', err);
-                alert('生成海报失败：' + err.message + '，请重试');
-            });
-        }
-
-        // 渲染所有内容
-        function renderAll() {
-            // 重置筛选器状态
-            filterState.stacked = {};
-            filterState.trend = {};
-            document.getElementById('stackedFilter').innerHTML = '';
-            document.getElementById('trendFilter').innerHTML = '';
-
-            renderStatsSummary();
-            renderWeeklyGoalStats();
-            renderMonthlyMedals();
-            renderMedalSummary();
-            renderWeeklyStackedChart();
-            renderTotalDistanceChart();
-            renderRunCountChart();
-            renderWeeklyTrendChart();
-            createMonthFilter();
-            createPersonFilter();
-            renderDataTable();
-            initYearSummarySelector();
-        }
-
-        // 初始化
-        document.addEventListener('DOMContentLoaded', initApp);
-    </script>
+renderAll();
+</script>
 </body>
 </html>
