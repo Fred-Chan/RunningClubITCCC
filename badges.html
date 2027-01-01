@@ -1049,7 +1049,7 @@
     <article class="poster poster-lime">
       <div class="poster-top">
         <span>STAMP BOOK · 2025–2027</span>
-        <span id="heroBadgeTotalTag">52 常驻 + 12 月限</span>
+        <span id="heroBadgeTotalTag">56 常驻 + 12 月限</span>
       </div>
       <div class="hero-title">脚步会留下印章</div>
       <div class="hero-desc">
@@ -1104,7 +1104,7 @@
         <div class="passport-years" id="passportYears">-</div>
       </div>
       <div class="passport-score">
-        <div class="passport-score-num" id="passportScore">0<span> / 52</span></div>
+        <div class="passport-score-num" id="passportScore">0<span> / 56</span></div>
         <div class="passport-score-sub" id="passportPct">已点亮 0%</div>
       </div>
     </div>
@@ -1216,6 +1216,7 @@ Object.entries(dateRunnersMap).sort((a, b) => a[0].localeCompare(b[0])).forEach(
 
 const HOLIDAYS = new Set(['0101','0214','0501','0601','1001','1225','1231']);
 const HOLIDAY_NAMES = { '0101':'元旦', '0214':'情人节', '0501':'五一', '0601':'儿童节', '1001':'国庆', '1225':'圣诞', '1231':'跨年夜' };
+const LUCKY_DISTS = new Set([5.2, 5.21, 6.6, 6.66, 8.8, 8.88, 9.9, 9.99, 13.14]);
 
 // 2027 年 12 个月限定章定义
 const CURRENT_YEAR = 2027;
@@ -1378,26 +1379,26 @@ const BADGES = [
   {
     id: 'mo_100k', cat: 'chronicle', rarity: 'epic', shape: 'shield', icon: 'mo100',
     name: '月度破百', cond: '单月累计跑量 ≥ 100 km',
-    story: '跑者圈经典的“月跑百公里”标杆！不用跑全马，靠一个月稳定高频的 5–8 公里也能强势拿下。',
+    story: '跑者圈经典的“月跑百公里”标杆！靠一个月稳定高频的日常跑量稳步达成。',
     eval: (s) => ({ unlocked: s.maxMonthDist >= 100, date: s.firstMoDistDates[100], detail: s.maxMonthDist >= 100 ? `最高单月 ${s.maxMonthDist.toFixed(1)} km` : '', cur: +s.maxMonthDist.toFixed(1), target: 100, unit: 'km' })
   },
   {
-    id: 'mo_200k', cat: 'chronicle', rarity: 'legend', shape: 'crown', icon: 'mo200',
-    name: '月度双百', cond: '单月累计跑量 ≥ 200 km',
-    story: '单月两百公里殿堂级跑量！高阶跑者专属的月度天花板挑战。',
-    eval: (s) => ({ unlocked: s.maxMonthDist >= 200, date: s.firstMoDistDates[200], detail: s.maxMonthDist >= 200 ? `最高单月 ${s.maxMonthDist.toFixed(1)} km` : '', cur: +s.maxMonthDist.toFixed(1), target: 200, unit: 'km' })
-  },
-  {
-    id: 'mo_20runs', cat: 'chronicle', rarity: 'legend', shape: 'star', icon: 'mo20r',
-    name: '月度二十跑', cond: '单月累计打卡 ≥ 20 次',
-    story: '一个月里有三分之二的日子都在奔跑！不看配速与单次距离，纯靠高频出勤问鼎的狠人印章。',
-    eval: (s) => ({ unlocked: s.maxMonthCnt >= 20, date: s.firstMoCnt20Date, detail: s.maxMonthCnt >= 20 ? `最高单月 ${s.maxMonthCnt} 次` : '', cur: s.maxMonthCnt, target: 20, unit: '次/月' })
+    id: 'mo_12runs', cat: 'chronicle', rarity: 'rare', shape: 'hex', icon: 'mo12r',
+    name: '月度十二跑', cond: '单月累计打卡 ≥ 12 次',
+    story: '平均每周 3 次、跑一休一的黄金月频次！既保持饱满活力，又给身体留足恢复空间。',
+    eval: (s) => ({ unlocked: s.maxMonthCnt >= 12, date: s.firstMoCnt12Date, detail: s.maxMonthCnt >= 12 ? `最高单月 ${s.maxMonthCnt} 次` : '', cur: s.maxMonthCnt, target: 12, unit: '次/月' })
   },
   {
     id: 'full_year_12m', cat: 'chronicle', rarity: 'legend', shape: 'ring', icon: 'm12',
     name: '十二月制霸', cond: '单年度 12 个月月月有打卡（年度全勤）',
     story: '从一月到十二月无一缺席！类似集章册里的「全线路制霸」，年度最硬核全勤章。',
     eval: (s) => ({ unlocked: s.fullYears.length >= 1, date: s.fullYears[0]?.dateStr, detail: s.fullYears.length >= 1 ? `${s.fullYears.map(f=>f.year+'年').join('、')}全勤` : `单年最多 ${s.bestYearMonths}/12 月`, cur: s.bestYearMonths, target: 12, unit: '个月' })
+  },
+  {
+    id: 'full_year_3x', cat: 'chronicle', rarity: 'legend', shape: 'crown', icon: 'fy3',
+    name: '三年全勤', cond: '累计 3 个年度实现 12 个月月月有打卡',
+    story: '三个完整年度、36 个月无一月缺席！15 号跑团最健康、也最珍贵的年度全勤终极大章。',
+    eval: (s) => ({ unlocked: s.fullYears.length >= 3, date: s.fullYears[2]?.dateStr, detail: s.fullYears.length ? `已全勤：${s.fullYears.map(f=>f.year+'年').join('、')}` : '暂未达成年度全勤', cur: s.fullYears.length, target: 3, unit: '个全勤年' })
   },
   {
     id: 'cross_2y', cat: 'chronicle', rarity: 'rare', shape: 'ring', icon: 'y2',
@@ -1412,7 +1413,7 @@ const BADGES = [
     eval: (s) => ({ unlocked: s.years.length >= 3, date: s.thirdYearDate, detail: s.years.length >= 3 ? '2025 → 2026 → 2027 全勤跨年' : `已点亮 ${s.years.length}/3 年`, cur: s.years.length, target: 3, unit: '年' })
   },
 
-  // 06 15号限定与生活彩蛋 (8)
+  // 06 15号限定与生活彩蛋 (12)
   {
     id: 'day15_first', cat: 'club15', rarity: 'common', shape: 'star', icon: 'd15',
     name: '15号之约', cond: '在任意月份的 15 号完成跑步打卡',
@@ -1460,6 +1461,30 @@ const BADGES = [
     name: '周末战士', cond: '周末（周六/周日）累计打卡 ≥ 20 次',
     story: '把宝贵的周末时光留给晨风与跑道。工作日再忙，周末也要畅快跑一场！',
     eval: (s) => ({ unlocked: s.weekendRecs.length >= 20, date: s.weekendRecs[19]?.dateStr, detail: s.weekendRecs.length >= 20 ? `累计周末跑 ${s.weekendRecs.length} 次` : '', cur: s.weekendRecs.length, target: 20, unit: '次周末' })
+  },
+  {
+    id: 'lucky_dist', cat: 'club15', rarity: 'rare', shape: 'star', icon: 'lucky',
+    name: '浪漫数字控', cond: '单次跑出 5.20 / 5.21 / 6.66 / 8.88 / 13.14 等彩蛋距离',
+    story: '停表那一刻的极致浪漫！把 5.20、6.66、8.88 这样的吉祥数字用双脚精准刻进跑团记录。',
+    eval: (s) => ({ unlocked: s.luckyRecs.length >= 1, date: s.luckyRecs[0]?.dateStr, detail: s.luckyRecs.length ? `打卡过 ${[...new Set(s.luckyRecs.map(r=>r.distance+'km'))].slice(0,3).join('、')}` : '', cur: s.luckyRecs.length, target: 1, unit: '次' })
+  },
+  {
+    id: 'month_buzzer', cat: 'club15', rarity: 'epic', shape: 'diamond', icon: 'buzzer',
+    name: '月底压哨王', cond: '在月末最后一天累计完成 ≥ 3 次压哨打卡',
+    story: '日历翻页前的最后一天依然在奔跑！三次在月末压哨打卡，绝杀感拉满。',
+    eval: (s) => ({ unlocked: s.lastDayRecs.length >= 3, date: s.lastDayRecs[2]?.dateStr, detail: s.lastDayRecs.length ? `累计月末压哨 ${s.lastDayRecs.length} 次` : '', cur: s.lastDayRecs.length, target: 3, unit: '次压哨' })
+  },
+  {
+    id: 'monday_starter', cat: 'club15', rarity: 'epic', shape: 'hex', icon: 'mon10',
+    name: '周一启动器', cond: '在周一累计完成 ≥ 10 次跑步打卡',
+    story: '别人周一犯困，你用脚步开启新一周！用汗水一键驱散“周一综合征”的稀有彩蛋。',
+    eval: (s) => ({ unlocked: s.mondayRecs.length >= 10, date: s.mondayRecs[9]?.dateStr, detail: s.mondayRecs.length ? `累计周一跑 ${s.mondayRecs.length} 次` : '', cur: s.mondayRecs.length, target: 10, unit: '次周一' })
+  },
+  {
+    id: 'comeback_king', cat: 'club15', rarity: 'common', shape: 'circle', icon: 'comeback',
+    name: '满血归来', cond: '休整 ≥ 30 天后重新回到跑道完成打卡',
+    story: '停下来调整没关系，只要再次系紧鞋带出发，跑团永远为你点亮这枚温暖的归来印章。',
+    eval: (s) => ({ unlocked: !!s.comebackDate, date: s.comebackDate, detail: s.comebackDate ? `休整 ${s.comebackGap} 天后回归` : '从未中断超过 30 天', cur: s.comebackDate ? 1 : 0, target: 1, unit: '次回归' })
   },
 ];
 
@@ -1510,10 +1535,13 @@ function buildRunnerStats(name) {
   const pbEvents = [], dayRecs = {}, seasons = new Set();
   let fourthSeasonDate = null;
   const ymTotals = {}, ymCounts = {}, firstMoDistDates = {};
-  let firstMoCnt20Date = null;
+  let firstMoCnt12Date = null, activeMonth36Date = null;
+  const seenMonths = new Set();
   const yearMonths = {}, yearsSet = new Set();
   let secondYearDate = null, thirdYearDate = null;
   const day15Recs = [], groupDayRecs = [], nydRecs = [], recs5k = [], recs10k = [], weekendRecs = [];
+  const luckyRecs = [], lastDayRecs = [], mondayRecs = [];
+  let comebackDate = null, comebackGap = 0, prevTs = null;
   let summerCnt = 0, winterCnt = 0, summerWinterDate = null;
   const holidaySet = new Set();
   let thirdHolidayDate = null;
@@ -1528,6 +1556,18 @@ function buildRunnerStats(name) {
     if (r.distance >= 5) recs5k.push(r);
     if (r.distance >= 10) recs10k.push(r);
     if (r.wd >= 5) weekendRecs.push(r);
+    if (r.wd === 0) mondayRecs.push(r);
+    if (LUCKY_DISTS.has(Number(r.distance.toFixed(2)))) luckyRecs.push(r);
+    const lastDayOfMonth = new Date(Date.UTC(r.year, r.mm, 0)).getUTCDate();
+    if (r.dd === lastDayOfMonth) lastDayRecs.push(r);
+    if (prevTs !== null) {
+      const gapDays = Math.round((r.ts - prevTs) / 86400000);
+      if (gapDays >= 30 && !comebackDate) {
+        comebackDate = r.dateStr;
+        comebackGap = gapDays;
+      }
+    }
+    prevTs = r.ts;
     if (!dayRecs[r.dateStr]) dayRecs[r.dateStr] = [];
     dayRecs[r.dateStr].push(r);
 
@@ -1538,12 +1578,15 @@ function buildRunnerStats(name) {
     }
 
     const ymKey = `${r.year}-${String(r.mm).padStart(2,'0')}`;
+    if (!seenMonths.has(ymKey)) {
+      seenMonths.add(ymKey);
+      if (seenMonths.size === 36 && !activeMonth36Date) activeMonth36Date = r.dateStr;
+    }
     ymTotals[ymKey] = (ymTotals[ymKey] || 0) + r.distance;
     ymCounts[ymKey] = (ymCounts[ymKey] || 0) + 1;
-    [50, 100, 200].forEach(th => {
-      if (ymTotals[ymKey] >= th && !firstMoDistDates[th]) firstMoDistDates[th] = r.dateStr;
-    });
-    if (ymCounts[ymKey] >= 20 && !firstMoCnt20Date) firstMoCnt20Date = r.dateStr;
+    if (ymTotals[ymKey] >= 50 && !firstMoDistDates[50]) firstMoDistDates[50] = r.dateStr;
+    if (ymTotals[ymKey] >= 100 && !firstMoDistDates[100]) firstMoDistDates[100] = r.dateStr;
+    if (ymCounts[ymKey] >= 12 && !firstMoCnt12Date) firstMoCnt12Date = r.dateStr;
 
     if (!yearMonths[r.year]) yearMonths[r.year] = { months: new Set(), doneDate: null };
     if (!yearMonths[r.year].months.has(r.mm)) {
@@ -1654,10 +1697,10 @@ function buildRunnerStats(name) {
 
   const stats = {
     name, recs, cnt: recs.length, totalDist, maxDist, pbEvents, doubleDays,
-    recs5k, recs10k, weekendRecs,
+    recs5k, recs10k, weekendRecs, luckyRecs, lastDayRecs, mondayRecs, comebackDate, comebackGap,
     maxStreak, firstStreakDates, maxWkStreak, firstWkDates, weeks3Runs,
     seasons, fourthSeasonDate,
-    maxMonthDist, firstMoDistDates, maxMonthCnt, firstMoCnt20Date,
+    maxMonthDist, firstMoDistDates, maxMonthCnt, firstMoCnt12Date, activeMonth36Date,
     fullYears, bestYearMonths, years, secondYearDate, thirdYearDate,
     day15Recs, groupDayRecs, nydRecs,
     summerCnt, winterCnt, summerWinterDate,
@@ -1805,8 +1848,8 @@ function getIconMarkup(icon, p) {
     case 'season': return `<circle cx="33" cy="33" r="6" fill="#38D9A9"/><circle cx="47" cy="33" r="6" fill="#D8FF2A"/><circle cx="47" cy="47" r="6" fill="#FF8C42"/><circle cx="33" cy="47" r="6" fill="#63B3FF"/>`;
     case 'mo50': return `<rect x="23" y="25" width="34" height="30" rx="5" fill="none" stroke="${c}" stroke-width="2.4"/><line x1="23" y1="33" x2="57" y2="33" stroke="${c}" stroke-width="2"/>${txt('50K', 12, 48)}`;
     case 'mo100': return `<rect x="23" y="25" width="34" height="30" rx="5" fill="none" stroke="${c}" stroke-width="2.4"/><line x1="23" y1="33" x2="57" y2="33" stroke="${c}" stroke-width="2"/>${txt('100K', 11, 48)}`;
-    case 'mo200': return `<rect x="23" y="25" width="34" height="30" rx="5" fill="none" stroke="${c}" stroke-width="2.4"/><line x1="23" y1="33" x2="57" y2="33" stroke="${c}" stroke-width="2"/>${txt('200K', 11, 48)}`;
-    case 'mo20r': return `${txt('20×', 19, 44)}${sub('1 MONTH', 56)}`;
+    case 'mo12r': return `${txt('12×', 19, 44)}${sub('1 MONTH', 56)}`;
+    case 'fy3': return `<path d="M26 30 L32 40 L40 26 L48 40 L54 30 L52 48 H28 Z" fill="${c}"/>${sub('3× FULL YR', 60)}`;
     case 'm12': return `${txt('12M', 18, 44)}${sub('ALL YEAR', 56)}`;
     case 'y2': return `${txt('2Y', 21, 45)}${sub('RING')}`;
     case 'y3': return `<path d="M26 32 L32 42 L40 28 L48 42 L54 32 L52 50 H28 Z" fill="${c}"/><text x="40" y="61" text-anchor="middle" fill="${t}" font-size="9" font-weight="900">3 YEARS</text>`;
@@ -1818,6 +1861,10 @@ function getIconMarkup(icon, p) {
     case 'sw': return `<circle cx="30" cy="39" r="9" fill="#FF7A1A"/><circle cx="50" cy="39" r="9" fill="#63B3FF"/><text x="40" y="59" text-anchor="middle" fill="${t}" font-size="8" font-weight="900">SUN·ICE</text>`;
     case 'hol': return `<polygon points="40,21 44,33 57,33 47,41 51,53 40,45 29,53 33,41 23,33 36,33" fill="${c}"/><text x="40" y="62" text-anchor="middle" fill="${t}" font-size="8" font-weight="900">HOLIDAY</text>`;
     case 'wknd': return `${txt('SAT', 13, 37)}${txt('SUN', 13, 52)}`;
+    case 'lucky': return `${txt('5.20', 15, 44)}${sub('LUCKY', 56)}`;
+    case 'buzzer': return `${txt('31ST', 15, 44)}${sub('BUZZER', 56)}`;
+    case 'mon10': return `${txt('MON', 17, 44)}${sub('×10', 56)}`;
+    case 'comeback': return `<path d="M52 38 A13 13 0 1 1 46 28" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/><polygon points="50,22 50,32 41,29" fill="${c}"/>${sub('BACK', 60)}`;
     default: return txt('★', 22, 47);
   }
 }
