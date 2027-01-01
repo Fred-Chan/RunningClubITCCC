@@ -1270,10 +1270,10 @@ const BADGES = [
     eval: (s) => ({ unlocked: s.pbEvents.length >= 5, date: s.pbEvents[4]?.dateStr, detail: s.pbEvents[4] ? `第 5 次突破至 ${s.pbEvents[4].distance} km` : '', cur: s.pbEvents.length, target: 5, unit: '次突破' })
   },
   {
-    id: 'double_day', cat: 'start', rarity: 'epic', shape: 'star', icon: 'twin',
-    name: '一日双跑', cond: '同一天完成 2 次独立跑步打卡',
-    story: '跑完一次还不过瘾，同一天再出发一次。极其稀有的双倍热爱印章。',
-    eval: (s) => ({ unlocked: s.doubleDays.length >= 1, date: s.doubleDays[0]?.dateStr, detail: s.doubleDays[0] ? `单日两跑共 ${s.doubleDays[0].total.toFixed(1)} km` : '', cur: s.doubleDays.length, target: 1, unit: '天' })
+    id: 'pb_eight', cat: 'start', rarity: 'epic', shape: 'star', icon: 'pb8',
+    name: '自我超越', cond: '累计刷新个人单次最长距离 ≥ 8 次',
+    story: '不拼绝对距离、不勉强硬扛，用循序渐进的八次自我突破，见证身体与意志的稳步蜕变。',
+    eval: (s) => ({ unlocked: s.pbEvents.length >= 8, date: s.pbEvents[7]?.dateStr, detail: s.pbEvents[7] ? `第 8 次突破至 ${s.pbEvents[7].distance} km` : '', cur: s.pbEvents.length, target: 8, unit: '次突破' })
   },
 
   // 02 单次距离进阶 (8)
@@ -1748,9 +1748,9 @@ BADGES.forEach(b => {
     .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
 });
 
-// 已生成的 3D 金属珐琅徽章图（21 枚）
+// 已生成的 3D 金属珐琅徽章图（20 枚）
 const IMAGE_BADGES = new Set([
-  'first_step', 'pb_first', 'pb_five', 'double_day',
+  'first_step', 'pb_first', 'pb_five',
   'dist_3k', 'dist_5k', 'dist_8k', 'dist_10k', 'dist_12k', 'dist_15k', 'dist_21k', 'dist_42k',
   'cum_10', 'cum_50',
   'cnt_10', 'cnt_30',
@@ -1812,7 +1812,7 @@ function getIconMarkup(icon, p) {
     case 'foot': return `<path d="M27 48 C27 41 34 38 43 38 L52 44 C55 46 55 50 51 50 H29 C27.5 50 27 49 27 48 Z" fill="${c}"/><line x1="25" y1="54" x2="55" y2="54" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`;
     case 'up': return `<path d="M40 22 L53 37 H45 V56 H35 V37 H27 Z" fill="${c}"/>`;
     case 'trend': return `<polyline points="22,52 33,41 42,46 56,28" fill="none" stroke="${c}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><polyline points="47,28 56,28 56,37" fill="none" stroke="${c}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`;
-    case 'twin': return `<path d="M31 24 L24 41 H33 L29 56 L42 37 H33 Z" fill="${c}"/><path d="M49 24 L42 41 H51 L47 56 L60 37 H51 Z" fill="${t}" opacity="0.9"/>`;
+    case 'pb8': return `${txt('8×', 20, 44)}${sub('PB UP', 56)}`;
     case 't3': return txt('3K', 22, 47);
     case 't5': return txt('5K', 22, 47);
     case 't8': return txt('8K', 22, 47);
