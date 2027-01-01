@@ -559,15 +559,37 @@
   }
   .passport-controls {
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-end;
     align-items: center;
     gap: 10px;
     flex-wrap: wrap;
   }
+  /* 常驻徽章独立筛选栏（紧贴常驻模块上方） */
+  .catalog-toolbar {
+    display: none;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    background: var(--surface);
+    border: 1px solid rgba(216, 255, 42, 0.28);
+    border-radius: 16px;
+    padding: 12px 18px;
+  }
+  .catalog-toolbar.visible {
+    display: flex;
+  }
+  .catalog-toolbar-title {
+    font-size: 14px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
   .filter-pills {
     display: inline-flex;
     gap: 6px;
-    background: rgba(8,16,72,0.5);
+    background: rgba(255,255,255,0.06);
     padding: 4px;
     border-radius: 10px;
   }
@@ -1117,11 +1139,7 @@
       <div class="mini-stamp-row" id="miniStampRow"></div>
     </div>
     <div class="passport-controls" data-html2canvas-ignore="true">
-      <div class="filter-pills">
-        <button class="f-pill active" data-filter="all" onclick="setFilter('all')">全部常驻</button>
-        <button class="f-pill" data-filter="unlocked" onclick="setFilter('unlocked')">已点亮</button>
-        <button class="f-pill" data-filter="locked" onclick="setFilter('locked')">待解锁</button>
-      </div>
+      <button class="action-btn" id="jumpLockedBtn" onclick="jumpToLocked()">查看待解锁 ↓</button>
       <button class="action-btn" onclick="exportPassportOnly()">导出个人集章海报</button>
     </div>
   </section>
@@ -1141,6 +1159,16 @@
     </div>
     <div class="monthly-grid" id="monthlyGrid"></div>
   </section>
+
+  <!-- 常驻成就筛选栏（选中跑友时紧贴在六大常驻模块上方） -->
+  <div class="catalog-toolbar" id="catalogToolbar">
+    <div class="catalog-toolbar-title" id="catalogToolbarTitle">常驻成就筛选</div>
+    <div class="filter-pills">
+      <button class="f-pill active" data-filter="all" id="fpAll" onclick="setFilter('all')">全部常驻</button>
+      <button class="f-pill" data-filter="unlocked" id="fpUnlocked" onclick="setFilter('unlocked')">已点亮</button>
+      <button class="f-pill" data-filter="locked" id="fpLocked" onclick="setFilter('locked')">待解锁</button>
+    </div>
+  </div>
 
   <!-- 六大类常驻徽章图鉴容器 -->
   <main id="categoriesContainer" style="display:flex;flex-direction:column;gap:18px;"></main>
@@ -1748,12 +1776,13 @@ BADGES.forEach(b => {
     .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
 });
 
-// 已生成的 3D 金属珐琅徽章图（20 枚）
+// 已生成的 3D 金属珐琅徽章图（32 枚）
 const IMAGE_BADGES = new Set([
   'first_step', 'pb_first', 'pb_five',
   'dist_3k', 'dist_5k', 'dist_8k', 'dist_10k', 'dist_12k', 'dist_15k', 'dist_21k', 'dist_42k',
-  'cum_10', 'cum_50',
-  'cnt_10', 'cnt_30',
+  'cum_10', 'cum_50', 'cum_100', 'cum_300', 'cum_500', 'cum_1000', 'cum_2000', 'cum_3000',
+  'c5k_20', 'c5k_50', 'c5k_100', 'c10k_30',
+  'cnt_10', 'cnt_30', 'cnt_50', 'cnt_100',
   'four_seasons', 'mo_50k', 'full_year_12m',
   'day15_first', 'day15_five'
 ]);
@@ -2007,14 +2036,28 @@ function setFilter(f) {
   renderMain();
 }
 
+function jumpToLocked() {
+  setFilter('locked');
+  document.getElementById('catalogToolbar').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
 function renderPassport() {
   const card = document.getElementById('passportCard');
+  const toolbar = document.getElementById('catalogToolbar');
   if (!currentRunner) {
     card.classList.remove('visible');
+    toolbar.classList.remove('visible');
     return;
   }
   card.classList.add('visible');
+  toolbar.classList.add('visible');
   const s = runnerByName[currentRunner];
+  const lockedCnt = BADGES.length - s.unlockedCount;
+  document.getElementById('catalogToolbarTitle').textContent = `${s.name} 的常驻成就图鉴`;
+  document.getElementById('fpAll').textContent = `全部 (${BADGES.length})`;
+  document.getElementById('fpUnlocked').textContent = `已点亮 (${s.unlockedCount})`;
+  document.getElementById('fpLocked').textContent = `待解锁 (${lockedCnt})`;
+  document.getElementById('jumpLockedBtn').textContent = `查看待解锁 (${lockedCnt}) ↓`;
   const pct = Math.round(s.unlockedCount / BADGES.length * 100);
   document.getElementById('passportName').textContent = s.name;
   document.getElementById('passportTitle').textContent = s.title;
