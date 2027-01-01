@@ -355,7 +355,7 @@
     background: var(--lime);
   }
 
-  /* 周连胜火焰看板（Duolingo Streak） */
+  /* 周连胜火焰看板 */
   .streak-head {
     display: flex;
     justify-content: space-between;
@@ -586,7 +586,7 @@
     color: var(--ink);
   }
 
-  /* 2027 月度限定章专区（Duolingo Monthly Challenges） */
+  /* 2027 月度限定章专区 */
   .monthly-section {
     background: linear-gradient(180deg, #161820 0%, var(--surface) 100%);
     border: 1px solid rgba(216, 255, 42, 0.28);
@@ -1052,7 +1052,7 @@
       </div>
       <div class="hero-title">脚步会留下印章</div>
       <div class="hero-desc">
-        不设名次、不止拼全马。融合多邻国「周连胜火焰 + 每月限定章」与集章册理念，让高频节律、寒暑坚守、假日集邮与长距离突破都能点亮专属勋章。
+        不设名次、不止拼全马。用「周连胜火焰 + 每月限定章」与集章册记录每一步成长，让高频节律、寒暑坚守、假日集邮与长距离突破都能点亮专属勋章。
       </div>
       <div class="hero-stats" id="heroStats"></div>
       <div class="rarity-legend">
@@ -1075,11 +1075,11 @@
     </article>
   </section>
 
-  <!-- 多邻国式 · 周连胜火焰看板 -->
+  <!-- 周连胜火焰看板 -->
   <section class="poster poster-flame">
     <div class="streak-head">
       <div>
-        <div class="eyebrow" style="color:#FF9A3D;opacity:0.9;">WEEKLY STREAK · DUOLINGO STYLE</div>
+        <div class="eyebrow" style="color:#FF9A3D;opacity:0.9;">WEEKLY STREAK</div>
         <div class="streak-title">🔥 周连胜火焰墙</div>
         <div class="streak-sub">每周哪怕只跑 1 次，就能把连胜火焰续下去——比拼单次全马更健康的长期主义</div>
       </div>
@@ -1125,7 +1125,7 @@
     </div>
   </section>
 
-  <!-- 2027 月度限定章专区（Duolingo Monthly Challenges） -->
+  <!-- 2027 月度限定章专区 -->
   <section class="monthly-section">
     <div class="cat-head">
       <div>
@@ -1330,7 +1330,7 @@ const BADGES = [
   {
     id: 'wk_streak_12', cat: 'dedication', rarity: 'rare', shape: 'ring', icon: 'w12',
     name: '季周不断', cond: '连续 12 周每周至少打卡 1 次',
-    story: '多邻国式周连胜！整整一个季度 12 周不断档，把跑步稳稳嵌进每周节律。',
+    story: '整整一个季度 12 周不断档，把跑步稳稳嵌进每周节律。',
     eval: (s) => ({ unlocked: s.maxWkStreak >= 12, date: s.firstWkDates[12], detail: s.maxWkStreak >= 12 ? `最长连周 ${s.maxWkStreak} 周` : '', cur: s.maxWkStreak, target: 12, unit: '周连胜' })
   },
   {
@@ -1412,7 +1412,7 @@ const BADGES = [
   {
     id: 'best_partner', cat: 'club15', rarity: 'epic', shape: 'circle', icon: 'partner',
     name: '同频拍档', cond: '与同一位团友在同日打卡累计 ≥ 15 次',
-    story: '多邻国式好友羁绊！你和 TA 一次次在同一天换上跑鞋，是跑团里最有默契的跑步搭子。',
+    story: '你和 TA 一次次在同一天换上跑鞋，是跑团里最有默契的跑步搭子。',
     eval: (s) => ({ unlocked: s.bestPartnerCnt >= 15, date: s.bestPartnerDate, detail: s.bestPartnerName ? `与 ${s.bestPartnerName} 同日 ${s.bestPartnerCnt} 次` : '', cur: s.bestPartnerCnt, target: 15, unit: '次同日' })
   },
   {
@@ -1574,7 +1574,7 @@ function buildRunnerStats(name) {
     }
   }
 
-  // 最长连续周数（Duolingo Weekly Streak）
+  // 最长连续周数
   const uniqueMondays = [...new Set(recs.map(r => r.mondayTs))].sort((a, b) => a - b);
   let maxWkStreak = uniqueMondays.length ? 1 : 0;
   let curWkStreak = uniqueMondays.length ? 1 : 0;
@@ -2064,7 +2064,7 @@ function openMonthModal(mm) {
   document.getElementById('modalCat').textContent = `2027 月度限定章 · ${m.code}`;
   document.getElementById('modalTitle').textContent = m.name;
   document.getElementById('modalCond').textContent = '解锁条件：当月打卡 ≥ 4 次 或 当月累计跑量 ≥ 15 km';
-  document.getElementById('modalStory').textContent = '借鉴多邻国月度限定挑战机制：每月重置起跑线，不看历史总量、不拼全马，只奖励当月保持奔跑节奏的你。过期绝版！';
+  document.getElementById('modalStory').textContent = '每月重置起跑线，不看历史总量、不拼全马，只奖励当月保持奔跑节奏的你。过期绝版！';
 
   const list = allRunners
     .map(r => ({ name: r.name, ...r.monthly2027[mm] }))
