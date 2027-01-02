@@ -1099,6 +1099,47 @@
     transition: transform 0.15s ease;
   }
   .wb-link:hover { transform: translateY(-1px); }
+  .wb-coop {
+    border: 1px solid rgba(216, 255, 42, 0.3);
+    background: rgba(216, 255, 42, 0.06);
+    border-radius: 16px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+  }
+  .wb-coop-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 14px;
+    font-weight: 900;
+    margin-bottom: 10px;
+  }
+  .wb-coop-track {
+    height: 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+  }
+  .wb-coop-track i {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #38D9A9, var(--lime));
+  }
+  .wb-coop-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+    font-size: 12px;
+    opacity: 0.85;
+  }
+  .wb-coop-dots { display: inline-flex; gap: 4px; margin-left: 6px; vertical-align: middle; }
+  .wb-coop-dots i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
   .wb-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
@@ -1284,6 +1325,7 @@
       </div>
       <a href="badges.html" class="wb-link">查看全部 56 枚集章册 →</a>
     </div>
+    <div class="wb-coop" id="wbCoopStrip"></div>
     <div class="wb-grid" id="wbGrid"></div>
   </section>
 
@@ -2294,6 +2336,10 @@ function renderWeeklyBadges() {
         </span>
       </div>
       <div class="wb-coop-track"><i style="width:${Math.max(distPct, runsPct, 4)}%"></i></div>
+      <div class="wb-coop-foot">
+        <span>目标：全团本月合跑满 ${tgt.dist} km 或累计 ${tgt.runs} 人次</span>
+        <span>本月已出战 ${coop.participants.length} 人<span class="wb-coop-dots">${coop.participants.map(n => `<i title="${n}" style="background:${personColors[n] || '#888'}"></i>`).join('')}</span></span>
+      </div>
     `;
   }
 
