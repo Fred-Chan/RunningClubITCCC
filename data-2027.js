@@ -8,6 +8,8 @@ const localData = [
     // 2027年1月
     { id: 1, name: '陈峥嵘', date: '0101', distance: 2.6, unit: 'km' },
     { id: 2, name: '徐岚', date: '0101', distance: 5.29, unit: 'km' },
+    { id: 3, name: '陈德琴', date: '0102', distance: 3.7, unit: 'km' },
+    { id: 4, name: '陈峥嵘', date: '0102', distance: 4.8, unit: 'km' },
 ];
 
 // 人员专属配色表
