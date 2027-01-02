@@ -603,7 +603,7 @@
     <div class="passport-controls" data-html2canvas-ignore="true">
       <button class="action-btn" id="jumpLockedBtn" onclick="jumpToLocked()">查看待解锁 ↓</button>
       <button class="action-btn" id="copySummaryBtn" onclick="copyShareText()">复制晒章文案</button>
-      <button class="action-btn btn-lime" onclick="exportPassportOnly()">导出个人集章海报</button>
+      <button class="action-btn btn-lime" onclick="exportPassportOnly(this)">导出个人集章海报</button>
     </div>
   </section>
 
@@ -1061,23 +1061,41 @@ function openMonthModal(mm) {
 function closeModal() { document.getElementById('badgeModal').classList.remove('open'); }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 
-async function exportNode(el, filename) {
+async function exportNode(el, filename, btn) {
   if (typeof html2canvas === 'undefined') { alert('截图组件加载中，请稍后再试'); return; }
+  const orig = btn ? btn.textContent : '';
+  if (btn) { btn.textContent = '生成中...'; btn.disabled = true; }
   el.classList.add('exporting');
   try {
     const canvas = await html2canvas(el, { backgroundColor: '#08080A', scale: 2, useCORS: true });
-    const a = document.createElement('a');
-    a.download = filename;
-    a.href = canvas.toDataURL('image/png');
-    a.click();
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+    if (!blob) throw new Error('图片生成失败');
+    const file = new File([blob], filename, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      // 手机端走系统分享面板，可存相册/发微信
+      await navigator.share({ files: [file], title: filename });
+    } else {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.download = filename;
+      a.href = url;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+  } catch (err) {
+    if (err && err.name === 'AbortError') return; // 用户取消分享
+    alert('导出失败：' + (err && err.message ? err.message : err));
   } finally {
     el.classList.remove('exporting');
+    if (btn) { btn.textContent = orig; btn.disabled = false; }
   }
 }
 
-function exportPassportOnly() {
-  if (!currentRunner) return;
-  exportNode(document.getElementById('passportCard'), `ITCCC跑团护照_${currentRunner}.png`);
+function exportPassportOnly(btn) {
+  if (!currentRunner) { alert('先在上方选择一位跑友，再导出个人集章海报'); return; }
+  exportNode(document.getElementById('passportCard'), `ITCCC跑团护照_${currentRunner}.png`, btn);
 }
 
 init();
