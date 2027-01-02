@@ -515,7 +515,6 @@
         <a href="2025.html" class="nav-btn">2025 归档</a>
         <a href="badges.html" class="nav-btn active">成就徽章</a>
       </nav>
-      <button class="action-btn" id="exportBtn" onclick="exportPoster()">导出集章图</button>
     </div>
   </header>
 
@@ -1076,10 +1075,6 @@ async function exportNode(el, filename) {
   }
 }
 
-function exportPoster() {
-  const name = currentRunner ? `ITCCC跑团集章册_${currentRunner}.png` : 'ITCCC跑团历年成就徽章图鉴.png';
-  exportNode(document.getElementById('mainContainer'), name);
-}
 function exportPassportOnly() {
   if (!currentRunner) return;
   exportNode(document.getElementById('passportCard'), `ITCCC跑团护照_${currentRunner}.png`);
