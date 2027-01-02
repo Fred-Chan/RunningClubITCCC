@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>成就集章册 · ITCCC 15号跑团 (2025–2027)</title>
-<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <style>
   :root {
     --lime: #D8FF2A;
@@ -600,10 +599,9 @@
       </div>
       <div class="mini-stamp-row" id="miniStampRow"></div>
     </div>
-    <div class="passport-controls" data-html2canvas-ignore="true">
+    <div class="passport-controls">
       <button class="action-btn" id="jumpLockedBtn" onclick="jumpToLocked()">查看待解锁 ↓</button>
       <button class="action-btn" id="copySummaryBtn" onclick="copyShareText()">复制晒章文案</button>
-      <button class="action-btn btn-lime" onclick="exportPassportOnly(this)">导出个人集章海报</button>
     </div>
   </section>
 
@@ -1060,70 +1058,6 @@ function openMonthModal(mm) {
 
 function closeModal() { document.getElementById('badgeModal').classList.remove('open'); }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
-
-// iOS 要求 navigator.share 必须由用户点击直接触发，生成图片耗时会让点击手势失效，
-// 所以分两步：先生成并弹出预览图，再由用户点「保存 / 分享」触发系统分享面板。
-function showExportPreview(blob, filename) {
-  const url = URL.createObjectURL(blob);
-  const file = new File([blob], filename, { type: 'image/png' });
-  const canShareFile = !!(navigator.canShare && navigator.canShare({ files: [file] }));
-
-  const overlay = document.createElement('div');
-  overlay.style.cssText = 'position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,0.88);display:flex;flex-direction:column;align-items:center;padding:18px;box-sizing:border-box;';
-  overlay.innerHTML = `
-    <div style="color:#fff;font-weight:900;font-size:16px;margin:4px 0 12px;">海报已生成</div>
-    <div style="flex:1;min-height:0;width:100%;display:flex;justify-content:center;overflow-y:auto;">
-      <img src="${url}" alt="${filename}" style="max-width:100%;height:fit-content;border-radius:14px;">
-    </div>
-    <div style="color:rgba(255,255,255,0.75);font-size:13px;margin:12px 0;">长按图片可直接保存到相册</div>
-    <div style="display:flex;gap:12px;width:100%;max-width:420px;">
-      <button id="exportShareBtn" style="flex:1;padding:14px;border:none;border-radius:999px;background:var(--lime,#D8FF2A);color:#111;font-size:15px;font-weight:900;cursor:pointer;">保存 / 分享</button>
-      <button id="exportCloseBtn" style="flex:1;padding:14px;border:1px solid rgba(255,255,255,0.35);border-radius:999px;background:transparent;color:#fff;font-size:15px;font-weight:900;cursor:pointer;">关闭</button>
-    </div>`;
-  document.body.appendChild(overlay);
-
-  const close = () => { overlay.remove(); URL.revokeObjectURL(url); };
-  overlay.querySelector('#exportCloseBtn').addEventListener('click', close);
-  overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
-  overlay.querySelector('#exportShareBtn').addEventListener('click', async () => {
-    if (canShareFile) {
-      try { await navigator.share({ files: [file], title: filename }); } catch (e) { /* 用户取消则留在预览 */ }
-    } else {
-      const a = document.createElement('a');
-      a.download = filename;
-      a.href = url;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-    }
-  });
-}
-
-async function exportNode(el, filename, btn) {
-  if (typeof html2canvas === 'undefined') { alert('截图组件加载中，请稍后再试'); return; }
-  const orig = btn ? btn.textContent : '';
-  if (btn) { btn.textContent = '生成中...'; btn.disabled = true; }
-  el.classList.add('exporting');
-  try {
-    const canvas = await Promise.race([
-      html2canvas(el, { backgroundColor: '#08080A', scale: 2, useCORS: true }),
-      new Promise((_, reject) => setTimeout(() => reject(new Error('生成超时，请重试')), 25000)),
-    ]);
-    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
-    if (!blob) throw new Error('图片生成失败');
-    showExportPreview(blob, filename);
-  } catch (err) {
-    alert('导出失败：' + (err && err.message ? err.message : err));
-  } finally {
-    el.classList.remove('exporting');
-    if (btn) { btn.textContent = orig; btn.disabled = false; }
-  }
-}
-
-function exportPassportOnly(btn) {
-  if (!currentRunner) { alert('先在上方选择一位跑友，再导出个人集章海报'); return; }
-  exportNode(document.getElementById('passportCard'), `ITCCC跑团护照_${currentRunner}.png`, btn);
-}
 
 init();
 </script>
